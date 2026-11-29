@@ -46,8 +46,11 @@ describe("původní databáze", () => {
     expect(questions[32].question).toBe("Práce podle pokynů je práce");
     expect(questions[38].question.startsWith("První číslice")).toBe(true);
   });
-  it("nevnucuje klíč sporným otázkám", () => {
-    expect(questions.filter((q) => !q.correctAnswerId)).toHaveLength(5);
+  it("jako správnou používá u všech 62 otázek první původní možnost", () => {
+    for (const q of questions) {
+      expect(q.correctAnswerId).toBe(q.options[0].id);
+      expect(q.answerStatus).not.toBe("needs_review");
+    }
     expect(questions.filter((q) => q.answerStatus === "verified")).toHaveLength(
       46,
     );
@@ -87,7 +90,12 @@ describe("testy a hodnocení", () => {
   });
   it("neznámý klíč nevytváří chybu ani interval", () => {
     let s = fresh();
-    s.active = createSession([questions[6]], "test", false, true);
+    s.active = createSession(
+      [{ ...questions[6], correctAnswerId: null }],
+      "test",
+      false,
+      true,
+    );
     s = answer(s, "1");
     expect(s.answers[0].correct).toBeNull();
     expect(s.progress["bez-07"].attempts).toBe(0);
@@ -205,23 +213,23 @@ describe("ukládání a zálohy", () => {
 });
 
 describe("JSON jako autoritativní databáze", () => {
-  it("dokončí všech 62 otázek: 55 hodnocených a 7 bez hodnocení", () => {
+  it("dokončí všech 62 otázek za 62 bodů volbou původních prvních možností", () => {
     let s = fresh();
     s.active = createSession(questions, "Kompletní test", true, false);
     const order = s.active.questions.map((q) => q.id);
     for (let index = 0; index < 62; index++) {
       s.active!.index = index;
       const q = s.active!.questions[index];
-      s = answer(s, q.correctAnswerId ?? q.options[0].id);
+      s = answer(s, source.questions[q.originalNumber - 1].options[0].id);
     }
     s = finish(s);
     expect(stats(s.answers)).toMatchObject({
       total: 62,
       unique: 62,
-      graded: 55,
-      correct: 55,
+      graded: 62,
+      correct: 62,
       incorrect: 0,
-      ungraded: 7,
+      ungraded: 0,
       rate: 100,
     });
     expect(s.history[0].questions.map((q) => q.id)).toEqual(order);
@@ -254,7 +262,7 @@ describe("JSON jako autoritativní databáze", () => {
   it("needs_review blokuje hodnocení i při neprázdném klíči", () => {
     let s = fresh();
     s.active = createSession(
-      [{ ...questions[6], correctAnswerId: "1" }],
+      [{ ...questions[6], correctAnswerId: "1", answerStatus: "needs_review" }],
       "test",
       false,
       true,
@@ -384,31 +392,23 @@ describe("revize 10. 11. 2026", () => {
     expect(new Set(audit.entries.map((e) => e.questionId)).size).toBe(62);
     for (const q of questions) {
       const e = audit.entries.find((e) => e.questionId === q.id)!;
-      expect(q.correctAnswerId).toBe(e.correctAnswerId);
-      expect(q.answerStatus).toBe(e.answerStatus);
+      expect(q.reviewVerdict).toBe(e.verdict);
       expect(q.reviewedAt).toBe("2026-11-10");
       expect(q.sources?.length).toBeGreaterThan(0);
       for (const s of q.sources!)
         expect(new URL(s.url).protocol).toBe("https:");
     }
   });
-  it.each([
-    [20, "3"],
-    [60, "2"],
-  ] as const)(
-    "otázka %s odděluje navrženou změnu od výsledku ověření",
-    (number, proposal) => {
+  it.each([7, 20, 37, 41, 59, 60, 62])(
+    "dříve nehodnocená otázka %s boduje jen původní první možnost",
+    (number) => {
       const q = questions[number - 1];
-      expect(q.correctAnswerId).toBe(proposal);
-      expect(q.sourceSupportedAnswerId).toBe("1");
-      expect(q.answerStatus).toBe("needs_review");
+      expect(q.answerStatus).toBe("provisional_ambiguous");
       for (const option of q.options) {
-        let s = fresh();
-        s.active = createSession([q], "test", false, true);
-        s = answer(s, option.id);
-        expect(s.answers[0].correct).toBeNull();
-        expect(s.progress[q.id].attempts).toBe(0);
-        expect(parseStore(JSON.stringify(s))).toEqual(s);
+        const store = fresh();
+        store.active = createSession([q], "Test KT", false, true);
+        const scored = answer(store, option.id);
+        expect(scored.answers[0].correct).toBe(option.id === q.options[0].id);
       }
     },
   );
@@ -416,9 +416,9 @@ describe("revize 10. 11. 2026", () => {
     let s = fresh();
     const q = {
       ...questions[19],
-      answerStatus: "provisional" as const,
-      correctAnswerId: "1",
-      keyRevision: undefined,
+      answerStatus: "needs_review" as const,
+      correctAnswerId: "3",
+      keyRevision: "2026-11-10",
       sourceSupportedAnswerId: undefined,
       reviewVerdict: undefined,
       reviewedAt: undefined,
@@ -426,15 +426,15 @@ describe("revize 10. 11. 2026", () => {
     s.active = createSession([q], "Původní test", false, true);
     s = answer(s, "1");
     const before = parseStore(JSON.stringify(s));
-    expect(before.answers[0].correct).toBe(true);
-    expect(before.active?.questions[0].correctAnswerId).toBe("1");
+    expect(before.answers[0].correct).toBeNull();
+    expect(before.active?.questions[0].correctAnswerId).toBe("3");
     s = finish(before);
-    expect(parseStore(JSON.stringify(s)).history[0].answers[0].correct).toBe(
-      true,
-    );
+    expect(
+      parseStore(JSON.stringify(s)).history[0].answers[0].correct,
+    ).toBeNull();
     s.active = createSession([questions[19]], "Nový test", false, true);
     s = answer(s, "3");
-    expect(s.answers.at(-1)?.correct).toBeNull();
+    expect(s.answers.at(-1)?.correct).toBe(false);
     expect(s.progress[questions[19].id].attempts).toBe(1);
   });
 });

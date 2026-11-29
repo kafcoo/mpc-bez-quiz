@@ -86,14 +86,21 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   await page.getByLabel("Vyhledat otázku").fill("Doplňující pospojování");
   await expect(page.locator(".study-card")).toHaveCount(1);
   await page.getByRole("button", { name: "Ukázat odpovědi" }).click();
-  await expect(page.getByText("Klíč není určen · bez hodnocení")).toBeVisible();
+  await expect(page.locator(".key-correct")).toContainText(
+    "zlepšení ochrany základní",
+  );
+  await expect(
+    page.getByRole("button", { name: "Upravit lokální klíč" }),
+  ).toHaveCount(0);
+  await page.getByLabel("Skupina").selectOption("zt");
+  await page.getByLabel("Vyhledat otázku").fill("Ideálním rezistorem 100 Ω");
   await page.getByRole("button", { name: "Upravit lokální klíč" }).click();
   await page
     .getByRole("combobox", { name: "Správná odpověď", exact: true })
     .selectOption("2");
   await page.getByLabel("Stav ověření").selectOption("verified");
   await page.getByRole("button", { name: "Uložit lokální změnu" }).click();
-  await expect(page.locator(".key-correct")).toContainText("lze použít");
+  await expect(page.locator(".key-correct")).toContainText("5 V.");
   await nav(page, "Nastavení").click();
   const downloadEvent = page.waitForEvent("download");
   await page
@@ -132,7 +139,7 @@ test("kompletní test respektuje filtr, dostupnost a rozložení", async ({
   await page.getByRole("button", { name: /62 otázek Kompletní test/ }).click();
   await page.getByLabel("Vynechat otázky k ověření (needs_review)").check();
   await page.getByRole("button", { name: "Spustit procvičování" }).click();
-  await expect(page.locator(".quiz-progress")).toContainText("z 55");
+  await expect(page.locator(".quiz-progress")).toContainText("z 62");
   await page.getByRole("button", { name: "Označit jako obtížnou" }).click();
   await expect(
     page.getByRole("button", { name: "Označit jako obtížnou" }),
@@ -174,48 +181,47 @@ test("všech 62 otázek, tmavý režim, potvrzený reset a fokus dialogu", async
   expect(state.settings.dark).toBe(true);
 });
 
-test("needs_review se nehodnotí a zůstane nehodnocené po obnovení", async ({
+test("dřívější lokální klíč neovlivní bodování nové sady KT", async ({
   page,
 }) => {
-  await group(page, 7, 7);
-  await page.locator(".answer").first().click();
-  await expect(page.getByText("Uloženo bez hodnocení")).toBeVisible();
-  await expect(page.locator(".answer.correct")).toHaveCount(0);
-  await expect(page.locator(".question-sources")).toContainText("Zdroj:");
-  const state = await page.evaluate(() =>
+  await nav(page, "Nastavení").click();
+  const original = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("mpc-bez-v1")!),
   );
-  expect(state.answers[0].correct).toBeNull();
-  expect(state.progress["bez-07"].attempts).toBe(0);
+  await nav(page, "Přehled").click();
+  await group(page, 7, 7);
+  const question = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("mpc-bez-v1")!).active.questions[0],
+  );
+  await page.evaluate(
+    ({ original, question }) => {
+      original.overrides[question.id] = {
+        ...question,
+        correctAnswerId: "2",
+        keyRevision: "2026-11-10",
+      };
+      localStorage.setItem("mpc-bez-v1", JSON.stringify(original));
+    },
+    { original, question },
+  );
+  await page.reload();
+  await expect(page.getByText(/dřívější lokální úpravy KT/)).toBeVisible();
+  await group(page, 7, 7);
+  await page.getByRole("button", { name: /zlepšení ochrany základní/ }).click();
+  await expect(page.locator(".answer.correct")).toContainText(
+    "zlepšení ochrany základní",
+  );
+  await expect(page.locator(".explanation")).toContainText(
+    "Žádná možnost přesně nevystihuje",
+  );
   await page.reload();
   await page.getByRole("button", { name: "Pokračovat v testu" }).click();
-  await expect(page.getByText("Uloženo bez hodnocení")).toBeVisible();
-});
-test("předběžný klíč jde opravit a nové hodnocení používá ID druhé možnosti", async ({
-  page,
-}) => {
-  await nav(page, "Přehled otázek").click();
-  await page.getByLabel("Vyhledat otázku").fill("Automatické odpojení");
-  await page.getByRole("button", { name: "Upravit lokální klíč" }).click();
-  await page
-    .getByRole("combobox", { name: "Správná odpověď", exact: true })
-    .selectOption("2");
-  await page.getByRole("button", { name: "Uložit lokální změnu" }).click();
-  await nav(page, "Přehled").click();
-  await group(page, 1, 1);
-  await page
-    .getByRole("button", { name: /v případě přetížení zařízení/ })
-    .click();
-  await expect(page.getByText("Správná odpověď podle klíče")).toBeVisible();
-  await expect(page.locator(".quiz-note")).toContainText("oficiálním");
-  const state = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("mpc-bez-v1")!),
+  await expect(page.locator(".answer.correct")).toContainText(
+    "zlepšení ochrany základní",
   );
-  expect(state.answers[0].answerId).toBe("2");
-  expect(state.answers[0].correct).toBe(true);
 });
 
-for (const [number, text, sourceText] of [
+for (const [number, old, first] of [
   [
     20,
     "mezi živými částmi a zemí musí být dvojitá či zesílená izolace",
@@ -224,25 +230,18 @@ for (const [number, text, sourceText] of [
   [60, "chránícím před nahodilým dotykem", "chránícím před úmyslným dotykem"],
 ] as const)
   test(
-    "sporná oprava " + number + " nehodnotí návrh a ukáže závěr zdrojů",
+    "otázka " + number + " boduje původní první možnost i po promíchání",
     async ({ page }) => {
       await group(page, number, number);
-      await page.getByRole("button", { name: new RegExp(text + "$") }).click();
-      await expect(page.getByText("Uloženo bez hodnocení")).toBeVisible();
-      await expect(page.locator(".answer.correct")).toHaveCount(0);
-      await expect(page.locator(".audit-proposal")).toContainText(text);
-      await expect(page.locator(".audit-source-answer")).toContainText(
-        sourceText,
+      await page.getByRole("button", { name: new RegExp(old + "$") }).click();
+      await expect(page.locator(".answer.incorrect")).toContainText(old);
+      await expect(page.locator(".answer.correct")).toContainText(first);
+      await expect(page.locator(".explanation")).toContainText(
+        "Správná odpověď podle klíče KT",
       );
-      const state = await page.evaluate(() =>
-        JSON.parse(localStorage.getItem("mpc-bez-v1")!),
-      );
-      expect(state.answers[0].correct).toBeNull();
-      expect(
-        state.progress["bez-" + String(number).padStart(2, "0")].attempts,
-      ).toBe(0);
     },
   );
+
 test("starší rozpracovaný test zůstane zachovaný s upozorněním na revizi", async ({
   page,
 }) => {
@@ -260,7 +259,9 @@ test("starší rozpracovaný test zůstane zachovaný s upozorněním na revizi"
   await expect(
     page.getByText(/Tento test používá starší revizi klíče/),
   ).toBeVisible();
-  await expect(page.getByText("Správná odpověď podle klíče")).toBeVisible();
+  await expect(
+    page.getByText("Správná odpověď podle klíče", { exact: true }),
+  ).toBeVisible();
 });
 
 test("ZT má 60 otázek, umožní návrat a po odevzdání počítá i přeskočené otázky", async ({

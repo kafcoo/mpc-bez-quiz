@@ -41,7 +41,9 @@ import {
   FINAL_COUNT,
   FINAL_MINUTES,
   FINAL_TARGET,
-  KEY_REVISION,
+  currentKeyRevision,
+  isCurrentKtKey,
+  isKt,
   questionNumber,
   save,
   stats,
@@ -108,17 +110,10 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const upload = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const outdatedOverrides = Object.values(store.overrides).some(
-    (q) => q.keyRevision !== KEY_REVISION,
+  const hasKtOverrides = Object.values(store.overrides).some(isKt);
+  const all = questions.map((q) =>
+    isKt(q) ? q : (store.overrides[q.id] ?? q),
   );
-  const bankCounts = {
-    verified: ktQuestions.filter((q) => q.answerStatus === "verified").length,
-    conditional: ktQuestions.filter((q) =>
-      q.answerStatus.startsWith("provisional"),
-    ).length,
-    review: ktQuestions.filter((q) => q.answerStatus === "needs_review").length,
-  };
-  const all = questions.map((q) => store.overrides[q.id] ?? q);
   const summary = stats(store.answers);
   const problems = all.filter((q) => isProblem(store.progress[q.id]));
   const masteredCount = all.filter((q) =>
@@ -372,7 +367,7 @@ export default function App() {
     <div className="explanation">
       <strong>
         {question.answerStatus !== "needs_review" && question.correctAnswerId
-          ? `${question.answerStatus === "verified" ? "Posouzená odpověď" : "Předběžný pracovní klíč"}: ${question.options.find((o) => o.id === question.correctAnswerId)?.text}`
+          ? `${isCurrentKtKey(question) ? "Správná odpověď podle klíče KT" : question.answerStatus === "verified" ? "Posouzená odpověď" : "Předběžný pracovní klíč"}: ${question.options.find((o) => o.id === question.correctAnswerId)?.text}`
           : question.correctAnswerId
             ? "Klíč je sporný · bez hodnocení"
             : "Klíč není určen · bez hodnocení"}
@@ -506,11 +501,11 @@ export default function App() {
               {error}
             </div>
           )}
-          {outdatedOverrides && (
+          {hasKtOverrides && (
             <p className="alert">
-              Máš lokální úpravy ze starší revize klíče. U dotčených otázek
-              můžeš v editoru obnovit aktuální výchozí JSON; tvoje úpravy
-              automaticky nepřepisujeme.
+              Nové pokusy používají u všech otázek KT první možnost z původního
+              seznamu. Tvoje dřívější lokální úpravy KT zůstaly v záloze
+              postupu.
             </p>
           )}
           {page === "home" && (
@@ -734,11 +729,9 @@ export default function App() {
               <div className="source-note">
                 <ShieldCheck size={18} />
                 <span>
-                  Klíč zkontrolován 10. 11. 2026. Doložené, podmíněné a sporné
-                  odpovědi jsou rozlišené.{" "}
-                  {all.filter((q) => q.answerStatus === "needs_review").length}{" "}
-                  otázek je bez hodnocení. Podmíněné klíče mají výhrady a
-                  zdroje.
+                  U všech 62 otázek KT se boduje první možnost z původního
+                  seznamu. U nejednoznačných otázek najdeš odborné výhrady v
+                  rozboru.
                 </span>
                 <button
                   className="text-button"
@@ -784,12 +777,12 @@ export default function App() {
                 </span>
               </div>
               {active.questions.some(
-                (question) => question.keyRevision !== KEY_REVISION,
+                (question) =>
+                  question.keyRevision !== currentKeyRevision(question),
               ) && (
                 <p className="alert">
                   Tento test používá starší revizi klíče a zachovává tehdejší
-                  hodnocení. Pro klíč z kontroly 10. 11. 2026 zahaj nový test;
-                  případné staré lokální úpravy lze obnovit v přehledu otázek.
+                  hodnocení. Pro aktuální klíč KT zahaj nový test.
                 </p>
               )}
               <progress
@@ -914,12 +907,14 @@ export default function App() {
                 </nav>
               ) : (
                 <p className="muted quiz-note">
-                  {q.answerStatus.startsWith("provisional")
-                    ? "Hodnoceno podle předběžného pracovního klíče z JSONu. Nejde o oficiálně potvrzenou správnost."
-                    : q.answerStatus === "needs_review" ||
-                        q.correctAnswerId === null
-                      ? "Tato otázka má nejasný nebo sporný klíč a nezapočítá se do úspěšnosti."
-                      : "Klíč slouží pro studium a není oficiálním klíčem vyučujícího."}
+                  {isCurrentKtKey(q)
+                    ? "Klíč KT boduje první možnost z původního seznamu. Možnosti jsou v testu promíchané."
+                    : q.answerStatus.startsWith("provisional")
+                      ? "Hodnoceno podle předběžného pracovního klíče z JSONu. Nejde o oficiálně potvrzenou správnost."
+                      : q.answerStatus === "needs_review" ||
+                          q.correctAnswerId === null
+                        ? "Tato otázka má nejasný nebo sporný klíč a nezapočítá se do úspěšnosti."
+                        : "Klíč slouží pro studium a není oficiálním klíčem vyučujícího."}
                 </p>
               )}
             </div>
@@ -1081,7 +1076,8 @@ export default function App() {
                           showKey &&
                           question.answerStatus !== "needs_review" &&
                           question.correctAnswerId === o.id
-                            ? question.answerStatus === "verified"
+                            ? question.answerStatus === "verified" ||
+                              isCurrentKtKey(question)
                               ? "key-correct"
                               : "key-provisional"
                             : ""
@@ -1090,7 +1086,8 @@ export default function App() {
                         <span>{o.id.toUpperCase()}</span>
                         {o.text}
                         {showKey &&
-                          question.answerStatus === "verified" &&
+                          (question.answerStatus === "verified" ||
+                            isCurrentKtKey(question)) &&
                           question.correctAnswerId === o.id && (
                             <Check size={16} />
                           )}
@@ -1110,12 +1107,14 @@ export default function App() {
                         ).rate,
                       )}
                     </small>
-                    <button
-                      className="text-button"
-                      onClick={() => setEditing({ ...question })}
-                    >
-                      Upravit lokální klíč
-                    </button>
+                    {!isKt(question) && (
+                      <button
+                        className="text-button"
+                        onClick={() => setEditing({ ...question })}
+                      >
+                        Upravit lokální klíč
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}
@@ -1410,13 +1409,10 @@ export default function App() {
               <section className="panel settings-panel">
                 <h2>Jak funguje klíč a opakování?</h2>
                 <p>
-                  Primárním zdrojem je MPC-BEZ_otazky_klic.json: všech 62 otázek
-                  i možností je zachováno přesně. Kontrola 10. 11. 2026:{" "}
-                  {bankCounts.verified} odpovědí s oporou ve zdrojích,{" "}
-                  {bankCounts.conditional} podmíněných klíčů a{" "}
-                  {bankCounts.review} položek needs_review bez hodnocení. Návrhy
-                  změn u 20 a 60 jsou v rozporu s citovanými zdroji a do
-                  vyjasnění se nehodnotí. Nejde o oficiální klíč vyučujícího.
+                  U všech 62 původních otázek KT aplikace boduje první možnost z
+                  dodaného PDF podle tréninkového klíče. Možnosti při testu
+                  promíchá a hodnotí podle ID volby. Nové autorské otázky mají
+                  vlastní klíč a zdroje v rozboru.
                 </p>
                 <p>
                   <a
@@ -1435,13 +1431,12 @@ export default function App() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Kontrola všech 62 otázek z 10. 11. 2026 včetně zdrojů ↗
+                    Odborné posouzení původních otázek z 10. 11. 2026 ↗
                   </a>
                 </p>
                 <p>
-                  Klíč, vysvětlení a poznámku můžeš upravit u každé otázky v
-                  přehledu. Úprava platí jen pro tvůj prohlížeč a pro nové
-                  testy; starší výsledky zachovají původní klíč.
+                  U autorských otázek můžeš upravit klíč pro vlastní
+                  procvičování v tomto prohlížeči. Klíč KT je jednotný.
                 </p>
                 <p>
                   Po chybě se otázka vrátí za 10 minut. Po správných odpovědích
@@ -1709,8 +1704,8 @@ export default function App() {
                   Vynechat otázky k ověření (needs_review)
                 </label>
                 <p className="muted">
-                  Klíč je předběžný. Otázky needs_review se nikdy nezapočítávají
-                  jako správné ani chybné.
+                  Všech 62 původních otázek se hodnotí podle jednotného klíče
+                  KT. Vlastní otázky označené k ověření se nehodnotí.
                 </p>
               </>
             )}
@@ -1757,7 +1752,7 @@ export default function App() {
                   ...s.overrides,
                   [editing.id]: {
                     ...editing,
-                    keyRevision: KEY_REVISION,
+                    keyRevision: currentKeyRevision(editing),
                     reviewedAt: undefined,
                     reviewVerdict: undefined,
                     sourceSupportedAnswerId: undefined,

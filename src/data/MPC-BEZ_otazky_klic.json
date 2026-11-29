@@ -3,7 +3,7 @@
   "source": "Otázky KT - seznam 2022.pdf",
   "sourceYear": 2022,
   "questionCount": 62,
-  "answerKeyPolicy": "Revidováno 10. 11. 2026 podle veřejných primárních zdrojů. verified znamená oporu pro výběr z nabízených možností, nikoli oficiální školní klíč. Podmíněné položky jsou označeny. needs_review se nehodnotí ani při neprázdném correctAnswerId; u otázek 20 a 60 je uložen uživatelský návrh, který je v rozporu s citovanými zdroji.",
+  "answerKeyPolicy": "Tréninkový klíč KT z 29. 11. 2026 boduje u všech 62 otázek první možnost v původním PDF (ID 1). Stavy a poznámky zachycují odborné výhrady k původním formulacím. Pravidlo vychází ze zkušenosti s KT a nemá potvrzení vyučujícího.",
   "questions": [
     {
       "id": "bez-01",
@@ -185,9 +185,9 @@
           "text": "je opatřením k dosažení správného působení chrániče"
         }
       ],
-      "correctAnswerId": null,
-      "answerStatus": "needs_review",
-      "answerNote": "Žádná možnost přesně nevystihuje doplňující ochranné pospojování; nejde o základní ochranu proti přímému dotyku. Bez hodnocení.",
+      "correctAnswerId": "1",
+      "answerStatus": "provisional_ambiguous",
+      "answerNote": "Žádná možnost přesně nevystihuje doplňující ochranné pospojování; nejde o základní ochranu proti přímému dotyku.",
       "sources": [
         "https://www.electrical-installation.org/enwiki/Types_of_protection_against_electric_shock",
         "https://electrical.theiet.org/wiring-matters/years/2019/76-july-2019/protective-bonding-habits/"
@@ -541,9 +541,9 @@
           "text": "mezi živými částmi a zemí musí být dvojitá či zesílená izolace"
         }
       ],
-      "correctAnswerId": "3",
-      "answerStatus": "needs_review",
-      "answerNote": "Požadovaná změna na možnost 3 není doložena. VUT 2024 rozlišuje jednoduché oddělení SELV od země (možnost 1) a ochranné oddělení od jiných obvodů. Do vyjasnění se otázka nehodnotí.",
+      "correctAnswerId": "1",
+      "answerStatus": "provisional_ambiguous",
+      "answerNote": "VUT 2024 rozlišuje jednoduché oddělení SELV od země (možnost 1) a ochranné oddělení od jiných obvodů (kontext možnosti 3).",
       "sources": [
         "https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf#page=18",
         "https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf#page=22",
@@ -1006,9 +1006,9 @@
           "text": "10 mA~ nebo 20 mA="
         }
       ],
-      "correctAnswerId": null,
-      "answerStatus": "needs_review",
-      "answerNote": "3,5 mA AC / 10 mA DC je uvedeno pro poruchové a specifické podmínky; normální podmínky mají 0,5 / 2 mA. Otázka kontext neurčuje. Bez hodnocení.",
+      "correctAnswerId": "1",
+      "answerStatus": "provisional_ambiguous",
+      "answerNote": "3,5 mA AC / 10 mA DC je uvedeno pro poruchové a specifické podmínky; normální podmínky mají 0,5 / 2 mA. Otázka kontext neurčuje.",
       "sources": [
         "https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf#page=17"
       ],
@@ -1115,9 +1115,9 @@
           "text": "akumulátorem"
         }
       ],
-      "correctAnswerId": null,
-      "answerStatus": "needs_review",
-      "answerNote": "Oddělovací transformátor je obvyklým zdrojem. Výlučné slovo musí opomíjí jiné zdroje s rovnocenným oddělením. Bez jednoznačného klíče.",
+      "correctAnswerId": "1",
+      "answerStatus": "provisional_ambiguous",
+      "answerNote": "Oddělovací transformátor je obvyklým zdrojem. Výlučné slovo musí opomíjí jiné zdroje s rovnocenným oddělením.",
       "sources": [
         "https://www.electrical-installation.org/enwiki/The_electrical_separation_of_circuits",
         "https://www.utee.fekt.vut.cz/sites/default/files/inline-files/bbz.pdf#page=52"
@@ -1608,9 +1608,9 @@
           "text": "60 V trvale, 120 V krátkodobě"
         }
       ],
-      "correctAnswerId": null,
-      "answerStatus": "needs_review",
-      "answerNote": "Starší tabulka uvádí 25/50 V, novější výuka pro jiné podmínky 50 V trvale. Chybí určení kontextu. Bez hodnocení.",
+      "correctAnswerId": "1",
+      "answerStatus": "provisional_ambiguous",
+      "answerNote": "Starší tabulka uvádí 25/50 V, novější výuka pro jiné podmínky 50 V trvale. Chybí určení kontextu.",
       "sources": [
         "https://www.utee.fekt.vut.cz/sites/default/files/inline-files/bbz.pdf#page=45",
         "https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf#page=17",
@@ -1637,9 +1637,9 @@
           "text": "chránícím před nahodilým dotykem, přičemž kryt musí být z izolantu"
         }
       ],
-      "correctAnswerId": "2",
-      "answerStatus": "needs_review",
-      "answerNote": "Požadovaná možnost 2 neodpovídá citované definici ve skriptech VUT: pro práci bez napětí uvádějí kryt před úmyslným dotykem (1), nahodilý dotyk patří k práci v blízkosti napětí. Do vyjasnění bez hodnocení.",
+      "correctAnswerId": "1",
+      "answerStatus": "provisional_ambiguous",
+      "answerNote": "Starší skripta VUT u tohoto znění uvádějí kryt před úmyslným dotykem (možnost 1). Nahodilý dotyk řeší v souvislosti s prací v blízkosti napětí.",
       "sources": [
         "https://www.utee.fekt.vut.cz/sites/default/files/inline-files/bbz.pdf#page=24",
         "https://e-sbirka.gov.cz/sb/2022/194"
@@ -1693,8 +1693,8 @@
           "text": "podle stavu zařízení zjištěného při údržbě"
         }
       ],
-      "correctAnswerId": null,
-      "answerStatus": "needs_review",
+      "correctAnswerId": "1",
+      "answerStatus": "provisional_ambiguous",
       "answerNote": "Povinnost stanovit termíny plyne z předpisu, ale jejich obsah současně závisí na rizicích a dalších okolnostech. Nabídka neumožňuje jednoznačný jediný výběr.",
       "sources": [
         "https://suip.gov.cz/bezpecnost-prace-otazky-a-odpovedi",
@@ -1704,5 +1704,5 @@
       "reviewVerdict": "unresolved"
     }
   ],
-  "keyRevision": "2026-11-10"
+  "keyRevision": "2026-11-29"
 }

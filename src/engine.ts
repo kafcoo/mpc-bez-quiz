@@ -24,12 +24,14 @@ export interface Question {
 }
 // The supplied JSON is authoritative for text, IDs, key and status. The old
 // catalog contributes only topic labels, and supports migration of saved data.
-export const KEY_REVISION = raw.keyRevision;
+const KT_KEY_REVISION = raw.keyRevision;
+// Keep the existing revision of the authored bank when only the KT key changes.
+const FINAL_KEY_REVISION = "2026-11-10";
 export const ktQuestions: Question[] = raw.questions.map((q) => ({
   ...q,
   answerStatus: q.answerStatus as Status,
   reviewVerdict: q.reviewVerdict as Question["reviewVerdict"],
-  keyRevision: KEY_REVISION,
+  keyRevision: KT_KEY_REVISION,
   explanation: q.answerNote,
   category: legacy.find((old) => old.originalNumber === q.originalNumber)!
     .category,
@@ -48,13 +50,18 @@ export const finalQuestions: Question[] = finalBank.map((q, i) => ({
   correctAnswerId: "1",
   answerStatus: "verified",
   reviewedAt: "2026-11-29",
-  keyRevision: KEY_REVISION,
+  keyRevision: FINAL_KEY_REVISION,
   explanation: q.explanation,
   answerNote: q.explanation,
   sources: q.sources,
 }));
 export const questions = [...ktQuestions, ...finalQuestions];
 const questionsById = new Map(questions.map((q) => [q.id, q]));
+export const isKt = (q: Question) => q.id.startsWith("bez-");
+export const isCurrentKtKey = (q: Question) =>
+  isKt(q) && q.keyRevision === KT_KEY_REVISION;
+export const currentKeyRevision = (q: Question) =>
+  questionsById.get(q.id)?.keyRevision;
 export const FINAL_COUNT = 60;
 export const FINAL_MINUTES = 60;
 export const FINAL_TARGET = 48;
