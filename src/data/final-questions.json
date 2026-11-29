@@ -1,0 +1,1046 @@
+[
+  {
+    "id": "zt-01",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Jaké předpoklady musí splnit uchazeč o běžnou odbornou způsobilost elektrotechnika podle § 6 odst. 1?",
+    "options": [
+      "Odbornou kvalifikaci, zaškolení a úspěšnou zkoušku v daném rozsahu.",
+      "Odbornou kvalifikaci a zaškolení, zkoušku nahrazuje praxe.",
+      "Zaškolení a úspěšnou zkoušku, odborné vzdělání se posuzuje až při obnově dokladu."
+    ],
+    "source": "reg",
+    "explanation": "§ 6 odst. 1 vyžaduje odbornou kvalifikaci a složení zkoušky po zaškolení. Další obecné předpoklady stanoví § 19 zákona."
+  },
+  {
+    "id": "zt-02",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Elektrotechnik bez elektrotechnické praxe nastupuje na pracoviště. Jaký minimální dohled stanoví místní předpis?",
+    "options": [
+      "Nejméně rok dohled osoby znalé s alespoň dvouletou praxí.",
+      "Nejméně dva roky dohled osoby znalé s alespoň roční praxí.",
+      "Nejméně rok dohled osoby poučené s alespoň dvouletou praxí."
+    ],
+    "source": "reg",
+    "explanation": "§ 6 odst. 2 stanoví dva různé údaje: nejméně rok dohledu a nejméně dva roky praxe osoby znalé."
+  },
+  {
+    "id": "zt-03",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Kdo běžně stanoví minimální odbornou praxi elektrotechnika pro činnosti na konkrétním pracovišti?",
+    "options": [
+      "Odpovědná osoba podle rizik v místním provozním bezpečnostním předpisu.",
+      "Předseda zkušební komise jednotně pro všechny elektrotechniky.",
+      "Vedoucí elektrotechnik výhradně v protokolu o zkoušce."
+    ],
+    "source": "reg",
+    "explanation": "Podle § 6 odst. 2 se praxe určuje podle rizik vykonávaných činností a zapisuje do místního předpisu."
+  },
+  {
+    "id": "zt-04",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Elektrotechnik má doklad pro zařízení bez nebezpečí výbuchu do 1 kV AC. Může na jeho základě převzít samostatnou práci na zařízení 400 V AC v objektu s nebezpečím výbuchu?",
+    "options": [
+      "Samotný doklad tento druh zařízení nepokrývá.",
+      "Ano, rozhoduje jen napětí a 400 V je pod rozsahem dokladu.",
+      "Ano, pokud byl doklad vydán před méně než jedním rokem."
+    ],
+    "source": "reg",
+    "explanation": "§ 6 odst. 5 rozlišuje rozsah napětí i druh zařízení podle nebezpečí výbuchu. Je nutné splnit obě omezení."
+  },
+  {
+    "id": "zt-05",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Jak je složena běžná komise pro zkoušku elektrotechnika podle § 6 odst. 3?",
+    "options": [
+      "Má tři členy a jejím předsedou je osoba odborně způsobilá k provádění revizí podle § 11 zákona.",
+      "Má tři členy a předsedou musí být vedoucí elektrotechnik bez další podmínky.",
+      "Má dva členy, z nichž alespoň jeden je revizní technik."
+    ],
+    "source": "reg",
+    "explanation": "Základní pravidlo § 6 odst. 3 určuje tříčlennou komisi a kvalifikaci jejího předsedy. Nařízení dále upravuje zvláštní případy."
+  },
+  {
+    "id": "zt-06",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Jak dlouho podle § 19 platí běžný doklad o úspěšném složení zkoušky osoby znalé?",
+    "options": [
+      "Tři roky ode dne vydání.",
+      "Pět let ode dne složení zkoušky.",
+      "Tři roky od zahájení prvního pracovního poměru."
+    ],
+    "source": "law",
+    "explanation": "Podle § 19 odst. 2 písm. b) zákona č. 250/2021 Sb. běží tříletá platnost od vydání dokladu."
+  },
+  {
+    "id": "zt-07",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Jaké dvě části má zkouška odborné způsobilosti podle § 9 NV 194/2022 Sb.?",
+    "options": [
+      "Písemný test s alespoň deseti otázkami a ústní pohovor.",
+      "Písemný test s přesně šedesáti otázkami a praktická montáž.",
+      "Ústní pohovor a samostatná praktická zkouška bez písemného testu."
+    ],
+    "source": "reg",
+    "explanation": "§ 9 odst. 2 stanoví minimum písemných otázek a ústní pohovor. Školní simulace přebírá svůj formát z pokynů VUT."
+  },
+  {
+    "id": "zt-08",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Uchazeč ve zkoušce odborné způsobilosti získal 100 % v písemné části a 70 % při pohovoru. Jak dopadne?",
+    "options": [
+      "Nevyhoví, protože je třeba alespoň 80 % v každé části.",
+      "Vyhoví, protože průměr obou částí je 85 %.",
+      "Vyhoví, pokud šlo o jeho první pokus."
+    ],
+    "source": "law",
+    "explanation": "Zákon č. 250/2021 Sb., § 19 odst. 2 písm. c), stanoví podmínku pro každou část samostatně."
+  },
+  {
+    "id": "zt-09",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Do kterého stupně podle NV 194/2022 Sb. patří řízení činností a řízení provozu elektrických zařízení?",
+    "options": [
+      "K vedoucímu elektrotechnikovi podle § 7.",
+      "K elektrotechnikovi podle § 6 automaticky po třech letech praxe.",
+      "K osobě poučené podle § 4, je-li určená provozovatelem."
+    ],
+    "source": "reg",
+    "explanation": "Řízení činností a provozu zahrnuje § 7. Samostatná činnost elektrotechnika má vlastní rozsah podle § 6."
+  },
+  {
+    "id": "zt-10",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Držitel dokladu podle § 6 má provést a podepsat revizi vyhrazeného elektrického zařízení. Kdo ji smí provést?",
+    "options": [
+      "Revizní technik s osvědčením příslušného rozsahu.",
+      "Každý elektrotechnik podle § 6 v rozsahu svého dokladu.",
+      "Každý vedoucí elektrotechnik podle § 7 v rozsahu svého dokladu."
+    ],
+    "source": "reg",
+    "explanation": "§ 5 odst. 3 svěřuje revize vyhrazených elektrických zařízení reviznímu technikovi s příslušným osvědčením."
+  },
+  {
+    "id": "zt-11",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Co lze uvést v dokladu elektrotechnika, je-li zkoušen jen na určité činnosti?",
+    "options": [
+      "Rozsah činností lze omezit podle skutečně vykonávané činnosti.",
+      "Rozsah činností musí být vždy bez omezení, lze omezit jen trvání dokladu.",
+      "Rozsah činností určuje přímo jednotný školní test a komise jej neupravuje."
+    ],
+    "source": "reg",
+    "explanation": "Podle § 6 odst. 6 může komise rozsah dokladu omezit podle skutečně vykonávaných činností."
+  },
+  {
+    "id": "zt-12",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Osoba laik obsluhuje elektrické zařízení malého a nízkého napětí způsobem určeným výrobcem. Co k tomu říká § 3 NV 194/2022 Sb.?",
+    "options": [
+      "Běžná obsluha v tomto rozsahu kvalifikaci podle nařízení nevyžaduje.",
+      "Vždy vyžaduje alespoň kvalifikaci osoby poučené podle § 4.",
+      "Vždy vyžaduje doklad elektrotechnika podle § 6."
+    ],
+    "source": "reg",
+    "explanation": "§ 3 odst. 2 vyjímá obsluhu zařízení malého a nízkého napětí z požadavků na odbornou způsobilost podle nařízení."
+  },
+  {
+    "id": "zt-13",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Co musí předcházet získání statusu osoby poučené podle § 4?",
+    "options": [
+      "Poučení v rozsahu činnosti, seznámení s riziky a ověření znalostí.",
+      "Pouhé převzetí místního provozního předpisu s podpisem.",
+      "Absolvování stejného písemného testu a pohovoru jako při zkoušce § 6."
+    ],
+    "source": "reg",
+    "explanation": "V § 4 patří mezi podmínky poučení, seznámení s riziky a postupy první pomoci a ověření znalostí."
+  },
+  {
+    "id": "zt-14",
+    "group": "qualification",
+    "category": "Odborná způsobilost",
+    "question": "Které osobní předpoklady zákon požaduje u osoby znalé vedle odborného vzdělání a zkoušky?",
+    "options": [
+      "Věk nejméně 18 let, plnou svéprávnost a zdravotní způsobilost.",
+      "Věk nejméně 18 let a plnou svéprávnost, zdravotní způsobilost pouze u revizního technika.",
+      "Věk nejméně 21 let a zdravotní způsobilost, svéprávnost se při posouzení neřeší."
+    ],
+    "source": "law",
+    "explanation": "§ 19 odst. 2 písm. a) uvádí minimální věk a plnou svéprávnost i zdravotní způsobilost k činnostem."
+  },
+  {
+    "id": "zt-15",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Kovový plášť spotřebiče se vlivem porušené izolace spojil s fází. Která vrstva ochrany řeší nebezpečí tohoto dotyku?",
+    "options": [
+      "Ochrana při poruše.",
+      "Základní ochrana za normálního provozu.",
+      "Ochrana proti přepětí."
+    ],
+    "source": "shock",
+    "explanation": "Přístupný vodivý plášť se stal nebezpečným při poruše základní izolace. Jde tedy o ochranu při poruše."
+  },
+  {
+    "id": "zt-16",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Co vyjadřuje symbol dvou soustředných čtverců na spotřebiči?",
+    "options": [
+      "Třídu ochrany II využívající dvojitou nebo zesílenou izolaci.",
+      "Třídu ochrany I vyžadující připojení ochranného vodiče.",
+      "Třídu ochrany III založenou na napájení malým napětím."
+    ],
+    "source": "vut22",
+    "explanation": "Dvojitý čtverec označuje třídu II. Ochrana je založená na dvojité nebo zesílené izolaci."
+  },
+  {
+    "id": "zt-17",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Který popis vystihuje zařízení třídy ochrany I?",
+    "options": [
+      "Základní izolaci doplňuje ochranné spojení přístupných vodivých částí.",
+      "Základní ochranu i ochranu při poruše zajišťuje výhradně zesílená izolace.",
+      "Ochrana je zajištěna jen napájením ze zdroje SELV."
+    ],
+    "source": "vut22",
+    "explanation": "U třídy I se ochranný vodič podílí na ochraně při poruše izolace."
+  },
+  {
+    "id": "zt-18",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Na čem je založena ochrana před úrazem u zařízení třídy III?",
+    "options": [
+      "Na napájení bezpečným malým napětím SELV.",
+      "Na připojení přístupných částí k ochrannému vodiči PE.",
+      "Na použití stejné zesílené izolace jako u zařízení třídy II."
+    ],
+    "source": "vut22",
+    "explanation": "Třída III využívá napájení SELV a uvnitř zařízení nevzniká napětí vyšší než SELV."
+  },
+  {
+    "id": "zt-19",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Je-li v obvodu doplňková ochrana proudovým chráničem 30 mA, jaký má vztah k základní ochraně?",
+    "options": [
+      "Doplňuje ji. Stále jsou potřeba požadované kryty, izolace nebo jiné základní opatření.",
+      "Nahrazuje ji, pokud má chránič vlastní zkušební tlačítko.",
+      "Nahrazuje ji v obvodech s jmenovitým proudem do 16 A."
+    ],
+    "source": "shock",
+    "explanation": "Proudový chránič pro doplňkovou ochranu tvoří další vrstvu ochrany. Samotný nenahrazuje základní ochranu."
+  },
+  {
+    "id": "zt-20",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Jakou veličinu sleduje běžný proudový chránič při rozhodování o vypnutí?",
+    "options": [
+      "Reziduální proud jako nerovnováhu proudů v pracovních vodičích.",
+      "Pouze špičkový proud každého jednotlivého fázového vodiče.",
+      "Napětí mezi ochranným a nulovým vodičem."
+    ],
+    "source": "shock",
+    "explanation": "Chránič vyhodnocuje nenulový součet proudů ve sledovaných pracovních vodičích. Část proudu může téct jinou cestou."
+  },
+  {
+    "id": "zt-21",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Který přístroj spojuje ochranu proti reziduálnímu proudu a nadproudovou ochranu?",
+    "options": [
+      "RCBO, tedy proudový chránič s nadproudovou ochranou.",
+      "RCCB, tedy samostatný proudový chránič bez nadproudové ochrany.",
+      "MCB, tedy běžný jistič bez funkce proudového chrániče."
+    ],
+    "source": "rcd",
+    "explanation": "RCBO kombinuje ochranu před přetížením a zkratem s funkcí proudového chrániče."
+  },
+  {
+    "id": "zt-22",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Jaký účel má ochranné pospojování přístupných vodivých částí?",
+    "options": [
+      "Omezuje nebezpečný rozdíl potenciálů mezi částmi dosažitelnými současně.",
+      "Umožňuje použít ochranný vodič pro běžný pracovní proud spotřebiče.",
+      "Přebírá funkci jističe při přetížení vedení."
+    ],
+    "source": "shock",
+    "explanation": "Ochranné pospojování pomáhá omezit dotykové napětí mezi dosažitelnými vodivými částmi."
+  },
+  {
+    "id": "zt-23",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Dva případy zásahu proudem mají stejnou velikost proudu. Který další údaj má význam pro závažnost úrazu?",
+    "options": [
+      "Doba působení a dráha proudu tělem.",
+      "Především barva izolace vodiče, kterého se osoba dotkla.",
+      "Především jmenovitý výkon spotřebiče, ať byla dráha jakákoli."
+    ],
+    "source": "effects",
+    "explanation": "Závažnost závisí mimo jiné na trvání a dráze proudu. Zásah přes hrudník může ohrozit činnost srdce."
+  },
+  {
+    "id": "zt-24",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Uvnitř zařízení se krajní vodič dotýká kovové kostry, na kterou může člověk sáhnout. O jaký druh dotyku by šlo?",
+    "options": [
+      "O dotyk neživé části, která se dostala pod napětí při poruše.",
+      "O úmyslný dotyk živé části v běžném provozu.",
+      "O krokové napětí mezi dvěma body na zemi."
+    ],
+    "source": "effects",
+    "explanation": "Kostra je za normálního provozu neživá část. Po poruše se na ní může objevit nebezpečné dotykové napětí."
+  },
+  {
+    "id": "zt-25",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Co tvoří dvojitou izolaci?",
+    "options": [
+      "Základní a přídavná izolace.",
+      "Přídavná izolace a proudový chránič.",
+      "Základní izolace a ochranné pospojování."
+    ],
+    "source": "vut22",
+    "explanation": "Přídavná izolace tvoří se základní izolací dvojitou izolaci. Zesílená izolace poskytuje srovnatelnou míru ochrany."
+  },
+  {
+    "id": "zt-26",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Při kontrole návrhu automatického odpojení vychází, že ochranný přístroj při uvažované poruše nevypne v požadované době. Jaký je závěr?",
+    "options": [
+      "Ochranu je třeba řešit znovu, protože podmínka doby odpojení není splněna.",
+      "Podmínka je splněna už přítomností ochranného vodiče.",
+      "Stačí ověřit, že jistič nevypíná při normálním odběru."
+    ],
+    "source": "shock",
+    "explanation": "K ochraně při poruše je potřeba ověřit podmínky odpojení, včetně předepsané doby vybavení ochranného přístroje."
+  },
+  {
+    "id": "zt-27",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "V jaké soustavě jsou PE a N v celé posuzované síti vedeny odděleně?",
+    "options": ["TN-S.", "TN-C.", "TN-C-S."],
+    "source": "nets",
+    "explanation": "V TN-S se používají samostatné ochranné a nulové vodiče. TN-C-S má část s vodičem PEN."
+  },
+  {
+    "id": "zt-28",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Jaký je rozdíl mezi vodičem N a vodičem PE v síti TN-S?",
+    "options": [
+      "N plní pracovní funkci, PE plní ochrannou funkci.",
+      "N a PE plní stejnou funkci a zaměňují se podle vybavení spotřebiče.",
+      "PE plní pracovní funkci a N ochrannou."
+    ],
+    "source": "nets",
+    "explanation": "V soustavě TN-S jsou pracovní funkce nulového vodiče a ochranná funkce vodiče PE oddělené."
+  },
+  {
+    "id": "zt-29",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Co u běžné sítě TN-C-S označuje pořadí písmen C a S?",
+    "options": [
+      "Nejprve kombinovanou funkci v PEN a poté oddělené PE a N.",
+      "Nejprve oddělené PE a N a poté jejich spojení k vytvoření PEN.",
+      "Pouze to, že je uzemněn uzel zdroje. O vodičích písmena nic neříkají."
+    ],
+    "source": "nets",
+    "explanation": "C znamená kombinaci funkcí, S oddělení. Část TN-C předchází části TN-S."
+  },
+  {
+    "id": "zt-30",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Obě posuzované sítě mají přímo uzemněný bod zdroje. Podle čeho rozlišíš TT a TN?",
+    "options": [
+      "Podle způsobu připojení neživých částí, tedy k vlastnímu zemniči u TT a k uzemněnému bodu zdroje ochranným vodičem u TN.",
+      "Podle velikosti sdruženého napětí, protože jen TT je slučitelná se sítí 230/400 V.",
+      "Podle uzemnění zdroje, protože přímé uzemnění uzlu je možné jen v TN."
+    ],
+    "source": "nets",
+    "explanation": "Písmeno na druhé pozici popisuje, jak jsou neživé části spojeny se zemí či s uzemněným bodem zdroje."
+  },
+  {
+    "id": "zt-31",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Jak může být zdroj v soustavě IT vztažen k zemi?",
+    "options": [
+      "Živé části jsou od země izolované, případně je bod zdroje připojen přes vysokou impedanci.",
+      "Uzel zdroje musí být přímo uzemněn jako u TN i TT.",
+      "Zdroj musí mít vlastní vodič PEN oddělený od všech zemničů."
+    ],
+    "source": "nets",
+    "explanation": "I na první pozici značí izolování od země nebo spojení se zemí přes impedanci."
+  },
+  {
+    "id": "zt-32",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Je na přístroji vyznačeno IP2X. Co lze z označení vyčíst o deklarované ochraně proti vodě?",
+    "options": [
+      "V zápisu IP2X není její stupeň specifikován.",
+      "Je potvrzen stupeň 2 proti kapající vodě.",
+      "Je potvrzeno, že kryt neposkytuje žádnou ochranu proti vodě."
+    ],
+    "source": "ip",
+    "explanation": "Druhá pozice popisuje ochranu proti vodě. X znamená, že odpovídající číslice nebyla stanovena v tomto označení."
+  },
+  {
+    "id": "zt-33",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Co přímo vyjadřuje druhá číslice 7 u krytí IP67?",
+    "options": [
+      "Ochranu proti účinkům dočasného ponoření za podmínek příslušné zkoušky.",
+      "Odolnost proti ostřiku vodou ze všech směrů jako stupeň 4.",
+      "Automatickou vhodnost pro jakékoli trvalé ponoření."
+    ],
+    "source": "ip",
+    "explanation": "Stupeň 7 je v systému IP určen pro dočasné ponoření za stanovených podmínek."
+  },
+  {
+    "id": "zt-34",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Co patří do označení IK, které se může na krytu objevit vedle IP?",
+    "options": [
+      "Odolnost krytu proti vnějším mechanickým nárazům.",
+      "Krytí proti průniku vody a prachu.",
+      "Třída ochrany proti úrazu elektrickým proudem."
+    ],
+    "source": "ip",
+    "explanation": "Kód IK hodnotí odolnost krytu proti mechanickému nárazu. Kód IP sleduje jiné vlastnosti."
+  },
+  {
+    "id": "zt-35",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Co v běžné třífázové soustavě 230/400 V vyjadřuje hodnota 400 V?",
+    "options": [
+      "Jmenovité napětí mezi dvěma fázemi.",
+      "Jmenovité napětí mezi fází a nulovým vodičem.",
+      "Jmenovité napětí mezi nulovým a ochranným vodičem."
+    ],
+    "source": "vut4",
+    "explanation": "230 V je fázové napětí vůči nulovému vodiči a 400 V je sdružené napětí mezi dvěma fázemi."
+  },
+  {
+    "id": "zt-36",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "V dokumentaci dvou přístrojů je IP44 a IP54. Co se podle kódu mezi přístroji liší?",
+    "options": [
+      "Deklarovaná ochrana v první pozici, mj. proti vnikání pevných částic.",
+      "Deklarovaná ochrana proti vodě, protože se změnila vodní číslice.",
+      "Deklarovaná odolnost vůči mechanickému nárazu v joulech."
+    ],
+    "source": "ip",
+    "explanation": "Obě označení mají stejnou druhou číslici 4. Změna z 4 na 5 v první pozici popisuje jiné krytí proti pevným částicím a přístupu."
+  },
+  {
+    "id": "zt-37",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Má dojít k záměně vidlice SELV za vidlici běžného síťového obvodu. Jaká vlastnost spojovacího systému má této záměně bránit?",
+    "options": [
+      "Konstrukční nezáměnnost zásuvek a vidlic.",
+      "Shodné rozměry s odlišením pouze nápisem SELV.",
+      "Shodné rozměry s odlišením pouze barvou kabelu."
+    ],
+    "source": "vut22",
+    "explanation": "Nezáměnnost omezuje možnost omylem připojit zařízení navržené pro malé napětí k jinému systému."
+  },
+  {
+    "id": "zt-38",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Proč rozlišení TN, TT a IT ovlivňuje výběr nebo posouzení ochranných přístrojů?",
+    "options": [
+      "Způsob uzemnění mění cestu a velikost poruchového proudu i vhodný způsob ochrany.",
+      "Pro různé soustavy se používají odlišné vzorce pro jmenovitý příkon spotřebiče.",
+      "Rozdíly v uzemnění mění jen barvu zkušebního tlačítka ochranného přístroje."
+    ],
+    "source": "nets",
+    "explanation": "Chování při poruše závisí na soustavě. Například podmínky ochrany v TT se obvykle ověřují s proudovým chráničem."
+  },
+  {
+    "id": "zt-39",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Jaký význam má hodnocení rizik u samostatné činnosti podle § 6?",
+    "options": [
+      "Může určit zvláštní případy, kdy se činnost nevykonává samostatně.",
+      "Týká se pouze osoby poučené, u osoby znalé rozhoduje výhradně doklad.",
+      "Provádí se až po ukončení činnosti a slouží jen k evidenci úrazů."
+    ],
+    "source": "reg",
+    "explanation": "§ 6 odst. 1 připouští výjimky ze samostatné činnosti na základě hodnocení rizik."
+  },
+  {
+    "id": "zt-40",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Zařízení má při práci ještě druhý zdroj. Proč stav místního vypínače sám o sobě nepostačuje k prohlášení pracoviště za beznapěťové?",
+    "options": [
+      "Vypínač nemusí oddělit všechny zdroje a musí se ověřit skutečný stav pracoviště.",
+      "Druhý zdroj ovlivňuje pouze dobu potřebnou k vystavení revizní zprávy.",
+      "U zařízení se dvěma zdroji vypínač vždy mechanicky odpojí oba zdroje."
+    ],
+    "source": "workVut",
+    "explanation": "Při posuzování práce bez napětí se zohledňují všechny možné zdroje. Význam má spolehlivé odpojení a ověření beznapěťového stavu."
+  },
+  {
+    "id": "zt-41",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Který popis rozlišuje dozor od dohledu při práci na elektrickém zařízení?",
+    "options": [
+      "Dozor vyžaduje trvalou přítomnost pověřené osoby. Dohled zahrnuje kontrolu podle potřeby.",
+      "Dohled vyžaduje trvalou přítomnost a dozor jen občasnou kontrolu.",
+      "Oba pojmy znamenají stejnou míru přítomnosti, liší se jen názvem dokladu."
+    ],
+    "source": "workVut",
+    "explanation": "Dozor vyžaduje trvalou přítomnost určené osoby. U dohledu probíhá kontrola dodržování pravidel podle potřeby."
+  },
+  {
+    "id": "zt-42",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Kde má elektrotechnik před zahájením práce ověřit konkrétní pracovní postup a pokyny pro dané zařízení?",
+    "options": [
+      "V příslušné provozní dokumentaci, místních postupech a pokynech pro danou činnost.",
+      "V samotném dokladu o zkoušce, který nahrazuje všechny místní pokyny.",
+      "Pouze v revizní zprávě, protože ta úplně popisuje každý pracovní úkol."
+    ],
+    "source": "reg",
+    "explanation": "§ 9 odst. 1 zahrnuje znalost místních pracovních a technologických postupů, bezpečnostních pokynů a informací pro danou činnost."
+  },
+  {
+    "id": "zt-43",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Co plyne ze zjištění stavu bezprostředně ohrožujícího bezpečnost u vyhrazeného elektrického zařízení, je-li možné je odpojit?",
+    "options": [
+      "Zajistí se neprodlené odpojení od napájení a ochrana proti nežádoucímu připojení.",
+      "Zařízení zůstane v běžném provozu do data nejbližší pravidelné revize.",
+      "Stačí po omezenou dobu dohlížet na obsluhu bez řešení závady."
+    ],
+    "source": "equip",
+    "explanation": "§ 6 NV 190/2022 Sb. pro bezprostřední ohrožení stanoví neprodlené odpojení a zajištění proti nežádoucímu připojení."
+  },
+  {
+    "id": "zt-44",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Která revize ověřuje novou vyhrazenou elektrickou instalaci před jejím prvním uvedením do provozu?",
+    "options": ["Výchozí revize.", "Pravidelná revize.", "Mimořádná revize."],
+    "source": "equip",
+    "explanation": "Výchozí revize slouží k ověření nového zařízení před uvedením do provozu. Pravidelné revize navazují během provozu."
+  },
+  {
+    "id": "zt-45",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "K jakému okamžiku popisuje zpráva o revizi zjištěný stav zařízení?",
+    "options": [
+      "K době provedení revize.",
+      "K libovolnému pozdějšímu datu v době její platnosti.",
+      "Výhradně k datu výroby elektrického zařízení."
+    ],
+    "source": "equip",
+    "explanation": "Zpráva dokládá stav zjištěný při revizi. Nově vzniklou závadu je potřeba řešit podle její závažnosti."
+  },
+  {
+    "id": "zt-46",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Z čeho vycházejí nejdelší lhůty pravidelných revizí vyhrazeného elektrického zařízení?",
+    "options": [
+      "Z pravidel pro dané zařízení a prostředí, zejména z přílohy č. 4 NV 190/2022 Sb.",
+      "Z jednotné tříleté lhůty odvozené od platnosti dokladu elektrotechnika.",
+      "Z jednotné každoroční lhůty bez ohledu na zařízení a prostředí."
+    ],
+    "source": "equip",
+    "explanation": "Lhůty pro elektrická zařízení se liší podle podmínek. Nelze je odvozovat z osobní platnosti dokladu."
+  },
+  {
+    "id": "zt-47",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Při vizuální kontrole prodlužovacího přívodu najdeš opálenou vidlici. Co vyplývá pro další používání?",
+    "options": [
+      "Přívod se přestane používat a závada se předá k řešení.",
+      "Přívod lze dál používat při snížení odběru na polovinu.",
+      "Přívod se může dále používat, dokud vybavuje proudový chránič při testu."
+    ],
+    "source": "fire",
+    "explanation": "Poškození a známky přehřívání jsou důvod k vyřazení z používání. Funkce chrániče stav vidlice nenapraví."
+  },
+  {
+    "id": "zt-48",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Který z uvedených dokumentů dokládá výsledek revize vyhrazeného elektrického zařízení?",
+    "options": [
+      "Zpráva o revizi vypracovaná revizním technikem.",
+      "Doklad provozovatele o absolvování zkoušky podle § 6.",
+      "Místní provozní bezpečnostní předpis bez výsledků revize."
+    ],
+    "source": "equip",
+    "explanation": "Nařízení 190/2022 Sb. rozlišuje zprávu o revizi a další provozní dokumentaci i doklady o kvalifikaci osob."
+  },
+  {
+    "id": "zt-49",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Co má přednost při nálezu člověka, který je pravděpodobně stále v kontaktu s částí pod napětím?",
+    "options": [
+      "Bezpečnost zachránce a okolí, bezpečné přerušení působení proudu nebo přivolání pomoci z bezpečí.",
+      "Okamžité vyšetření dýchání v místě, kde k úrazu došlo.",
+      "Co nejrychlejší zahájení resuscitace bez posouzení zdroje napětí."
+    ],
+    "source": "aid",
+    "explanation": "Při elektrickém úrazu se nejprve posoudí nebezpečí pro zachránce. K postiženému se přistupuje, až je to bezpečné."
+  },
+  {
+    "id": "zt-50",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Proč může být člověk ohrožen už pouhým přiblížením ke spadlému elektrickému vedení?",
+    "options": [
+      "Může působit krokové napětí nebo přeskočit elektrický oblouk.",
+      "Nebezpečí vzniká pouze při přímém uchopení vedení.",
+      "Riziko vyplývá převážně z mechanického napnutí vodiče."
+    ],
+    "source": "aid",
+    "explanation": "Standard ČČK upozorňuje na krokové napětí a oblouk. Z bezpečí přivolej pomoc a k vedení se nepřibližuj."
+  },
+  {
+    "id": "zt-51",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Co uděláš po zajištění bezpečnosti, když dospělý nereaguje a nedýchá normálně?",
+    "options": [
+      "Přivoláš pomoc na 155 a zahájíš resuscitaci podle pokynů operátora.",
+      "Uložíš ho na bok a se zahájením resuscitace počkáš na posádku.",
+      "Nejprve ošetříš popáleniny a znovu posoudíš dýchání."
+    ],
+    "source": "cpr",
+    "explanation": "Porucha vědomí a nepřítomnost normálního dýchání ukazují na zástavu oběhu. Pomoc má začít ihned."
+  },
+  {
+    "id": "zt-52",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Dospělý nereaguje a jen občas lapne po dechu. Jak hodnotíš jeho dýchání?",
+    "options": [
+      "Jde o abnormální dýchání, které je důvodem k zahájení resuscitace.",
+      "Jde o zachované normální dýchání, stačí je dál sledovat.",
+      "Jde o běžný projev probuzení, se zásahem je třeba počkat."
+    ],
+    "source": "cpr",
+    "explanation": "Ojedinělé lapavé nádechy u člověka v bezvědomí nejsou normální dýchání."
+  },
+  {
+    "id": "zt-53",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Jaké tempo stlačování hrudníku se doporučuje při resuscitaci dospělého?",
+    "options": [
+      "100 až 120 za minutu.",
+      "60 až 80 za minutu.",
+      "130 až 150 za minutu."
+    ],
+    "source": "aid",
+    "explanation": "ČČK uvádí pro dospělého 100 až 120 stlačení hrudníku za minutu."
+  },
+  {
+    "id": "zt-54",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Jak hluboko se při resuscitaci dospělého obvykle stlačuje hrudník?",
+    "options": [
+      "Přibližně 5 až 6 cm.",
+      "Přibližně 2 až 3 cm.",
+      "Přibližně 7 až 8 cm."
+    ],
+    "source": "aid",
+    "explanation": "Doporučená hloubka u dospělého je nejméně 5 cm, nejvýše 6 cm. Mezi stlačeními je třeba umožnit návrat hrudníku."
+  },
+  {
+    "id": "zt-55",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Co má udělat přítomný zachránce, když je při resuscitaci k dispozici AED?",
+    "options": [
+      "Zapne ho a řídí se jeho hlasovými nebo obrazovými pokyny.",
+      "Vyčká na záchranáře, protože AED může obsluhovat jen profesionál.",
+      "Přeruší resuscitaci až do příjezdu záchranné služby."
+    ],
+    "source": "cpr",
+    "explanation": "AED je určen i pro laické zachránce. Přístroj vede uživatele a vyhodnotí, zda je výboj indikován."
+  },
+  {
+    "id": "zt-56",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "K čemu slouží pravidlo, že se při výboji AED postiženého nikdo nedotýká?",
+    "options": [
+      "K ochraně osob v okolí před účinky výboje.",
+      "Ke snížení rizika vybití baterie AED.",
+      "Pouze k pohodlnějšímu uložení elektrod po výboji."
+    ],
+    "source": "aid",
+    "explanation": "Při pokynu AED k výboji se musí osoby od postiženého oddálit a nedotýkat se ho."
+  },
+  {
+    "id": "zt-57",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Člověk je po zásahu proudem při vědomí a viditelné poranění je malé. Co uvádí standard ČČK?",
+    "options": [
+      "I po zdánlivě malém úrazu je nutné lékařské vyšetření.",
+      "Lékařské vyšetření má význam až při ztrátě vědomí.",
+      "Lékařské vyšetření je třeba pouze při rozsáhlé popálenině."
+    ],
+    "source": "aid",
+    "explanation": "ČČK doporučuje lékařské vyšetření všech zasažených elektrickým proudem. Pod viditelným poraněním se mohou skrývat další následky."
+  },
+  {
+    "id": "zt-58",
+    "group": "aid",
+    "category": "První pomoc",
+    "question": "Při volání kvůli vážnému elektrickému úrazu v ČR chceš přímo zdravotnickou záchrannou službu. Které číslo zvolíš?",
+    "options": ["155.", "150.", "158."],
+    "source": "cpr",
+    "explanation": "155 vede přímo na zdravotnické operační středisko. Řiď se jeho pokyny a upozorni na elektrické nebezpečí."
+  },
+  {
+    "id": "zt-59",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Rozvaděč hoří a nelze bezpečně potvrdit odpojení napájení. Který postup je vhodný pro svědka?",
+    "options": [
+      "Varovat okolí, odejít do bezpečí a přivolat hasiče.",
+      "Přiblížit se s vodním hasicím přístrojem, protože rozvaděč má kovový kryt.",
+      "Otevřít kryt rozvaděče a zjistit místo hoření před voláním."
+    ],
+    "source": "fire",
+    "explanation": "HZS varuje před hašením zařízení pod napětím vodou. Prioritou je bezpečí osob a ohlášení požáru."
+  },
+  {
+    "id": "zt-60",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Jak může vzniknout požár v elektrické instalaci i bez působení blesku?",
+    "options": [
+      "Přehříváním vadného spoje, poškozeného přívodu nebo přetěžovaného zařízení.",
+      "Jedině selháním vnějšího hromosvodu.",
+      "Pouze současným výpadkem všech tří fází."
+    ],
+    "source": "fire",
+    "explanation": "HZS uvádí závady na rozvodech, zásuvkách a spotřebičích jako běžné příčiny požáru."
+  },
+  {
+    "id": "zt-61",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Co je rozumné udělat s rozvody zasaženými požárem před jejich opětovným použitím?",
+    "options": [
+      "Nechat je zkontrolovat kvalifikovaným odborníkem.",
+      "Obnovit napájení ihned po vyvětrání objektu.",
+      "Zkontrolovat jedině to, zda funguje osvětlení."
+    ],
+    "source": "afterFire",
+    "explanation": "HZS doporučuje odbornou kontrolu rozvodů a zařízení před jejich dalším používáním."
+  },
+  {
+    "id": "zt-62",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Jak se liší základní účel vnější ochrany před bleskem a svodiče přepětí (SPD)?",
+    "options": [
+      "Vnější ochrana zachycuje a svádí bleskový proud. SPD omezuje přechodná přepětí v instalaci.",
+      "Obě zařízení mají stejnou funkci a instalují se jen jako vzájemná záloha.",
+      "Vnější ochrana omezuje pracovní proud v instalaci a SPD zachycuje úder do střechy."
+    ],
+    "source": "surge",
+    "explanation": "Vnější ochrana a SPD cílí na jiné účinky blesku. Pro ochranu objektu a zařízení se mohou doplňovat."
+  },
+  {
+    "id": "zt-63",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Co může vyvolat přechodné přepětí bez přímého úderu blesku do budovy?",
+    "options": [
+      "Vzdálené bleskové výboje nebo spínací děje.",
+      "Výhradně vznik trvalého nedovoleného zatížení vedení.",
+      "Jen dlouhodobá změna frekvence napájecí sítě."
+    ],
+    "source": "surge",
+    "explanation": "Přechodné přepětí může vzniknout vazbou od vzdáleného výboje nebo v důsledku spínání."
+  },
+  {
+    "id": "zt-64",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Pro jaké místo se v koordinované ochraně typicky používá SPD typu 3?",
+    "options": [
+      "V blízkosti citlivého koncového zařízení.",
+      "Povinně jako jediný svodič na vstupu při očekávaném dílčím bleskovém proudu.",
+      "Na střeše v místě, kde nahrazuje jímací soustavu."
+    ],
+    "source": "surge",
+    "explanation": "Typ 3 se používá blízko koncového zařízení v rámci koordinace s předřazenou ochranou."
+  },
+  {
+    "id": "zt-65",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Co označuje parametr Uₚ u svodiče přepětí?",
+    "options": [
+      "Napěťovou ochrannou hladinu svodiče.",
+      "Jmenovitý proud chráněného spotřebiče.",
+      "Mechanickou odolnost krytu svodiče."
+    ],
+    "source": "spdDesign",
+    "explanation": "Uₚ označuje napěťovou ochrannou hladinu a používá se při porovnávání ochrany s impulzní odolností chráněného zařízení."
+  },
+  {
+    "id": "zt-66",
+    "group": "fire",
+    "category": "Požár, blesk a přepětí",
+    "question": "Které telefonní číslo v ČR vede přímo k hasičům při ohlášení požáru?",
+    "options": ["150.", "155.", "156."],
+    "source": "fire",
+    "explanation": "Tísňová linka 150 je určena hasičům. Využít lze také jednotné tísňové číslo 112."
+  },
+  {
+    "id": "zt-67",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Která skupina zdravotnického prostoru odpovídá situaci, kdy výpadek elektrického napájení může ohrozit život pacienta?",
+    "options": ["Skupina 2.", "Skupina 1 bez dalších podmínek.", "Skupina 0."],
+    "source": "medicalIEC",
+    "explanation": "Klasifikace vychází z plánovaných výkonů a následků výpadku napájení. Skupina 2 zahrnuje výkony s rizikem pro život při výpadku."
+  },
+  {
+    "id": "zt-68",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "V určeném zdravotnickém prostoru se nepředpokládá použití žádné příložné části. Která skupina za této podmínky připadá v úvahu?",
+    "options": ["Skupina 0.", "Skupina 1.", "Skupina 2."],
+    "source": "medicalIEC",
+    "explanation": "Pro skupinu 0 se nepředpokládá použití příložných částí. U skupin 1 a 2 patří mezi kritéria použití zdravotnických přístrojů a dopad výpadku."
+  },
+  {
+    "id": "zt-69",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Jakou funkci má hlídač izolačního stavu v medicínské síti IT?",
+    "options": [
+      "Sleduje izolaci vůči zemi a signalizuje její zhoršení.",
+      "Udržuje síťový kmitočet na 50 Hz při výpadku dodávky.",
+      "Nahrazuje všechny jističe v rozváděči."
+    ],
+    "source": "medicalIT",
+    "explanation": "Hlídač izolace umožňuje včas rozpoznat poruchu izolace a vyvolat signalizaci potřebnou pro její řešení."
+  },
+  {
+    "id": "zt-70",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Jaký je zamýšlený výsledek u zásuvkového obvodu medicínské sítě IT pro přístroj udržující život při první poruše izolace?",
+    "options": [
+      "Napájení zůstane zachováno a porucha je signalizována.",
+      "Příslušný okruh se musí vypnout při první poruše bez ohledu na důsledky.",
+      "Obvod se při první poruše automaticky změní na síť TN-C."
+    ],
+    "source": "medicalIEC",
+    "explanation": "Důležitým účelem medicínské sítě IT pro tyto přístroje je zachování napájení při první poruše a včasná signalizace."
+  },
+  {
+    "id": "zt-71",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Proč se ve zdravotnických prostorech skupin 1 a 2 používá doplňující ochranné pospojování v pacientském prostředí?",
+    "options": [
+      "Aby se omezily rozdíly potenciálů mezi vodivými částmi v okolí pacienta.",
+      "Aby byla síťová frekvence stabilizována při každém přepnutí napájení.",
+      "Aby se bez ohledu na riziko sjednotilo jištění všech obvodů."
+    ],
+    "source": "medicalIT",
+    "explanation": "Doplňující ochranné pospojování omezuje rozdíly potenciálů mezi částmi, kterých se pacient nebo obsluha mohou současně dotknout."
+  },
+  {
+    "id": "zt-72",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Podle čeho se určuje skupina zdravotnického prostoru?",
+    "options": [
+      "Podle zamýšlených výkonů, používání přístrojů a následků výpadku napájení.",
+      "Podle toho, zda je budova provozována veřejnou nebo soukromou organizací.",
+      "Jen podle momentálního počtu elektrických zásuvek v místnosti."
+    ],
+    "source": "medicalIEC",
+    "explanation": "Zařazení prostoru vychází z jeho očekávaného použití a posouzení rizik společně s odpovědnými zdravotnickými pracovníky."
+  },
+  {
+    "id": "zt-73",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Který příklad odpovídá příložné části EKG přístroje?",
+    "options": [
+      "Snímací elektroda, která musí být při měření v kontaktu s pacientem.",
+      "Síťová vidlice zajišťující napájení přístroje.",
+      "Kryt konektorů, kterého se nikdy nemusí pacient dotýkat."
+    ],
+    "source": "medicalME",
+    "explanation": "Příložná část je při normálním použití ve fyzickém kontaktu s pacientem, aby přístroj mohl plnit svou funkci."
+  },
+  {
+    "id": "zt-74",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Jaký druh požadavků je předmětem IEC 60601-1?",
+    "options": [
+      "Obecné požadavky na základní bezpečnost a nezbytnou funkčnost zdravotnických elektrických přístrojů.",
+      "Pouze pravidla pro třídění zdravotnických prostor do skupin.",
+      "Pouze požadavky na umístění svodičů přepětí v nemocničních rozvodech."
+    ],
+    "source": "medicalME",
+    "explanation": "IEC 60601-1 se týká zdravotnických elektrických přístrojů. Pro elektroinstalace ve zdravotnických prostorech je určená IEC 60364-7-710."
+  },
+  {
+    "id": "zt-75",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Který příklad odpovídá nezbytné funkčnosti zdravotnického přístroje?",
+    "options": [
+      "Klinická funkce, jejíž selhání může vést k nepřijatelnému riziku pro pacienta.",
+      "Jakákoli nabídka nastavení, jejíž ztráta jen zhorší pohodlí obsluhy.",
+      "Jakýkoli výrobcem nabízený uživatelský doplněk."
+    ],
+    "source": "medicalDef",
+    "explanation": "Při posuzování nezbytné funkčnosti je rozhodující, zda ztráta nebo zhoršení klinické funkce vyvolá nepřijatelné riziko."
+  },
+  {
+    "id": "zt-76",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Který z předmětů nejlépe ilustruje rozdíl mezi instalací a zdravotnickým přístrojem?",
+    "options": [
+      "Zásuvka ve stěně je součást instalace a EKG monitor je zdravotnický přístroj.",
+      "EKG monitor je součást pevné instalace a zásuvka je zdravotnický přístroj.",
+      "Oba jsou zdravotnické přístroje už tím, že slouží v nemocnici."
+    ],
+    "source": "medicalME",
+    "explanation": "Zdravotnický prostor a jeho rozvody patří do jiné oblasti požadavků než přístroj, který je v prostoru používán."
+  },
+  {
+    "id": "zt-77",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "Ideálním rezistorem 100 Ω protéká stejnosměrný proud 0,2 A. Jaké napětí je na rezistoru?",
+    "options": ["20 V.", "5 V.", "500 V."],
+    "source": "ohm",
+    "explanation": "Podle Ohmova zákona U = R × I. Dosazením 100 Ω × 0,2 A dostaneme 20 V."
+  },
+  {
+    "id": "zt-78",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "Do uzlu přitékají proudy 2 A a 3 A a z uzlu odtéká jediný proud. Jakou má velikost?",
+    "options": ["5 A.", "1 A.", "6 A."],
+    "source": "kirch",
+    "explanation": "Podle prvního Kirchhoffova zákona se součet přitékajících proudů rovná součtu odtékajících proudů."
+  },
+  {
+    "id": "zt-79",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "V jednoduché smyčce zdroj 24 V napájí dva sériové rezistory. Na prvním je úbytek 9 V. Jaký je úbytek na druhém?",
+    "options": ["15 V.", "9 V.", "33 V."],
+    "source": "kirch",
+    "explanation": "Podle druhého Kirchhoffova zákona se napětí zdroje rozdělí na oba úbytky. Druhý je 24 V − 9 V."
+  },
+  {
+    "id": "zt-80",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "Ideální sinusovka má efektivní napětí 230 V. Jaké je přibližně její špičkové napětí?",
+    "options": ["325 V.", "163 V.", "460 V."],
+    "source": "ac",
+    "explanation": "U sinusovky je špičková hodnota rovna efektivní hodnotě násobené odmocninou ze dvou."
+  },
+  {
+    "id": "zt-81",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "V sériovém obvodu R–L je R = 3 Ω a indukční reaktance Xₗ = 4 Ω. Jaká je velikost impedance?",
+    "options": ["5 Ω.", "7 Ω.", "1 Ω."],
+    "source": "ac",
+    "explanation": "Odpor a indukční reaktance jsou kolmé složky komplexní impedance, takže Z = √(3² + 4²) Ω."
+  },
+  {
+    "id": "zt-82",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "Jaký je fázový vztah proudu k napětí na ideální cívce v sinusovém ustáleném stavu?",
+    "options": [
+      "Proud se za napětím zpožďuje o 90°.",
+      "Proud napětí předbíhá o 90°.",
+      "Průběhy proudu a napětí jsou ve fázi."
+    ],
+    "source": "ac",
+    "explanation": "Napětí je úměrné časové změně proudu. U ideální cívky proto napětí proud předbíhá o čtvrt periody."
+  },
+  {
+    "id": "zt-83",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "Jednofázová sinusová zátěž odebírá 2 A při 230 V a účiníku 0,5. Jaký je činný příkon?",
+    "options": ["230 W.", "460 W.", "115 W."],
+    "source": "ac",
+    "explanation": "Činný příkon P = U × I × cos φ = 230 × 2 × 0,5 W, tedy 230 W."
+  },
+  {
+    "id": "zt-84",
+    "group": "basics",
+    "category": "Obvody a výpočty",
+    "question": "Jak jsou vzájemně časově posunutá fázová napětí vyvážené třífázové soustavy?",
+    "options": [
+      "O třetinu periody, tedy o 120°.",
+      "O čtvrtinu periody, tedy o 90°.",
+      "O polovinu periody, tedy o 180°."
+    ],
+    "source": "vut4",
+    "explanation": "Tři souměrné fáze dělí úplný úhel 360° na tři stejné části po 120°."
+  }
+]

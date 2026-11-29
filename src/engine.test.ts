@@ -3,7 +3,9 @@ import source from "./data/MPC-BEZ_otazky_klic.json";
 import legacy from "./data/questions.json";
 import { describe, it, expect } from "vitest";
 import {
-  questions,
+  ktQuestions as questions,
+  finalQuestions,
+  createFinalSession,
   shuffle,
   fresh,
   createSession,
@@ -434,5 +436,55 @@ describe("revize 10. 11. 2026", () => {
     s = answer(s, "3");
     expect(s.answers.at(-1)?.correct).toBeNull();
     expect(s.progress[questions[19].id].attempts).toBe(1);
+  });
+});
+
+describe("simulace závěrečného testu", () => {
+  it("losuje 60 unikátních hodnocených otázek se stálým pokrytím", () => {
+    const attempt = createFinalSession();
+    const ids = new Set(attempt.questions.map((q) => q.id));
+    expect(ids.size).toBe(60);
+    expect(
+      attempt.questions.filter((q) => q.id.startsWith("zt-")),
+    ).toHaveLength(40);
+    expect(
+      attempt.questions.every(
+        (q) => q.answerStatus === "verified" && q.correctAnswerId,
+      ),
+    ).toBe(true);
+    expect(
+      finalQuestions.every(
+        (q) =>
+          q.sources?.length && new Set(q.options.map((o) => o.text)).size === 3,
+      ),
+    ).toBe(true);
+    expect(Date.parse(attempt.deadline!) - Date.parse(attempt.startedAt)).toBe(
+      60 * 60_000,
+    );
+    expect(
+      createFinalSession()
+        .questions.map((q) => q.id)
+        .every((id) => ids.has(id)),
+    ).toBe(false);
+  });
+
+  it("obnoví rozpracovanou volbu, umožní ji změnit a boduje až při odevzdání", () => {
+    const state = { ...fresh(), active: createFinalSession() };
+    const current = state.active.questions[0];
+    const wrong = current.options.find(
+      (o) => o.id !== current.correctAnswerId,
+    )!;
+    const draft = answer(state, wrong.id);
+    expect(draft.answers).toHaveLength(0);
+    expect(draft.active?.answers[0].correct).toBeNull();
+    const restored = parseStore(JSON.stringify(draft));
+    const corrected = answer(restored, current.correctAnswerId!);
+    expect(answer(corrected, wrong.id, state.active.deadline!)).toBe(corrected);
+    const completed = finish(corrected);
+    expect(completed.history[0].answers).toEqual(completed.answers);
+    expect(completed.answers).toHaveLength(1);
+    expect(completed.answers[0].correct).toBe(true);
+    expect(completed.progress[current.id].correct).toBe(1);
+    expect(parseStore(JSON.stringify(completed))).toEqual(completed);
   });
 });

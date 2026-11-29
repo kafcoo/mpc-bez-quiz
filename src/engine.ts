@@ -1,5 +1,6 @@
 import raw from "./data/MPC-BEZ_otazky_klic.json";
 import legacy from "./data/questions.json";
+import { finalBank, finalQuotas } from "./data/final-bank";
 export type Status =
   "verified" | "provisional" | "provisional_ambiguous" | "needs_review";
 export interface Question {
@@ -24,7 +25,7 @@ export interface Question {
 // The supplied JSON is authoritative for text, IDs, key and status. The old
 // catalog contributes only topic labels, and supports migration of saved data.
 export const KEY_REVISION = raw.keyRevision;
-export const questions: Question[] = raw.questions.map((q) => ({
+export const ktQuestions: Question[] = raw.questions.map((q) => ({
   ...q,
   answerStatus: q.answerStatus as Status,
   reviewVerdict: q.reviewVerdict as Question["reviewVerdict"],
@@ -38,8 +39,32 @@ export const questions: Question[] = raw.questions.map((q) => ({
     url,
   })),
 }));
+export const finalQuestions: Question[] = finalBank.map((q, i) => ({
+  id: q.id,
+  originalNumber: ktQuestions.length + i + 1,
+  question: q.question,
+  category: q.category,
+  options: q.options.map((text, index) => ({ id: String(index + 1), text })),
+  correctAnswerId: "1",
+  answerStatus: "verified",
+  reviewedAt: "2026-11-29",
+  keyRevision: KEY_REVISION,
+  explanation: q.explanation,
+  answerNote: q.explanation,
+  sources: q.sources,
+}));
+export const questions = [...ktQuestions, ...finalQuestions];
+const questionsById = new Map(questions.map((q) => [q.id, q]));
+export const FINAL_COUNT = 60;
+export const FINAL_MINUTES = 60;
+export const FINAL_TARGET = 48;
+// Select clear KT prompts with a sourced key, leaving overlaps with the new set out.
+const finalKtNumbers = new Set([
+  2, 3, 4, 5, 6, 10, 12, 13, 15, 16, 17, 18, 22, 25, 26, 27, 28, 29, 32, 33, 35,
+  38, 40, 44, 45, 47, 53, 54, 55, 56, 57, 58, 61,
+]);
 export const questionNumber = (id: string) =>
-  questions.find((q) => q.id === id)?.originalNumber ?? 0;
+  questionsById.get(id)?.originalNumber ?? 0;
 export const categories = [...new Set(questions.map((q) => q.category))];
 export interface Progress {
   questionId: string;
@@ -68,6 +93,7 @@ export interface Session {
   immediate: boolean;
   startedAt: string;
   deadline: string | null;
+  mode?: "final";
 }
 export interface Result extends Session {
   finishedAt: string;
@@ -159,6 +185,7 @@ export function createSession(
   minutes = 0,
   count = pool.length,
 ): Session {
+  const startedAt = Date.now();
   return {
     id: crypto.randomUUID(),
     title,
@@ -171,12 +198,36 @@ export function createSession(
     index: 0,
     answers: [],
     immediate,
-    startedAt: new Date().toISOString(),
+    startedAt: new Date(startedAt).toISOString(),
     deadline: minutes
-      ? new Date(Date.now() + minutes * 60000).toISOString()
+      ? new Date(startedAt + minutes * 60000).toISOString()
       : null,
   };
 }
+export function createFinalSession(): Session {
+  const newQuestions = Object.entries(finalQuotas).flatMap(([group, count]) =>
+    shuffle(finalBank.filter((q) => q.group === group))
+      .slice(0, count)
+      .map((q) => questionsById.get(q.id)!),
+  );
+  const reviewedQuestions = shuffle(
+    ktQuestions.filter(
+      (q) =>
+        finalKtNumbers.has(q.originalNumber) && q.answerStatus === "verified",
+    ),
+  ).slice(0, FINAL_COUNT - newQuestions.length);
+  return {
+    ...createSession(
+      [...newQuestions, ...reviewedQuestions],
+      "Simulace závěrečného testu · § 6",
+      true,
+      false,
+      FINAL_MINUTES,
+    ),
+    mode: "final",
+  };
+}
+
 export function answer(
   store: Store,
   answerId: string,
@@ -187,7 +238,8 @@ export function answer(
   const q = s.questions[s.index];
   if (
     !q ||
-    s.answers.some((a) => a.questionId === q.id) ||
+    (s.deadline && Date.parse(s.deadline) <= Date.parse(now)) ||
+    (s.mode !== "final" && s.answers.some((a) => a.questionId === q.id)) ||
     !q.options.some((o) => o.id === answerId)
   )
     return store;
@@ -195,12 +247,23 @@ export function answer(
     questionId: q.id,
     answerId,
     correct:
-      q.answerStatus === "needs_review" || q.correctAnswerId === null
+      s.mode === "final" ||
+      q.answerStatus === "needs_review" ||
+      q.correctAnswerId === null
         ? null
         : answerId === q.correctAnswerId,
     at: now,
     sessionId: s.id,
   };
+  if (s.mode === "final") {
+    return {
+      ...store,
+      active: {
+        ...s,
+        answers: [...s.answers.filter((saved) => saved.questionId !== q.id), a],
+      },
+    };
+  }
   return {
     ...store,
     active: { ...s, answers: [...s.answers, a] },
@@ -212,14 +275,35 @@ export function answer(
   };
 }
 export function finish(store: Store): Store {
-  if (!store.active) return store;
+  const session = store.active;
+  if (!session) return store;
+  const finishedAt = new Date().toISOString();
+  let updatedStore = store;
+  let answers = session.answers;
+  if (session.mode === "final") {
+    const key = new Map(
+      session.questions.map((q) => [q.id, q.correctAnswerId]),
+    );
+    answers = session.answers.map((a) => ({
+      ...a,
+      correct: a.answerId === key.get(a.questionId),
+    }));
+    const progress = { ...store.progress };
+    for (const a of answers)
+      progress[a.questionId] = updateProgress(
+        progress[a.questionId] ?? emptyProgress(a.questionId),
+        a,
+      );
+    updatedStore = {
+      ...store,
+      answers: [...store.answers, ...answers],
+      progress,
+    };
+  }
   return {
-    ...store,
+    ...updatedStore,
     active: null,
-    history: [
-      { ...store.active, finishedAt: new Date().toISOString() },
-      ...store.history,
-    ],
+    history: [{ ...session, answers, finishedAt }, ...store.history],
   };
 }
 export function stats(answers: Answer[]) {
@@ -246,8 +330,7 @@ const date = (v: unknown) =>
   typeof v === "string" && Number.isFinite(Date.parse(v));
 const nullableDate = (v: unknown) => v === null || date(v);
 const num = (v: unknown) => Number.isInteger(v) && Number(v) >= 0;
-const known = (v: unknown) =>
-  typeof v === "string" && questions.some((q) => q.id === v);
+const known = (v: unknown) => typeof v === "string" && questionsById.has(v);
 export function validQuestion(v: unknown): v is Question {
   if (
     !object(v) ||
@@ -264,7 +347,7 @@ export function validQuestion(v: unknown): v is Question {
     ].includes(String(v.answerStatus))
   )
     return false;
-  const original = questions.find((q) => q.id === v.id)!;
+  const original = questionsById.get(String(v.id))!;
   return (
     v.originalNumber === original.originalNumber &&
     v.question === original.question &&
@@ -308,22 +391,22 @@ function validAnswer(v: unknown): v is Answer {
   return (
     object(v) &&
     known(v.questionId) &&
-    !!questions
-      .find((q) => q.id === v.questionId)
+    !!questionsById
+      .get(String(v.questionId))
       ?.options.some((o) => o.id === v.answerId) &&
     (v.correct === null || typeof v.correct === "boolean") &&
     date(v.at) &&
     str(v.sessionId)
   );
 }
-function validSession(v: unknown): v is Session {
+function validSession(v: unknown, active = false): v is Session {
   if (
     !object(v) ||
     !str(v.id) ||
     !str(v.title) ||
     !Array.isArray(v.questions) ||
     !v.questions.length ||
-    v.questions.length > 62 ||
+    v.questions.length > questions.length ||
     !v.questions.every(validQuestion) ||
     new Set(v.questions.map((q) => q.id)).size !== v.questions.length ||
     !num(v.index) ||
@@ -333,7 +416,13 @@ function validSession(v: unknown): v is Session {
     new Set(v.answers.map((a) => a.questionId)).size !== v.answers.length ||
     !date(v.startedAt) ||
     !nullableDate(v.deadline) ||
-    typeof v.immediate !== "boolean"
+    typeof v.immediate !== "boolean" ||
+    (v.mode !== undefined &&
+      (v.mode !== "final" ||
+        v.questions.length !== FINAL_COUNT ||
+        !v.deadline ||
+        v.immediate ||
+        !v.questions.every((q: Question) => q.answerStatus === "verified")))
   )
     return false;
   const sessionQuestions = v.questions;
@@ -343,7 +432,9 @@ function validSession(v: unknown): v is Session {
       sessionQuestions.some(
         (q: Question) =>
           q.id === a.questionId &&
-          (q.answerStatus === "needs_review" || q.correctAnswerId === null
+          ((active && v.mode === "final") ||
+          q.answerStatus === "needs_review" ||
+          q.correctAnswerId === null
             ? a.correct === null
             : a.correct === (q.correctAnswerId === a.answerId)),
       ),
@@ -441,7 +532,7 @@ export function parseStore(text: string): Store {
     !v.history.every(
       (h) => object(h) && date(h.finishedAt) && validSession(h),
     ) ||
-    (v.active !== null && !validSession(v.active)) ||
+    (v.active !== null && !validSession(v.active, true)) ||
     !object(v.settings)
   )
     throw Error("Neplatná struktura nebo verze zálohy.");

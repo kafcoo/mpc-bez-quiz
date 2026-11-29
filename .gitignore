@@ -7,6 +7,7 @@ playwright-report/
 *.tsbuildinfo
 # Original local study materials are not part of the public application.
 /prompt.md
+/presentation/
 /*.pdf
 /src/data/source.txt
 /src/data/extracted.json

@@ -56,7 +56,9 @@ test("simulace skrývá klíč, časový limit se obnoví a vyhodnotí", async (
 }) => {
   await page.getByRole("button", { name: /Náhodný test Vyzkoušej/ }).click();
   await page.getByLabel("Časový limit v minutách").fill("1");
-  await page.getByRole("button", { name: "Spustit simulaci" }).click();
+  await page
+    .getByRole("button", { name: "Spustit simulaci", exact: true })
+    .click();
   await page.locator(".answer").first().click();
   await expect(page.locator(".feedback")).toHaveCount(0);
   await expect(page.locator(".explanation")).toHaveCount(0);
@@ -76,6 +78,10 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   page,
 }) => {
   await nav(page, "Přehled otázek").click();
+  await expect(page.locator(".study-card")).toHaveCount(146);
+  await page.getByLabel("Skupina").selectOption("zt");
+  await expect(page.locator(".study-card")).toHaveCount(84);
+  await page.getByLabel("Skupina").selectOption("kt");
   await expect(page.locator(".study-card")).toHaveCount(62);
   await page.getByLabel("Vyhledat otázku").fill("Doplňující pospojování");
   await expect(page.locator(".study-card")).toHaveCount(1);
@@ -175,9 +181,7 @@ test("needs_review se nehodnotí a zůstane nehodnocené po obnovení", async ({
   await page.locator(".answer").first().click();
   await expect(page.getByText("Uloženo bez hodnocení")).toBeVisible();
   await expect(page.locator(".answer.correct")).toHaveCount(0);
-  await expect(page.locator(".question-sources")).toContainText(
-    "Zdroj:",
-  );
+  await expect(page.locator(".question-sources")).toContainText("Zdroj:");
   const state = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("mpc-bez-v1")!),
   );
@@ -257,4 +261,54 @@ test("starší rozpracovaný test zůstane zachovaný s upozorněním na revizi"
     page.getByText(/Tento test používá starší revizi klíče/),
   ).toBeVisible();
   await expect(page.getByText("Správná odpověď podle klíče")).toBeVisible();
+});
+
+test("ZT má 60 otázek, umožní návrat a po odevzdání počítá i přeskočené otázky", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Spustit simulaci ZT" }).click();
+  await page.getByRole("button", { name: "Zahájit test" }).click();
+  await expect(page.getByRole("timer")).toHaveText(/60:00|59:5[0-9]/);
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 60");
+  await page.locator(".answer").first().click();
+  await page.getByRole("button", { name: "Otázka 60, nezodpovězena" }).click();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 60 z 60");
+  await page.reload();
+  await page.getByRole("button", { name: "Pokračovat v testu" }).click();
+  await page.getByRole("button", { name: "Otázka 1, zodpovězena" }).click();
+  await expect(page.locator(".answer").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator(".answer").nth(1).click();
+  await expect(page.locator(".answer").nth(1)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".explanation")).toHaveCount(0);
+  await expect(page.locator(".quiz-progress")).toContainText("1 zodpovězeno");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+  ).toBe(false);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Odevzdat test" }).click();
+  await expect(page.getByText("Bodů v simulaci")).toBeVisible();
+  await expect(page.locator(".study-card")).toHaveCount(60);
+  await expect(page.locator(".stats-grid")).toContainText("59");
+});
+
+test("vypršení ZT vyhodnotí rozpracované odpovědi", async ({ page }) => {
+  await page.getByRole("button", { name: "Spustit simulaci ZT" }).click();
+  await page.getByRole("button", { name: "Zahájit test" }).click();
+  await page.locator(".answer").first().click();
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("mpc-bez-v1")!);
+    s.active.deadline = new Date(Date.now() - 1000).toISOString();
+    localStorage.setItem("mpc-bez-v1", JSON.stringify(s));
+  });
+  await page.reload();
+  await expect(page.getByText("Bodů v simulaci")).toBeVisible();
+  await expect(page.locator(".study-card")).toHaveCount(60);
 });

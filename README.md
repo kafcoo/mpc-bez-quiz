@@ -1,6 +1,6 @@
 # MPC-BEZ Quiz
 
-Responzivní studijní aplikace pro přípravu na kontrolní test z Bezpečnosti v elektrotechnice. React, TypeScript, Vite, Tailwind CSS a Lucide. Bez backendu, registrace a externích služeb za běhu.
+Responzivní studijní aplikace pro přípravu na závěrečný test z Bezpečnosti zařízení (MPC-BEZ) a odbornou způsobilost elektrotechnika podle § 6 NV č. 194/2022 Sb. React, TypeScript, Vite, Tailwind CSS a Lucide. Bez backendu, registrace a externích služeb za běhu.
 
 ## Spuštění
 
@@ -13,11 +13,32 @@ npm run dev
 
 Aplikace běží na http://127.0.0.1:5173. Pro ověření produkční verze spusťte `npm run build` a `npm run preview`. Složku `dist` lze nahrát na libovolný statický hosting; relativní cesty fungují i v podadresáři GitHub Pages. Neotevírejte HTML dvojklikem přes file://.
 
+## Závěrečný test nanečisto
+
+Simulace losuje **60 unikátních otázek na 60 minut**, z toho 40 z nové banky a 20 z výběru doložených položek původního KT. V každé otázce je jedna správná možnost. Mezi otázkami lze přecházet a volby měnit až do odevzdání nebo vypršení limitu. Během pokusu se ukládají rozepsané volby. Po ukončení se hodnotí celý test včetně vynechaných otázek: správná odpověď je za bod, chybná nebo vynechaná za nulu.
+
+Nová banka obsahuje **84 autorských otázek** s vysvětlením a odkazem na veřejný zdroj. [Databáze](src/data/final-questions.json) · [zdroje a kvóty](src/data/final-bank.ts).
+
+| Téma nové části | V bance | V pokusu |
+| --- | ---: | ---: |
+| Odborná způsobilost a § 6 | 14 | 8 |
+| Ochrana před úrazem | 12 | 6 |
+| Sítě, krytí a značení | 12 | 5 |
+| Bezpečná práce a revize | 10 | 5 |
+| První pomoc | 10 | 6 |
+| Požár, blesk a přepětí | 8 | 4 |
+| Zdravotnická zařízení | 10 | 4 |
+| Obvody a výpočty | 8 | 2 |
+
+Poměr 40 nových ku 20 původním a rozložení témat jsou nastavení simulace. Přesný výběr pro školní ZT není doložen. Cíl 48/60 odpovídá 80 % bodů ze ZT. Získání dokladu podle § 6 má podle VUT i další podmínky, včetně výsledku KT a zkoušky před komisí. [Detail předmětu VUT](https://www.vut.cz/studenti/predmety/detail/304596) · [NV č. 194/2022 Sb., § 6 a § 9](https://e-sbirka.gov.cz/sb/2022/194).
+
+Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](https://www.sohe.cz/skoleni-elektro/priprava-paragraf-6/) a [ČČK · kvíz z první pomoci](https://www.cervenykriz.eu/kviz-znalosti-prvni-pomoci/noviny-cck). Pro průběžné studium lze použít [pracovní sešit VUT](https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf) a [standardy první pomoci ČČK](https://www.cervenykriz.eu/standardy-poskytovani-pp).
+
 ## Funkce
 
-- Kompletní test všech 62 otázek, výběr pevné skupiny, vlastního intervalu či tématu, problémové otázky a náhodný test (10, 20, 30 nebo všechny).
+- Kompletní test všech 62 otázek KT, výběr pevné skupiny, vlastního intervalu či tématu, problémové otázky a náhodný test (10, 20, 30, 60 nebo všechny).
 - Promíchané odpovědi se stabilními ID, volitelné pořadí otázek, okamžité nebo závěrečné vyhodnocení.
-- Simulace s volitelným časovým limitem. Čas běží i po zavření stránky; po vypršení se test vyhodnotí. Nezodpovězené otázky se uvádějí zvlášť, úspěšnost je podíl správných mezi hodnocenými odpověďmi, nikoli pravidlo pro udělení zápočtu.
+- Vlastní náhodný test s volitelným časovým limitem. Čas běží i po zavření stránky; po vypršení se test vyhodnotí. Nezodpovězené otázky se uvádějí zvlášť, úspěšnost je podíl správných mezi hodnocenými odpověďmi, nikoli pravidlo pro udělení zápočtu.
 - Automatické ukládání odpovědí, postupu, historie, nastavení, rozpracovaného testu a lokálních úprav klíče do localStorage.
 - Procvičování chyb, ručně označených a splatných otázek. Po chybě opakování za 10 minut, po správných odpovědích intervaly 1, 3, 7, 14 a 30 dní. Zvládnutí vyžaduje tři po sobě správné odpovědi a tři různé kalendářní dny (UTC).
 - Přehled se všemi odpověďmi, vyhledáváním, filtry a editorem lokálního klíče.
@@ -64,4 +85,4 @@ Repozitář je určen pro účet `kafcoo`, název `mpc-bez-quiz`. V Settings →
 
 Očekávaná adresa po úspěšném nasazení: https://kafcoo.github.io/mpc-bez-quiz/
 
-Původní PDF, zadání a surová extrakce zůstávají pouze lokálně a nejsou publikovány. Repozitář obsahuje aplikaci s potřebnou databází otázek, testy a dokumentaci. PDF není zdrojem pro nové sestavení aplikace. Přenosné nástroje a přihlašovací stav v `.tools` jsou ignorovány a nepatří do repozitáře.
+Původní PDF, složka `presentation/`, zadání a surová extrakce zůstávají pouze lokálně a nejsou publikovány. Repozitář obsahuje aplikaci s potřebnou databází otázek, testy a dokumentaci. PDF není zdrojem pro nové sestavení aplikace. Přenosné nástroje a přihlašovací stav v `.tools` jsou ignorovány a nepatří do repozitáře.

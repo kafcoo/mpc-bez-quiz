@@ -26,6 +26,7 @@ import {
 import {
   answer,
   categories,
+  createFinalSession,
   createSession,
   emptyProgress,
   finish,
@@ -35,6 +36,11 @@ import {
   mastered,
   parseStore,
   questions,
+  ktQuestions,
+  finalQuestions,
+  FINAL_COUNT,
+  FINAL_MINUTES,
+  FINAL_TARGET,
   KEY_REVISION,
   questionNumber,
   save,
@@ -106,11 +112,11 @@ export default function App() {
     (q) => q.keyRevision !== KEY_REVISION,
   );
   const bankCounts = {
-    verified: questions.filter((q) => q.answerStatus === "verified").length,
-    conditional: questions.filter((q) =>
+    verified: ktQuestions.filter((q) => q.answerStatus === "verified").length,
+    conditional: ktQuestions.filter((q) =>
       q.answerStatus.startsWith("provisional"),
     ).length,
-    review: questions.filter((q) => q.answerStatus === "needs_review").length,
+    review: ktQuestions.filter((q) => q.answerStatus === "needs_review").length,
   };
   const all = questions.map((q) => store.overrides[q.id] ?? q);
   const summary = stats(store.answers);
@@ -119,7 +125,11 @@ export default function App() {
     mastered(store.progress[q.id]),
   ).length;
   const active = store.active;
+  const isFinal = active?.mode === "final";
   const q = active?.questions[active.index];
+  const secondsLeft = active?.deadline
+    ? Math.max(0, Math.ceil((Date.parse(active.deadline) - clock) / 1000))
+    : 0;
   const selected = active?.answers.find((a) => a.questionId === q?.id);
   const activeStats = stats(active?.answers ?? []);
   useEffect(() => {
@@ -142,11 +152,14 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (store.active?.deadline && Date.parse(store.active.deadline) <= clock) {
-      setResult({ ...store.active, finishedAt: new Date().toISOString() });
-      setStore((s) => finish(s));
+      const completed = finish(store);
+      setResult(completed.history[0]);
+      setStore(completed);
+      setConfig(null);
+      setEditing(null);
       setPage("result");
     }
-  }, [clock, store.active]);
+  }, [clock, store]);
   useEffect(() => {
     heading.current?.focus();
     window.scrollTo(0, 0);
@@ -190,24 +203,33 @@ export default function App() {
     };
   }, [config, !!editing]);
   function choose(id: string) {
+    setStore((s) => answer(s, id));
+  }
+  function complete() {
+    if (!active) return;
+    const remaining = active.questions.length - active.answers.length;
+    if (
+      isFinal &&
+      remaining > 0 &&
+      !window.confirm(
+        `Zbývá ${remaining} nezodpovězených otázek. Odevzdat test?`,
+      )
+    )
+      return;
+    const completed = finish(store);
+    setResult(completed.history[0]);
+    setStore(completed);
+    setPage("result");
+  }
+  function goToQuestion(index: number) {
     setStore((s) =>
-      s.active?.deadline && Date.parse(s.active.deadline) <= Date.now()
-        ? s
-        : answer(s, id),
+      s.active?.questions[index] ? { ...s, active: { ...s.active, index } } : s,
     );
   }
   function next() {
-    if (!active || !selected) return;
-    if (active.index === active.questions.length - 1) {
-      setResult({ ...active, finishedAt: new Date().toISOString() });
-      setStore((s) => finish(s));
-      setPage("result");
-    } else
-      setStore((s) =>
-        s.active
-          ? { ...s, active: { ...s.active, index: s.active.index + 1 } }
-          : s,
-      );
+    if (!active || (!selected && !isFinal)) return;
+    if (active.index === active.questions.length - 1) complete();
+    else goToQuestion(active.index + 1);
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -255,6 +277,7 @@ export default function App() {
   }
   function start() {
     let pool = all;
+    if (config === "full") pool = all.slice(0, ktQuestions.length);
     if (config === "group")
       pool = category
         ? all.filter((q) => q.category === category)
@@ -280,7 +303,9 @@ export default function App() {
     if (
       active &&
       !window.confirm(
-        "Nahradit rozpracovaný test? Dosavadní odpovědi ve statistikách zůstanou.",
+        isFinal
+          ? "Nahradit rozpracovanou simulaci? Její neodevzdané odpovědi se ztratí."
+          : "Nahradit rozpracovaný test? Dosavadní odpovědi ve statistikách zůstanou.",
       )
     )
       return;
@@ -292,15 +317,19 @@ export default function App() {
     };
     setStore((s) => ({
       ...s,
-      active: createSession(
-        pool,
-        titles[config!],
-        config === "random" || s.settings.shuffle,
-        immediate,
-        config === "random" ? minutes : 0,
-        config === "random" ? count : pool.length,
-      ),
+      active:
+        config === "final"
+          ? createFinalSession()
+          : createSession(
+              pool,
+              titles[config!],
+              config === "random" || s.settings.shuffle,
+              immediate,
+              config === "random" ? minutes : 0,
+              config === "random" ? count : pool.length,
+            ),
     }));
+    setClock(Date.now());
     setConfig(null);
     setPage("quiz");
   }
@@ -319,7 +348,11 @@ export default function App() {
           .includes(query.toLocaleLowerCase("cs"))) &&
       (!category || q.category === category) &&
       (range === "all" ||
-        (q.originalNumber >= groups[Number(range)][0] &&
+        (range === "zt" && q.originalNumber > ktQuestions.length) ||
+        (range === "kt" && q.originalNumber <= ktQuestions.length) ||
+        (range !== "zt" &&
+          range !== "kt" &&
+          q.originalNumber >= groups[Number(range)][0] &&
           q.originalNumber <= groups[Number(range)][1])) &&
       (filter === "all" ||
         (filter === "problems" && isProblem(store.progress[q.id])) ||
@@ -369,9 +402,9 @@ export default function App() {
       {!!question.sources?.length && (
         <div className="question-sources">
           <strong>
-            Zdroje kontroly ·{" "}
+            Zdroje
             {question.reviewedAt &&
-              new Date(question.reviewedAt).toLocaleDateString("cs-CZ")}
+              ` · ${new Date(question.reviewedAt).toLocaleDateString("cs-CZ")}`}
           </strong>
           <ul>
             {question.sources.map((source) => (
@@ -386,6 +419,12 @@ export default function App() {
       )}
     </div>
   );
+  const historyRate = (entry: Result) =>
+    entry.mode === "final"
+      ? Math.round(
+          (100 * stats(entry.answers).correct) / entry.questions.length,
+        )
+      : stats(entry.answers).rate;
   return (
     <div className="app">
       <aside className="sidebar">
@@ -419,7 +458,9 @@ export default function App() {
             >
               <n.icon size={19} />
               {n.label}
-              {n.id === "study" && <span className="nav-count">62</span>}
+              {n.id === "study" && (
+                <span className="nav-count">{questions.length}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -476,60 +517,57 @@ export default function App() {
             <>
               <div className="page-heading">
                 <div>
-                  <div className="eyebrow">
-                    MALÝ KROK DNES. VĚTŠÍ JISTOTA U TESTU.
-                  </div>
                   <h1 ref={heading} tabIndex={-1}>
                     Bezpečně k zápočtu<span className="green">.</span>
                   </h1>
                   <p>
-                    Všech 62 otázek. Vlastní tempo. Příprava, která dává smysl.
+                    Příprava na závěrečný test MPC-BEZ a odbornou způsobilost
+                    podle § 6.
                   </p>
                 </div>
                 <span className="semester">
-                  MPC-BEZ <span>2022 · sada otázek</span>
+                  MPC-BEZ <span>§ 6 · NV 194/2022 Sb.</span>
                 </span>
               </div>
               <section className="hero">
                 <div className="hero-copy">
                   <span className="hero-tag">
-                    <GraduationCap size={15} /> TVOJE PŘÍPRAVA ZAČÍNÁ TADY
+                    <GraduationCap size={15} /> ZÁVĚREČNÝ TEST NANEČISTO
                   </span>
                   <h2>
-                    Trochu procvičování.
-                    <br />O hodně víc jistoty.
+                    {FINAL_COUNT} otázek za {FINAL_MINUTES} minut
                   </h2>
                   <p>
-                    Procházej otázky, uč se z chyb a vrať se k tomu,
-                    <br className="desktop" /> co potřebuješ ještě doladit.
+                    Každý pokus vybírá jiné otázky. Po odevzdání uvidíš skóre,
+                    vysvětlení odpovědí a odkazy na zdroje.
                   </p>
                   <button
                     className="primary light"
                     onClick={() =>
-                      active ? setPage("quiz") : openConfig("full")
+                      active ? setPage("quiz") : openConfig("final")
                     }
                   >
-                    {active ? "Pokračovat v testu" : "Pustit se do učení"}
-                    <ArrowRight size={18} />
+                    {active ? "Pokračovat v testu" : "Spustit simulaci ZT"}
                   </button>
                   <small>
                     {active
                       ? `${active.answers.length} z ${active.questions.length} otázek zodpovězeno`
-                      : "Bez časového tlaku. Postup se ukládá automaticky."}
+                      : `${finalQuestions.length} nových otázek v bance a 62 původních otázek KT`}
                   </small>
+                  {active && !isFinal && (
+                    <button
+                      className="hero-secondary"
+                      onClick={() => openConfig("final")}
+                    >
+                      Spustit simulaci ZT
+                    </button>
+                  )}
                 </div>
                 <div className="hero-art" aria-hidden="true">
                   <div className="orbit orbit-one" />
                   <div className="orbit orbit-two" />
-                  <div className="float-label label-top">
-                    <Check size={15} /> Každá otázka se počítá
-                  </div>
                   <div className="shield-illustration">
                     <ShieldCheck size={116} strokeWidth={1.15} />
-                  </div>
-                  <div className="float-label label-bottom">
-                    <Zap size={16} fill="currentColor" /> Znalosti, které
-                    chrání.
                   </div>
                   <span className="spark s1">+</span>
                   <span className="spark s2">+</span>
@@ -538,7 +576,7 @@ export default function App() {
               <section className="stats-grid" aria-label="Tvůj pokrok">
                 <Stat
                   icon={<BookOpen />}
-                  value={`${summary.unique} / 62`}
+                  value={`${summary.unique} / ${questions.length}`}
                   label="Prozkoumaných otázek"
                 />
                 <Stat
@@ -560,10 +598,8 @@ export default function App() {
               </section>
               <div className="section-title">
                 <div>
-                  <h2>Jak se dnes budeš učit?</h2>
-                  <p>Vyber si režim, který ti právě sedí.</p>
+                  <h2>Procvičování</h2>
                 </div>
-                <span>04 REŽIMY PŘÍPRAVY</span>
               </div>
               <section className="mode-grid">
                 {[
@@ -571,7 +607,7 @@ export default function App() {
                     id: "full",
                     icon: BookOpen,
                     title: "Kompletní test",
-                    desc: "Projdi si celou sadu a zjisti, jak na tom jsi.",
+                    desc: "Projdi si celou původní sadu kontrolního testu.",
                     tag: "62 otázek",
                     tone: "green",
                   },
@@ -596,7 +632,7 @@ export default function App() {
                     icon: Shuffle,
                     title: "Náhodný test",
                     desc: "Vyzkoušej si test nanečisto. Pokaždé trochu jinak.",
-                    tag: "10–62 otázek",
+                    tag: "Vlastní počet",
                     tone: "purple",
                   },
                 ].map((m) => (
@@ -726,22 +762,15 @@ export default function App() {
                   {active.title}
                 </h1>
                 {active.deadline && (
-                  <span className="timer">
+                  <div
+                    className="timer"
+                    role="timer"
+                    aria-label="Zbývající čas"
+                  >
                     <Clock size={17} />
-                    {Math.max(
-                      0,
-                      Math.floor((Date.parse(active.deadline) - clock) / 60000),
-                    )}
-                    :
-                    {String(
-                      Math.max(
-                        0,
-                        Math.floor(
-                          (Date.parse(active.deadline) - clock) / 1000,
-                        ) % 60,
-                      ),
-                    ).padStart(2, "0")}
-                  </span>
+                    {Math.floor(secondsLeft / 60)}:
+                    {String(secondsLeft % 60).padStart(2, "0")}
+                  </div>
                 )}
               </div>
               <div className="quiz-progress">
@@ -772,7 +801,7 @@ export default function App() {
                   <span>
                     #{q.originalNumber} · {q.category}
                   </span>
-                  {renderStatus(q)}
+                  {!isFinal && renderStatus(q)}
                   <button
                     aria-label="Označit jako obtížnou"
                     aria-pressed={!!store.progress[q.id]?.manuallyFlagged}
@@ -793,7 +822,8 @@ export default function App() {
                     return (
                       <button
                         key={o.id}
-                        disabled={!!selected}
+                        disabled={!!selected && !isFinal}
+                        aria-pressed={selected?.answerId === o.id}
                         className={`answer ${selected?.answerId === o.id ? "chosen" : ""} ${reveal && selected.correct !== null && q.correctAnswerId === o.id ? "correct" : ""} ${reveal && selected.correct === false && selected.answerId === o.id ? "incorrect" : ""}`}
                         onClick={() => choose(o.id)}
                       >
@@ -827,28 +857,71 @@ export default function App() {
                     </p>
                   )}
                 </div>
-                <div className="question-footer">
-                  <small>Klávesy 1–3 · Enter pro pokračování</small>
-                  <button
-                    className="primary"
-                    disabled={!selected}
-                    onClick={next}
-                  >
-                    {active.index === active.questions.length - 1
-                      ? "Dokončit test"
-                      : "Další otázka"}
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
+                {isFinal ? (
+                  <div className="exam-controls">
+                    <button
+                      disabled={active.index === 0}
+                      onClick={() => goToQuestion(active.index - 1)}
+                    >
+                      Předchozí
+                    </button>
+                    <button
+                      disabled={active.index === active.questions.length - 1}
+                      onClick={() => goToQuestion(active.index + 1)}
+                    >
+                      Další otázka
+                    </button>
+                    <button className="primary" onClick={complete}>
+                      Odevzdat test
+                    </button>
+                  </div>
+                ) : (
+                  <div className="question-footer">
+                    <small>Klávesy 1–3 · Enter pro pokračování</small>
+                    <button
+                      className="primary"
+                      disabled={!selected}
+                      onClick={next}
+                    >
+                      {active.index === active.questions.length - 1
+                        ? "Dokončit test"
+                        : "Další otázka"}
+                      <ArrowRight size={17} />
+                    </button>
+                  </div>
+                )}
               </article>
-              <p className="muted quiz-note">
-                {q.answerStatus.startsWith("provisional")
-                  ? "Hodnoceno podle předběžného pracovního klíče z JSONu. Nejde o oficiálně potvrzenou správnost."
-                  : q.answerStatus === "needs_review" ||
-                      q.correctAnswerId === null
-                    ? "Tato otázka má nejasný nebo sporný klíč a nezapočítá se do úspěšnosti."
-                    : "Klíč slouží pro studium a není oficiálním klíčem vyučujícího."}
-              </p>
+              {isFinal ? (
+                <nav className="exam-map" aria-label="Přechod na otázku">
+                  {active.questions.map((question, index) => {
+                    const answered = active.answers.some(
+                      (a) => a.questionId === question.id,
+                    );
+                    return (
+                      <button
+                        key={question.id}
+                        aria-label={`Otázka ${index + 1}, ${answered ? "zodpovězena" : "nezodpovězena"}`}
+                        aria-current={
+                          index === active.index ? "step" : undefined
+                        }
+                        className={answered ? "answered" : ""}
+                        onClick={() => goToQuestion(index)}
+                      >
+                        {index + 1}
+                      </button>
+                    );
+                  })}
+                </nav>
+              ) : (
+                <p className="muted quiz-note">
+                  {q.answerStatus.startsWith("provisional")
+                    ? "Hodnoceno podle předběžného pracovního klíče z JSONu. Nejde o oficiálně potvrzenou správnost."
+                    : q.answerStatus === "needs_review" ||
+                        q.correctAnswerId === null
+                      ? "Tato otázka má nejasný nebo sporný klíč a nezapočítá se do úspěšnosti."
+                      : "Klíč slouží pro studium a není oficiálním klíčem vyučujícího."}
+                </p>
+              )}
             </div>
           )}
           {page === "result" && result && (
@@ -919,8 +992,8 @@ export default function App() {
                     Přehled otázek
                   </h1>
                   <p>
-                    Původní znění všech 62 otázek. Odpovědi odkrývej vlastním
-                    tempem.
+                    62 původních otázek KT a {finalQuestions.length} nových
+                    otázek pro přípravu na ZT a § 6.
                   </p>
                 </div>
                 <button onClick={() => setShowKey(!showKey)}>
@@ -951,6 +1024,8 @@ export default function App() {
                   onChange={(e) => setRange(e.target.value)}
                 >
                   <option value="all">Všechny skupiny</option>
+                  <option value="kt">Původní sada KT</option>
+                  <option value="zt">Nové otázky pro ZT</option>
                   {groups.map(([a, b], i) => (
                     <option key={a} value={i}>
                       {a}–{b}
@@ -969,7 +1044,9 @@ export default function App() {
                   <option value="review">K potvrzení / revizi</option>
                 </select>
               </div>
-              <p className="muted">Zobrazeno {visible.length} z 62 otázek</p>
+              <p className="muted">
+                Zobrazeno {visible.length} z {questions.length} otázek
+              </p>
               {!visible.length && (
                 <div className="empty">Žádné otázky neodpovídají filtrům.</div>
               )}
@@ -1085,7 +1162,7 @@ export default function App() {
               </section>
               <div className="panel">
                 <h2>Vývoj úspěšnosti</h2>
-                {store.history.some((h) => stats(h.answers).rate !== null) ? (
+                {store.history.some((h) => historyRate(h) !== null) ? (
                   <div
                     className="chart"
                     aria-label="Úspěšnost posledních 14 testů"
@@ -1094,12 +1171,12 @@ export default function App() {
                       .slice(0, 14)
                       .reverse()
                       .map((h, i) => {
-                        const s = stats(h.answers);
+                        const rate = historyRate(h);
                         return (
                           <div className="chart-column" key={h.id}>
-                            <span>{fmt(s.rate)}</span>
+                            <span>{fmt(rate)}</span>
                             <div className="chart-track">
-                              <i style={{ height: `${s.rate ?? 0}%` }} />
+                              <i style={{ height: `${rate ?? 0}%` }} />
                             </div>
                             <small>{i + 1}. test</small>
                           </div>
@@ -1190,7 +1267,7 @@ export default function App() {
                       {h.answers.length}/{h.questions.length} odpovědí
                     </small>
                   </span>
-                  <b>{fmt(stats(h.answers).rate)}</b>
+                  <b>{fmt(historyRate(h))}</b>
                   <ArrowRight size={18} />
                 </button>
               ))}
@@ -1408,8 +1485,8 @@ export default function App() {
               MPC-BEZ <span className="muted">· Učení, které má smysl.</span>
             </span>
             <span>
-              62 otázek <span className="footer-dot">·</span> Bez registrace{" "}
-              <span className="footer-dot">·</span> Tvým tempem
+              {questions.length} otázek <span className="footer-dot">·</span>{" "}
+              Bez registrace <span className="footer-dot">·</span> Tvým tempem
             </span>
           </footer>
         </main>
@@ -1435,16 +1512,25 @@ export default function App() {
             >
               <X size={20} />
             </button>
-            <div className="eyebrow">PŘIPRAV SI SVÉ UČENÍ</div>
             <h2 id="config-title">
-              {config === "full"
-                ? "Kompletní test"
-                : config === "group"
-                  ? "Výběr skupiny"
-                  : config === "problems"
-                    ? "Problémové otázky"
-                    : "Náhodný test"}
+              {config === "final"
+                ? "Simulace závěrečného testu · § 6"
+                : config === "full"
+                  ? "Kompletní test"
+                  : config === "group"
+                    ? "Výběr skupiny"
+                    : config === "problems"
+                      ? "Problémové otázky"
+                      : "Náhodný test"}
             </h2>
+            {config === "final" && (
+              <p>
+                {FINAL_COUNT} otázek, {FINAL_MINUTES} minut a jedna správná
+                odpověď na otázku. Odpovědi můžeš měnit až do odevzdání. Čas
+                běží i po zavření stránky. Výsledek se zobrazí po odevzdání nebo
+                vypršení času.
+              </p>
+            )}
             {config === "group" && (
               <>
                 <div className="group-pills">
@@ -1538,9 +1624,9 @@ export default function App() {
                     value={count}
                     onChange={(e) => setCount(+e.target.value)}
                   >
-                    {[10, 20, 30, 62].map((n) => (
+                    {[10, 20, 30, 60, questions.length].map((n) => (
                       <option key={n} value={n}>
-                        {n === 62 ? "Všechny" : n}
+                        {n === questions.length ? "Všechny" : n}
                       </option>
                     ))}
                   </select>
@@ -1582,47 +1668,52 @@ export default function App() {
                 </p>
               </>
             )}
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={immediate}
-                onChange={(e) => setImmediate(e.target.checked)}
-              />
-              Okamžité vyhodnocení po odpovědi
-            </label>
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={store.settings.shuffle}
-                onChange={(e) =>
-                  setStore((s) => ({
-                    ...s,
-                    settings: { ...s.settings, shuffle: e.target.checked },
-                  }))
-                }
-              />
-              Náhodné pořadí {config === "random" && "(v náhodném testu vždy)"}
-            </label>
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={store.settings.excludeNeedsReview}
-                onChange={(e) =>
-                  setStore((s) => ({
-                    ...s,
-                    settings: {
-                      ...s.settings,
-                      excludeNeedsReview: e.target.checked,
-                    },
-                  }))
-                }
-              />
-              Vynechat otázky k ověření (needs_review)
-            </label>
-            <p className="muted">
-              Klíč je předběžný. Otázky needs_review se nikdy nezapočítávají
-              jako správné ani chybné.
-            </p>
+            {config !== "final" && (
+              <>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={immediate}
+                    onChange={(e) => setImmediate(e.target.checked)}
+                  />
+                  Okamžité vyhodnocení po odpovědi
+                </label>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={store.settings.shuffle}
+                    onChange={(e) =>
+                      setStore((s) => ({
+                        ...s,
+                        settings: { ...s.settings, shuffle: e.target.checked },
+                      }))
+                    }
+                  />
+                  Náhodné pořadí{" "}
+                  {config === "random" && "(v náhodném testu vždy)"}
+                </label>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={store.settings.excludeNeedsReview}
+                    onChange={(e) =>
+                      setStore((s) => ({
+                        ...s,
+                        settings: {
+                          ...s.settings,
+                          excludeNeedsReview: e.target.checked,
+                        },
+                      }))
+                    }
+                  />
+                  Vynechat otázky k ověření (needs_review)
+                </label>
+                <p className="muted">
+                  Klíč je předběžný. Otázky needs_review se nikdy nezapočítávají
+                  jako správné ani chybné.
+                </p>
+              </>
+            )}
             {notice && (
               <p role="alert" className="alert">
                 {notice}
@@ -1642,8 +1733,11 @@ export default function App() {
               onClick={start}
             >
               <Play size={17} />
-              Spustit{" "}
-              {config === "random" && !immediate ? "simulaci" : "procvičování"}
+              {config === "final"
+                ? "Zahájit test"
+                : config === "random" && !immediate
+                  ? "Spustit simulaci"
+                  : "Spustit procvičování"}
             </button>
           </section>
         </div>
@@ -1802,17 +1896,21 @@ function Stat({
 }
 function ResultSummary({ result }: { result: Result }) {
   const s = stats(result.answers);
+  const isFinal = result.mode === "final";
   return (
     <>
       <p className="muted">
-        Výsledek vychází z klíče uloženého při zahájení testu. Předběžné
-        odpovědi nejsou oficiálně potvrzené; needs_review se nehodnotí.
+        {isFinal
+          ? `Tréninkový cíl je ${FINAL_TARGET} z ${FINAL_COUNT} bodů. Za správnou odpověď je jeden bod, za chybnou nebo vynechanou nula.`
+          : "Výsledek vychází z klíče uloženého při zahájení testu. Předběžné odpovědi nejsou oficiálně potvrzené. Otázky k ověření se nehodnotí."}
       </p>
       <div className="stats-grid">
         <Stat
           icon={<Target />}
-          value={fmt(s.rate)}
-          label="Úspěšnost dle použitého klíče"
+          value={
+            isFinal ? `${s.correct} / ${result.questions.length}` : fmt(s.rate)
+          }
+          label={isFinal ? "Bodů v simulaci" : "Úspěšnost dle použitého klíče"}
         />
         <Stat
           icon={<Check />}
@@ -1828,7 +1926,7 @@ function ResultSummary({ result }: { result: Result }) {
         <Stat
           icon={<BookOpen />}
           value={String(result.questions.length - s.graded)}
-          label="Nehodnoceno / nezodpovězeno"
+          label={isFinal ? "Nezodpovězeno" : "Nehodnoceno / nezodpovězeno"}
         />
       </div>
     </>
