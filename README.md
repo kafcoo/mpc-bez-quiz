@@ -37,6 +37,7 @@ Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](h
 ## Funkce
 
 - Kompletní test všech 62 otázek KT, výběr pevné skupiny, vlastního intervalu či tématu, problémové otázky a náhodný test (10, 20, 30, 60 nebo všechny).
+- Režim **Nové otázky ZT** pro procvičení všech 84 autorských otázek nebo vybraného tématu z této sady.
 - Promíchané odpovědi se stabilními ID, volitelné pořadí otázek, okamžité nebo závěrečné vyhodnocení.
 - Vlastní náhodný test s volitelným časovým limitem. Čas běží i po zavření stránky; po vypršení se test vyhodnotí. Nezodpovězené otázky se uvádějí zvlášť, úspěšnost je podíl správných mezi hodnocenými odpověďmi, nikoli pravidlo pro udělení zápočtu.
 - Automatické ukládání odpovědí, postupu, historie, nastavení, rozpracovaného testu a lokálních úprav klíče do localStorage.

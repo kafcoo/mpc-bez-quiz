@@ -58,6 +58,17 @@ const groups = [
   [37, 48],
   [49, 62],
 ];
+const practiceTitles = {
+  full: "Kompletní test",
+  new: "Nové otázky ZT",
+  group: "Výběr skupiny",
+  problems: "Problémové otázky",
+  random: "Náhodný test",
+};
+type Mode = keyof typeof practiceTitles | "final";
+const newQuestionCategories = [
+  ...new Set(finalQuestions.map((q) => q.category)),
+];
 const fmt = (v: number | null) => (v === null ? "—" : `${v} %`);
 const statusText = {
   verified: "Lokálně ověřeno",
@@ -92,7 +103,7 @@ export default function App() {
   const [error, setError] = useState(boot.error);
   const [blocked, setBlocked] = useState(!!boot.error);
   const [page, setPage] = useState("home");
-  const [config, setConfig] = useState<string | null>(null);
+  const [config, setConfig] = useState<Mode | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -263,7 +274,7 @@ export default function App() {
       },
     }));
   }
-  function openConfig(mode: string) {
+  function openConfig(mode: Mode) {
     setConfig(mode);
     setNotice("");
     setCategory("");
@@ -271,8 +282,13 @@ export default function App() {
     setImmediate(mode !== "random");
   }
   function start() {
+    if (!config) return;
     let pool = all;
     if (config === "full") pool = all.slice(0, ktQuestions.length);
+    if (config === "new")
+      pool = all.filter(
+        (q) => !isKt(q) && (!category || q.category === category),
+      );
     if (config === "group")
       pool = category
         ? all.filter((q) => q.category === category)
@@ -304,12 +320,6 @@ export default function App() {
       )
     )
       return;
-    const titles: Record<string, string> = {
-      full: "Kompletní test",
-      group: "Výběr skupiny",
-      problems: "Problémové otázky",
-      random: "Náhodný test",
-    };
     setStore((s) => ({
       ...s,
       active:
@@ -317,7 +327,7 @@ export default function App() {
           ? createFinalSession()
           : createSession(
               pool,
-              titles[config!],
+              practiceTitles[config],
               config === "random" || s.settings.shuffle,
               immediate,
               config === "random" ? minutes : 0,
@@ -597,40 +607,45 @@ export default function App() {
                 </div>
               </div>
               <section className="mode-grid">
-                {[
-                  {
-                    id: "full",
-                    icon: BookOpen,
-                    title: "Kompletní test",
-                    desc: "Projdi si celou původní sadu kontrolního testu.",
-                    tag: "62 otázek",
-                    tone: "green",
-                  },
-                  {
-                    id: "group",
-                    icon: SlidersHorizontal,
-                    title: "Výběr skupiny",
-                    desc: "Menší porce učení. Vyber si rozsah nebo téma.",
-                    tag: "Podle tebe",
-                    tone: "blue",
-                  },
-                  {
-                    id: "problems",
-                    icon: RotateCcw,
-                    title: "Problémové otázky",
-                    desc: "Zaměř se na chyby a upevni si nejisté znalosti.",
-                    tag: `${problems.length} k opakování`,
-                    tone: "orange",
-                  },
-                  {
-                    id: "random",
-                    icon: Shuffle,
-                    title: "Náhodný test",
-                    desc: "Vyzkoušej si test nanečisto. Pokaždé trochu jinak.",
-                    tag: "Vlastní počet",
-                    tone: "purple",
-                  },
-                ].map((m) => (
+                {(
+                  [
+                    {
+                      id: "full",
+                      icon: BookOpen,
+                      desc: "Projdi si celou původní sadu kontrolního testu.",
+                      tag: "62 otázek",
+                      tone: "green",
+                    },
+                    {
+                      id: "new",
+                      icon: GraduationCap,
+                      desc: "Procvič celou novou sadu nebo si vyber téma.",
+                      tag: `${finalQuestions.length} otázek`,
+                      tone: "green",
+                    },
+                    {
+                      id: "group",
+                      icon: SlidersHorizontal,
+                      desc: "Menší porce učení. Vyber si rozsah nebo téma.",
+                      tag: "Podle tebe",
+                      tone: "blue",
+                    },
+                    {
+                      id: "problems",
+                      icon: RotateCcw,
+                      desc: "Zaměř se na chyby a upevni si nejisté znalosti.",
+                      tag: `${problems.length} k opakování`,
+                      tone: "orange",
+                    },
+                    {
+                      id: "random",
+                      icon: Shuffle,
+                      desc: "Vyzkoušej si test nanečisto. Pokaždé trochu jinak.",
+                      tag: "Vlastní počet",
+                      tone: "purple",
+                    },
+                  ] as const
+                ).map((m) => (
                   <button
                     className={`mode-card ${m.tone}`}
                     key={m.id}
@@ -642,7 +657,7 @@ export default function App() {
                       </span>
                       <span className="badge">{m.tag}</span>
                     </div>
-                    <h3>{m.title}</h3>
+                    <h3>{practiceTitles[m.id]}</h3>
                     <p>{m.desc}</p>
                     <span className="mode-link">
                       {m.id === "group"
@@ -1510,13 +1525,7 @@ export default function App() {
             <h2 id="config-title">
               {config === "final"
                 ? "Simulace závěrečného testu · § 6"
-                : config === "full"
-                  ? "Kompletní test"
-                  : config === "group"
-                    ? "Výběr skupiny"
-                    : config === "problems"
-                      ? "Problémové otázky"
-                      : "Náhodný test"}
+                : practiceTitles[config]}
             </h2>
             {config === "final" && (
               <p>
@@ -1610,6 +1619,22 @@ export default function App() {
                 Všech 62 otázek, promíchané odpovědi a automatické ukládání po
                 každé odpovědi.
               </p>
+            )}
+            {config === "new" && (
+              <label>
+                Téma nových otázek
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option value="">
+                    Všech {finalQuestions.length} nových otázek
+                  </option>
+                  {newQuestionCategories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
             )}
             {config === "random" && (
               <>

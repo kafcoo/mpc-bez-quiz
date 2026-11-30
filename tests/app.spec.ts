@@ -128,6 +128,47 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   });
   await expect(page.getByRole("status")).toContainText("úspěšně obnovena");
 });
+test("nové otázky lze procvičovat samostatně nebo po tématech", async ({
+  page,
+}) => {
+  const open = () =>
+    page.getByRole("button", { name: /84 otázek Nové otázky ZT/ }).click();
+  const start = () =>
+    page
+      .getByRole("button", { name: "Spustit procvičování", exact: true })
+      .click();
+  const session = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("mpc-bez-v1")!).active);
+  await open();
+  await start();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 84");
+  const all = await session();
+  expect(all.questions).toHaveLength(84);
+  expect(
+    all.questions.every((q: { id: string }) => q.id.startsWith("zt-")),
+  ).toBe(true);
+  expect(all.deadline).toBeNull();
+  expect(all.immediate).toBe(true);
+  await page.locator(".answer").first().click();
+  await expect(page.locator(".feedback")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Pokračovat v testu" }).click();
+  await expect(page.locator(".feedback")).toBeVisible();
+  await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
+  await open();
+  await page.getByLabel("Téma nových otázek").selectOption("První pomoc");
+  page.once("dialog", (dialog) => dialog.accept());
+  await start();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 10");
+  const topic = await session();
+  expect(
+    topic.questions.every(
+      (q: { id: string; category: string }) =>
+        q.id.startsWith("zt-") && q.category === "První pomoc",
+    ),
+  ).toBe(true);
+});
+
 test("kompletní test respektuje filtr, dostupnost a rozložení", async ({
   page,
 }) => {
