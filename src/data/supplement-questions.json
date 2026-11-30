@@ -1,0 +1,623 @@
+[
+  {
+    "id": "dop-01",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "V učebnicovém příkladu sítě TT s chráničem se posuzuje podmínka Rₐ × IΔn ≤ Uₗ. Co představuje součin na levé straně?",
+    "options": [
+      "Napětí ve voltech.",
+      "Impedanci v ohmech.",
+      "Proud v ampérech."
+    ],
+    "source": "tt",
+    "explanation": "Součin odporu a proudu má jednotku volt. Uₗ je mez dotykového napětí stanovená pro dané podmínky."
+  },
+  {
+    "id": "dop-02",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Který vztah popisuje ověření odpojení při poruše v soustavě TN?",
+    "options": ["Zₛ × Iₐ ≤ U₀.", "Zₛ × Iₐ ≥ U₀.", "Zₛ + Iₐ ≤ U₀."],
+    "source": "tn",
+    "explanation": "Tento zápis odpovídá podmínce, že uvažovaný proud U₀ / Zₛ dosáhne alespoň proudu Iₐ potřebného k odpojení v daném čase."
+  },
+  {
+    "id": "dop-03",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Který čas uvádí tabulka IEC 60364-4-41 pro uvažovaný zásuvkový koncový obvod do 63 A v síti TT při U₀ = 230 V AC?",
+    "options": ["0,2 s.", "0,4 s.", "1 s."],
+    "source": "ttTimes",
+    "explanation": "V tabulce pro TT patří 230 V do intervalu 120 V < U₀ ≤ 230 V. Distribuční obvody a některé zvláštní případy se posuzují odlišně."
+  },
+  {
+    "id": "dop-04",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Který čas uvádí tabulka IEC 60364-4-41 pro uvažovaný zásuvkový koncový obvod do 63 A v síti TN při U₀ = 230 V AC?",
+    "options": ["0,4 s.", "0,2 s.", "5 s."],
+    "source": "tn",
+    "explanation": "Pro uvedený koncový obvod a napětí platí hodnota 0,4 s. Hodnota 5 s se uvádí pro jiné případy, například distribuční obvody."
+  },
+  {
+    "id": "dop-05",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Jaký údaj bys dosadil jako U₀ do školního příkladu poruchové smyčky TN v běžné síti 230/400 V?",
+    "options": [
+      "230 V, jmenovité napětí fáze proti zemi.",
+      "400 V, jmenovité napětí mezi dvěma fázemi.",
+      "50 V, předpokládanou mez dotykového napětí."
+    ],
+    "source": "tn",
+    "explanation": "U₀ je jmenovité napětí vodiče proti zemi. Ve zvolené soustavě má hodnotu 230 V."
+  },
+  {
+    "id": "dop-06",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Co ve vztahu Zₛ × Iₐ ≤ U₀ označuje Iₐ?",
+    "options": [
+      "Proud potřebný k vybavení ochranného přístroje v požadované době.",
+      "Běžný provozní proud spotřebiče.",
+      "Jmenovitý proud ochranného přístroje bez ohledu na dobu vybavení."
+    ],
+    "source": "tn",
+    "explanation": "Iₐ se určuje z charakteristiky ochranného přístroje a požadované doby odpojení. Jmenovitý proud přístroje je jiný údaj."
+  },
+  {
+    "id": "dop-07",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Které části se v teoretickém modelu promítají do impedance poruchové smyčky Zₛ v síti TN?",
+    "options": [
+      "Zdroj, krajní vodič k poruše a ochranná návratová cesta ke zdroji.",
+      "Jen ochranný vodič v posledním koncovém obvodu.",
+      "Jen pracovní vodič mezi jističem a spotřebičem."
+    ],
+    "source": "tn",
+    "explanation": "Zₛ vyjadřuje impedanci celé uzavřené cesty poruchového proudu. Zahrnuje i zdroj."
+  },
+  {
+    "id": "dop-08",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Který vodič standardně nepatří mezi vodiče sledované součtovým transformátorem běžného chrániče?",
+    "options": [
+      "Ochranný vodič PE.",
+      "Nulový vodič N v jednofázovém obvodu.",
+      "Krajní vodič L v jednofázovém obvodu."
+    ],
+    "source": "rcdVut",
+    "explanation": "Součtový transformátor sleduje pracovní vodiče chráněného obvodu. PE plní ochrannou funkci."
+  },
+  {
+    "id": "dop-09",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Proč se do ochranného vodiče PE nevkládá pojistka ani vypínač?",
+    "options": [
+      "Mohly by přerušit ochrannou cestu.",
+      "Snížily by napětí mezi fázemi sítě.",
+      "Změnily by funkci N na funkci PEN."
+    ],
+    "source": "pe",
+    "explanation": "Ochrana je závislá na kontinuitě PE. Přerušení ochranné cesty může vyřadit ochrannou funkci."
+  },
+  {
+    "id": "dop-10",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Třífázová distribuční síť TT dodává tři fáze a nulový vodič. Odkud má ochranné spojení neživých částí odběrná instalace?",
+    "options": [
+      "Z vlastního uzemnění instalace.",
+      "Z propojení místního PE s dodaným N v zásuvce.",
+      "Z kombinovaného vodiče PEN dodaného distributorem."
+    ],
+    "source": "tt",
+    "explanation": "Písmeno T na druhé pozici znamená připojení neživých částí na uzemnění instalace nezávislé na uzemnění napájecího bodu."
+  },
+  {
+    "id": "dop-11",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "V jaké části soustavy TN představuje společný vodič PEN překážku pro použití běžného proudového chrániče?",
+    "options": [
+      "V části TN-C.",
+      "V části TN-S s odděleným PE a N.",
+      "Ve všech částech TN bez ohledu na vedení PE a N."
+    ],
+    "source": "tn",
+    "explanation": "Ochranná a pracovní funkce jsou v TN-C spojeny v PEN. Pro použití chrániče je třeba jejich oddělení na straně přívodu."
+  },
+  {
+    "id": "dop-12",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Jaké horní hranice má v základním členění nízké napětí pro střídavou a stejnosměrnou soustavu?",
+    "options": [
+      "1 000 V AC a 1 500 V DC.",
+      "1 500 V AC a 1 000 V DC.",
+      "50 V AC a 120 V DC."
+    ],
+    "source": "vut4",
+    "explanation": "Hranici nízkého napětí je třeba odlišit od hranic používaných pro malé napětí a ochranu před úrazem."
+  },
+  {
+    "id": "dop-13",
+    "group": "networks",
+    "category": "Sítě, krytí a značení",
+    "question": "Proč při identifikaci staré přípojnice nelze automaticky použít stejnou tabulku barev jako pro izolované žíly kabelu?",
+    "options": [
+      "Holé vodiče mají vlastní pravidla značení závislá na provedení a použitém předpisu.",
+      "Holé vodiče se rozlišují pouze podle mechanické pevnosti.",
+      "Značení holých vodičů vychází výhradně ze jmenovitého proudu."
+    ],
+    "source": "vutOld",
+    "explanation": "Starší skripta VUT rozlišují tabulky pro holé a izolované vodiče. Při identifikaci zároveň záleží na dokumentaci zařízení."
+  },
+  {
+    "id": "dop-14",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Co odlišuje ochranný kontakt běžné síťové zásuvky od zásuvky systému SELV?",
+    "options": [
+      "Zásuvka SELV pro tuto ochrannou soustavu ochranný kontakt nemá.",
+      "Zásuvka SELV používá povinně dva paralelní ochranné kontakty.",
+      "Kontakt zásuvky SELV slouží zároveň jako nulový vodič."
+    ],
+    "source": "elv",
+    "explanation": "Kromě nezáměnnosti zásuvka SELV nemá ochranný zemnicí kontakt."
+  },
+  {
+    "id": "dop-15",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Podle čeho poznáš základní izolaci v porovnání se snímatelným krytem?",
+    "options": [
+      "Izolační vrstvu nelze při běžném sejmutí oddělit vcelku. K jejímu odstranění by se musela poškodit.",
+      "Základní izolace musí být průhledná, kdežto kryt musí být neprůhledný.",
+      "Základní izolace je vždy kovová část spojená s PE."
+    ],
+    "source": "shock",
+    "explanation": "Základní izolace kryje živou část a odstraní se až porušením vrstvy. Snímatelný kryt je odlišný způsob základní ochrany."
+  },
+  {
+    "id": "dop-16",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Co je cílem jednoduché ochranné zábrany v prostoru s řízeným přístupem?",
+    "options": [
+      "Omezit náhodný přístup nebo nechtěný dotyk živých částí.",
+      "Vytvořit elektrické oddělení napájení od ostatních obvodů.",
+      "Zajistit ochranu i po úmyslném překonání zábrany."
+    ],
+    "source": "obstacles",
+    "explanation": "Ochrana zábranou míří na neúmyslné přiblížení nebo dotyk. Počítá s omezeným přístupem."
+  },
+  {
+    "id": "dop-17",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Jak se liší zábrana od krytu určeného k základní ochraně?",
+    "options": [
+      "Kryt má stanovenou ochranu proti přístupu. Jednoduchá zábrana především vymezuje přístup.",
+      "Zábrana plní současně funkci proudového chrániče.",
+      "Pojmy odlišuje pouze tloušťka použitého materiálu."
+    ],
+    "source": "shock",
+    "explanation": "Samotná zábrana není rovnocenná krytu s předepsanou odolností proti přístupu k nebezpečným částem."
+  },
+  {
+    "id": "dop-18",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Má být v prostoru volně přístupném veřejnosti běžnou základní ochranou pouhá zábrana určená pro odborné pracoviště?",
+    "options": [
+      "Je třeba jiné vhodné opatření, například kryt nebo izolace podle určení prostoru.",
+      "Samotná zábrana stačí, pokud je v prostoru dobré osvětlení.",
+      "Samotná zábrana stačí, pokud je vyrobena z nevodivého materiálu."
+    ],
+    "source": "shock",
+    "explanation": "Použití jednoduchých zábran jako ochranného opatření má omezený okruh prostor s řízeným přístupem."
+  },
+  {
+    "id": "dop-19",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Na jakém principu stojí ochrana umístěním mimo dosah?",
+    "options": [
+      "Běžným přístupem nelze náhodně dosáhnout na nebezpečné části.",
+      "Přístupné kovové části mají vždy shodné napětí s napájecím vodičem.",
+      "Ochranu obstará výhradně odpojení při přetížení."
+    ],
+    "source": "shock",
+    "explanation": "Umístění mimo dosah omezuje neúmyslný dotyk. Podmínky použití se posuzují podle prostoru a jeho uživatelů."
+  },
+  {
+    "id": "dop-20",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Proč se při posouzení současné přístupnosti vodivých částí zohledňuje stanoviště osoby?",
+    "options": [
+      "Osoba musí být schopná dosáhnout na obě části ze stejného místa současně.",
+      "Důležitá je jen délka kabelu mezi posuzovanými částmi.",
+      "O přístupnosti rozhoduje pouze jmenovitý proud obvodu."
+    ],
+    "source": "obstacles",
+    "explanation": "Smyslem posouzení je zjistit, zda by obě části mohly být současně dotknutelné. Záleží na jejich poloze a prostoru, kde člověk stojí."
+  },
+  {
+    "id": "dop-21",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Co může v posuzované instalaci zlepšit doplňující ochranné pospojování?",
+    "options": [
+      "Omezit rozdíl potenciálů mezi současně přístupnými vodivými částmi při poruše.",
+      "Zvýšit napětí mezi přístupnými částmi, aby se porucha snáze změřila.",
+      "Umožnit vypustit ověření všech ochranných podmínek."
+    ],
+    "source": "bond",
+    "explanation": "Pospojování omezuje nebezpečný rozdíl potenciálů. U konkrétního opatření dál platí příslušné ochranné podmínky."
+  },
+  {
+    "id": "dop-22",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "U ochranného krytu je snadno přístupná i jeho vodorovná horní plocha. Proč se posuzuje zvlášť?",
+    "options": [
+      "Normové požadavky na přístup k nebezpečným částem mohou být na horní ploše přísnější.",
+      "Krytí se hodnotí výhradně podle toho, zda po krytu stéká voda.",
+      "Horní plocha se při ověřování ochrany proti dotyku vynechává."
+    ],
+    "source": "top",
+    "explanation": "Technická příručka Hager u snadno přístupných horních vodorovných ploch uvádí ochranu proti přístupu alespoň IP4X nebo IPXXD. Jde o jiný požadavek než vodní číslice IP."
+  },
+  {
+    "id": "dop-23",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Který zdroj je příkladem napájení určeného pro ochranu malým napětím SELV?",
+    "options": [
+      "Odpovídající bezpečnostní ochranný transformátor.",
+      "Sériový rezistor přímo napájený ze sítě 230 V.",
+      "Běžný autotransformátor se společným vinutím se sítí."
+    ],
+    "source": "elv",
+    "explanation": "U SELV je kromě omezení napětí podstatné i ochranné oddělení od obvodů vyššího napětí."
+  },
+  {
+    "id": "dop-24",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Podílí se ochranný vodič pohyblivého přívodu na ochraně zařízení třídy II?",
+    "options": [
+      "Ochrana je založena na dvojité nebo zesílené izolaci, ochranné uzemnění se k ní nevyžaduje.",
+      "Ochrana třídy II závisí na připojení pláště k PEN.",
+      "V třídě II je přívodní PE náhradou za základní izolaci."
+    ],
+    "source": "vut22",
+    "explanation": "U zařízení třídy II dvojitá nebo zesílená izolace zajišťuje základní ochranu i ochranu při poruše."
+  },
+  {
+    "id": "dop-25",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Proč samotný údaj o malém napětí nestačí k tomu, aby se obvod označil SELV?",
+    "options": [
+      "Posuzuje se také ochranné oddělení a vztah obvodu k zemi.",
+      "Pro označení SELV se především měří odpor dotyku na kovovém plášti.",
+      "Rozhoduje výhradně jmenovitý příkon připojeného spotřebiče."
+    ],
+    "source": "elv",
+    "explanation": "SELV je celé ochranné opatření s požadavky na napětí, oddělení a zemní spojení."
+  },
+  {
+    "id": "dop-26",
+    "group": "protection",
+    "category": "Ochrana před úrazem",
+    "question": "Proč mohou být otázky na maximální náboj při omezení energie nejednoznačné bez dalšího popisu?",
+    "options": [
+      "Mez se vztahuje k přesně definovaným podmínkám ochranného opatření a zkoušky.",
+      "Náboj se stanovuje výhradně podle délky ochranného vodiče.",
+      "Všechny druhy zařízení používají vždy stejnou mez bez ohledu na podmínky."
+    ],
+    "source": "shock",
+    "explanation": "Omezení energie výboje se posuzuje v konkrétním režimu. Školní číslo bez typu zařízení a podmínek zkoušky nelze zobecnit."
+  },
+  {
+    "id": "dop-27",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Zdravotnická místnost je popsána pouze názvem výkonu. Co je ještě potřeba pro správné zařazení do skupiny?",
+    "options": [
+      "Posoudit použití přístrojů, kontakt s pacientem a důsledky výpadku napájení.",
+      "Spočítat počet zásuvek bez ohledu na použití.",
+      "Zjistit výrobce rozváděče a číslo podlaží."
+    ],
+    "source": "medicalIEC",
+    "explanation": "Článek 710.30 vyžaduje posouzení skutečného použití společně se zdravotnickým personálem. Samotný název místnosti skupinu spolehlivě neurčí."
+  },
+  {
+    "id": "dop-28",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Proč se při zařazení zdravotnického prostoru zohledňuje i to, zda lze výkon bezpečně zopakovat?",
+    "options": [
+      "Výpadek může výkon znehodnotit a jeho opakování může být nemožné nebo rizikové.",
+      "Opakovatelnost určuje výhradně barvu ochranného vodiče.",
+      "Možnost opakování má vliv jen na vzhled zásuvek."
+    ],
+    "source": "medicalIEC",
+    "explanation": "IEC 60364-7-710 řadí mezi hodnocené následky výpadku i nebezpečné nebo nemožné opakování výkonu."
+  },
+  {
+    "id": "dop-29",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "V příkladu podle čl. 710.512.1 se řeší povolený třífázový oddělovací transformátor pro jednofázové zátěže medicínské sítě IT. Co se kontroluje i při nesymetrické zátěži?",
+    "options": [
+      "Aby žádné napětí na straně zátěže nevzrostlo nad 250 V.",
+      "Aby každá výstupní větev vždy vzrostla na 400 V.",
+      "Aby se sekundární strana při každé nesymetrii spojila s PEN."
+    ],
+    "source": "medicalIEC",
+    "explanation": "Jde o výslovnou podmínku normy pro uvedený zvláštní případ, připouští-li takové řešení národní předpisy."
+  },
+  {
+    "id": "dop-30",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Jaký je účel bezpečnostního napájení vybraných zdravotnických obvodů při výpadku hlavního zdroje?",
+    "options": [
+      "Napájet určené důležité zátěže podle požadované doby obnovy a trvání napájení.",
+      "Převzít vždy všechny běžné spotřebiče celé budovy.",
+      "Trvale nahradit funkci ochranného pospojování."
+    ],
+    "source": "medicalIEC",
+    "explanation": "Pro obvody bezpečnostních služeb norma stanoví požadavky podle potřeb konkrétních zátěží a následků výpadku."
+  },
+  {
+    "id": "dop-31",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Které označení příložné části se v IEC 60601 používá pro přímou aplikaci na srdce?",
+    "options": ["CF.", "BF.", "B."],
+    "source": "rigel",
+    "explanation": "CF má ze srovnávaných typů nejpřísnější požadavky na ochranu pacienta a je určen i pro přímou aplikaci na srdce."
+  },
+  {
+    "id": "dop-32",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Doloží samotný údaj o malém napájecím napětí zdravotnického přístroje bezpečnost jeho příložné části?",
+    "options": [
+      "Je třeba posoudit i požadavky IEC 60601 na pacientskou část, například unikající proudy a izolaci.",
+      "Ano, pokud je v dokumentaci uvedena běžná třída ochrany III.",
+      "Ano, pokud se přístroj nabíjí odděleně v jiné místnosti."
+    ],
+    "source": "rigel",
+    "explanation": "Samotné omezení napájecího napětí nepokrývá všechny požadavky na ochranu pacienta. IEC 60601-1 nepoužívá běžnou třídu III jako samostatný důkaz."
+  },
+  {
+    "id": "dop-33",
+    "group": "medical",
+    "category": "Zdravotnická zařízení",
+    "question": "Proč mají být zásuvky různých napájecích soustav ve zdravotnickém prostoru rozlišitelné?",
+    "options": [
+      "Aby připojený přístroj dostal napájení z určeného obvodu.",
+      "Aby obsluha z barvy poznala použitý průřez každého vodiče.",
+      "Aby stejná zásuvka vždy vyhověla každé zdravotnické zátěži."
+    ],
+    "source": "medicalIEC",
+    "explanation": "Norma pro rozlišení TN-S nebo TT vůči zdravotnické síti IT uvádí nezáměnnost nebo jasné trvalé značení, například barevné. Význam barvy se čte podle místní dokumentace."
+  },
+  {
+    "id": "dop-34",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Jak rozlišuje nařízení obsluhu od zásahu uvnitř elektrického zařízení?",
+    "options": [
+      "Obsluha se týká ovládání určených částí v rozsahu daném zařízením a pokyny.",
+      "Každý zásah do přístroje je obsluha, pokud přístroj zůstává na svém místě.",
+      "Obsluha se od práce liší pouze délkou trvání."
+    ],
+    "source": "reg",
+    "explanation": "NV 194/2022 Sb. rozlišuje přístup k částem určeným k obsluze a činnosti vyžadující příslušnou odbornou způsobilost."
+  },
+  {
+    "id": "dop-35",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Co je potřeba zohlednit, má-li se určit rozsah činnosti poučené osoby u nekrytých živých částí?",
+    "options": [
+      "Příslušný předpis, druh zařízení, bezpečné vymezení práce a místní pravidla.",
+      "Pevnou hodnotu vzdálenosti použitelnou bez dalšího posouzení všude.",
+      "Pouze datum, kdy byla osoba naposledy poučena."
+    ],
+    "source": "reg",
+    "explanation": "§ 4 odst. 4 NV 194/2022 Sb. odlišuje podmínky podle činnosti a zařízení a odkazuje i na místní předpisy."
+  },
+  {
+    "id": "dop-36",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Kdo v ČR provádí státní kontrolu plnění povinností v oblasti bezpečnosti a ochrany zdraví při práci?",
+    "options": [
+      "Orgány inspekce práce.",
+      "Zkušební komise pro jednotlivé zkoušky elektrotechnika.",
+      "Úřad, který vydává české technické normy."
+    ],
+    "source": "inspection",
+    "explanation": "Státní úřad inspekce práce a oblastní inspektoráty vykonávají státní dozor v rozsahu zákona o inspekci práce."
+  },
+  {
+    "id": "dop-37",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Má se do knihy úrazů zaznamenat pracovní úraz, po kterém nevznikla pracovní neschopnost?",
+    "options": [
+      "Ano, evidence v knize úrazů zahrnuje i takový úraz.",
+      "Až po dosažení doby pracovní neschopnosti delší než tři dny.",
+      "Pouze když byl úraz způsoben elektrickým proudem."
+    ],
+    "source": "labor",
+    "explanation": "§ 105 odst. 2 zákoníku práce zahrnuje do knihy úrazů i úrazy bez pracovní neschopnosti. Pro další hlášení platí vlastní pravidla."
+  },
+  {
+    "id": "dop-38",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Co má zaměstnavatel podle zákoníku práce určit u školení BOZP?",
+    "options": [
+      "Obsah a četnost, způsob ověření znalostí a vedení dokumentace.",
+      "Jen datum školení, ostatní určuje zaměstnanec.",
+      "Pouze požadavek na podpis bez ohledu na obsah školení."
+    ],
+    "source": "labor",
+    "explanation": "Podle § 103 odst. 3 je součástí povinnosti zaměstnavatele stanovit i způsob ověřování znalostí a vést dokumentaci o školení."
+  },
+  {
+    "id": "dop-39",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Co vystihuje úlohu vedoucího konkrétní práce na elektrickém zařízení?",
+    "options": [
+      "Odpovídá za organizaci a bezpečné vedení přidělené práce.",
+      "Přebírá automaticky úlohu revizního technika.",
+      "Jeho jedinou povinností je evidence použitých pomůcek."
+    ],
+    "source": "workVut",
+    "explanation": "Vedoucí práce je pověřen vedením konkrétní činnosti. Úlohu je třeba odlišit od kvalifikačního stupně vedoucího elektrotechnika."
+  },
+  {
+    "id": "dop-40",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Co na stroji označujeme jako ovládač?",
+    "options": [
+      "Prvek, kterým obsluha zadává příkaz, například ovládací tlačítko.",
+      "Kontrolku, která výhradně zobrazuje stav.",
+      "Samotnou osobu řídící chod stroje."
+    ],
+    "source": "machines",
+    "explanation": "Ovládač přijímá podnět od obsluhy. Signalizační prvek jí naproti tomu předává informaci o stavu."
+  },
+  {
+    "id": "dop-41",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Co v kontextu ochranných pomůcek vystihuje smysl izolační podložky?",
+    "options": [
+      "Přidává izolační oddělení osoby od okolí.",
+      "Určuje jmenovitý proud použitého jističe.",
+      "Nahrazuje ochranné uzemnění celé instalace."
+    ],
+    "source": "vutOld",
+    "explanation": "Podložka je doplňková pomůcka s konkrétní třídou a podmínkami použití. Nemění vlastní ochrannou třídu přístroje."
+  },
+  {
+    "id": "dop-42",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Která pomůcka má v uvedené dvojici primárně ochrannou funkci pro osobu?",
+    "options": [
+      "Ochranné izolační rukavice.",
+      "Měřicí přístroj.",
+      "Signalizační kontrolka."
+    ],
+    "source": "vutOld",
+    "explanation": "Izolační rukavice jsou osobní ochrannou pomůckou určenou pro dané podmínky. Měřicí přístroj slouží především k měření."
+  },
+  {
+    "id": "dop-43",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "Jakou úlohu má zkoušečka napětí v rozlišení pracovních a ochranných pomůcek?",
+    "options": [
+      "Je pracovní pomůcka určená k ověření údaje o napětí.",
+      "Je osobní ochranný prostředek, který nahrazuje izolační rukavice.",
+      "Je prvek pevné instalace určený k automatickému vypnutí."
+    ],
+    "source": "vutOld",
+    "explanation": "Zkoušečka poskytuje informaci o stavu obvodu. Tím se její úloha liší od osobní ochranné pomůcky."
+  },
+  {
+    "id": "dop-44",
+    "group": "work",
+    "category": "Bezpečná práce a revize",
+    "question": "V čem je rozdíl mezi přídavnou izolací ve dvojité izolaci a izolační podložkou pro pracoviště?",
+    "options": [
+      "Přídavná izolace je část ochranného systému zařízení, podložka chrání ve zvolených podmínkách práce.",
+      "Obě se vždy počítají jako jeden díl dvojité izolace spotřebiče.",
+      "Podložka má funkci vodiče PE, přídavná izolace funkci vodiče N."
+    ],
+    "source": "vutOld",
+    "explanation": "Přídavná izolace doplňuje základní izolaci zařízení. Podložka je pomůcka použitá v pracovním prostředí."
+  },
+  {
+    "id": "dop-45",
+    "group": "context",
+    "category": "Elektrická zařízení a prostředí",
+    "question": "Proč se v praxi rozlišují napěťové kategorie zařízení?",
+    "options": [
+      "Kategorie ovlivňuje uplatněná ochranná opatření, zkoušky i požadavky na odbornou způsobilost.",
+      "Kategorie sama určuje přesný činný příkon jakéhokoli spotřebiče.",
+      "Kategorie určuje univerzální barvu všech vodičů v zařízení."
+    ],
+    "source": "vut4",
+    "explanation": "Napěťová kategorie vymezuje rozsah posouzení. Konkrétní ochrana dále závisí například na druhu soustavy a prostředí."
+  },
+  {
+    "id": "dop-46",
+    "group": "context",
+    "category": "Elektrická zařízení a prostředí",
+    "question": "Proč současné studijní posouzení instalace pracuje s vnějšími vlivy, například vodou a prachem?",
+    "options": [
+      "Jednotlivé vlivy určují požadavky na vhodné provedení zařízení a ochranu.",
+      "Ochranu lze určit pouze podle stáří budovy.",
+      "Prostředí ovlivňuje jen výběr napájecího kmitočtu."
+    ],
+    "source": "vutEnv",
+    "explanation": "Vnější vlivy se posuzují jednotlivě a podle výsledku se volí vhodné zařízení a ochranná opatření."
+  },
+  {
+    "id": "dop-47",
+    "group": "context",
+    "category": "Elektrická zařízení a prostředí",
+    "question": "Proč bezpečnost posuzuje i silnoproudá zařízení, která se nepoužívají k přímé obsluze?",
+    "options": [
+      "Za provozu nebo při poruše mohou proudy ohrozit osoby a majetek.",
+      "Taková zařízení vytvářejí pouze neškodné řídicí signály.",
+      "Bezpečnost těchto zařízení závisí výhradně na způsobu jejich značení."
+    ],
+    "source": "vut4",
+    "explanation": "Ochranná opatření řeší případné účinky nebezpečných proudů i v zařízení, které uživatel přímo neobsluhuje."
+  },
+  {
+    "id": "dop-48",
+    "group": "context",
+    "category": "Elektrická zařízení a prostředí",
+    "question": "Při četbě staršího podkladu narazíš na klasifikaci podle ČSN 33 2000-3. Jak s odkazem zacházet?",
+    "options": [
+      "Je to historický odkaz. Pro aktuální posouzení je potřeba dohledat platné požadavky.",
+      "Předpis nadále platí pro každou novou instalaci ve stejném znění.",
+      "Stačí zaměnit v názvu číslo části a původní členění se použije beze změny."
+    ],
+    "source": "cas",
+    "explanation": "Katalog ČAS uvádí ukončení platnosti v květnu 2011. Posouzení nové instalace se řídí odpovídajícími platnými podklady."
+  },
+  {
+    "id": "dop-49",
+    "group": "context",
+    "category": "Elektrická zařízení a prostředí",
+    "question": "Co vyjadřuje zkouška omezeného šíření plamene po kabelu?",
+    "options": [
+      "Ověřuje, jak kabel za stanovených podmínek přispívá k šíření plamene.",
+      "Zaručuje zachování všech funkcí kabelu po libovolně dlouhou dobu požáru.",
+      "Potvrzuje, že kabel lze provozovat s libovolným nadproudem."
+    ],
+    "source": "cables",
+    "explanation": "Omezené šíření plamene a zachování funkce při požáru jsou odlišné vlastnosti, které se prokazují různými zkouškami."
+  }
+]

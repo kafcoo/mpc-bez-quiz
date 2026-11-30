@@ -1,6 +1,7 @@
 import raw from "./data/MPC-BEZ_otazky_klic.json";
 import legacy from "./data/questions.json";
 import { finalBank, finalQuotas } from "./data/final-bank";
+import { supplementBank, supplementQuotas } from "./data/supplement-bank";
 export type Status =
   "verified" | "provisional" | "provisional_ambiguous" | "needs_review";
 export interface Question {
@@ -41,23 +42,46 @@ export const ktQuestions: Question[] = raw.questions.map((q) => ({
     url,
   })),
 }));
-export const finalQuestions: Question[] = finalBank.map((q, i) => ({
-  id: q.id,
-  originalNumber: ktQuestions.length + i + 1,
-  question: q.question,
-  category: q.category,
-  options: q.options.map((text, index) => ({ id: String(index + 1), text })),
-  correctAnswerId: "1",
-  answerStatus: "verified",
-  reviewedAt: "2026-11-29",
-  keyRevision: FINAL_KEY_REVISION,
-  explanation: q.explanation,
-  answerNote: q.explanation,
-  sources: q.sources,
-}));
-export const questions = [...ktQuestions, ...finalQuestions];
+const authoredQuestions = (
+  bank: typeof finalBank,
+  start: number,
+  reviewedAt: string,
+  keyRevision: string,
+): Question[] =>
+  bank.map((q, i) => ({
+    id: q.id,
+    originalNumber: start + i,
+    question: q.question,
+    category: q.category,
+    options: q.options.map((text, index) => ({ id: String(index + 1), text })),
+    correctAnswerId: "1",
+    answerStatus: "verified",
+    reviewedAt,
+    keyRevision,
+    explanation: q.explanation,
+    answerNote: q.explanation,
+    sources: q.sources,
+  }));
+export const finalQuestions = authoredQuestions(
+  finalBank,
+  ktQuestions.length + 1,
+  "2026-11-29",
+  FINAL_KEY_REVISION,
+);
+export const supplementQuestions = authoredQuestions(
+  supplementBank,
+  ktQuestions.length + finalQuestions.length + 1,
+  "2026-11-30",
+  "2026-11-30",
+);
+export const questions = [
+  ...ktQuestions,
+  ...finalQuestions,
+  ...supplementQuestions,
+];
 const questionsById = new Map(questions.map((q) => [q.id, q]));
 export const isKt = (q: Question) => q.id.startsWith("bez-");
+export const isSupplement = (q: Question) => q.id.startsWith("dop-");
 export const isCurrentKtKey = (q: Question) =>
   isKt(q) && q.keyRevision === KT_KEY_REVISION;
 export const currentKeyRevision = (q: Question) =>
@@ -65,6 +89,18 @@ export const currentKeyRevision = (q: Question) =>
 export const FINAL_COUNT = 60;
 export const FINAL_MINUTES = 60;
 export const FINAL_TARGET = 48;
+export const FINAL_TITLE = "Simulace závěrečného testu · § 6";
+export const SUPPLEMENT_FINAL_TITLE = "Simulace ZT s doplňkovou sadou";
+const mixedFinalQuotas = {
+  qualification: 4,
+  protection: 3,
+  networks: 2,
+  work: 2,
+  aid: 3,
+  fire: 2,
+  medical: 3,
+  basics: 1,
+};
 // Select clear KT prompts with a sourced key, leaving overlaps with the new set out.
 const finalKtNumbers = new Set([
   2, 3, 4, 5, 6, 10, 12, 13, 15, 16, 17, 18, 22, 25, 26, 27, 28, 29, 32, 33, 35,
@@ -211,22 +247,31 @@ export function createSession(
       : null,
   };
 }
-export function createFinalSession(): Session {
-  const newQuestions = Object.entries(finalQuotas).flatMap(([group, count]) =>
-    shuffle(finalBank.filter((q) => q.group === group))
+function drawByTopic(bank: typeof finalBank, quotas: Record<string, number>) {
+  return Object.entries(quotas).flatMap(([group, count]) =>
+    shuffle(bank.filter((q) => q.group === group))
       .slice(0, count)
       .map((q) => questionsById.get(q.id)!),
   );
+}
+export function createFinalSession(extended = false): Session {
+  const newQuestions = drawByTopic(
+    finalBank,
+    extended ? mixedFinalQuotas : finalQuotas,
+  );
+  const additionalQuestions = extended
+    ? drawByTopic(supplementBank, supplementQuotas)
+    : [];
   const reviewedQuestions = shuffle(
     ktQuestions.filter(
       (q) =>
         finalKtNumbers.has(q.originalNumber) && q.answerStatus === "verified",
     ),
-  ).slice(0, FINAL_COUNT - newQuestions.length);
+  ).slice(0, FINAL_COUNT - newQuestions.length - additionalQuestions.length);
   return {
     ...createSession(
-      [...newQuestions, ...reviewedQuestions],
-      "Simulace závěrečného testu · § 6",
+      [...newQuestions, ...additionalQuestions, ...reviewedQuestions],
+      extended ? SUPPLEMENT_FINAL_TITLE : FINAL_TITLE,
       true,
       false,
       FINAL_MINUTES,

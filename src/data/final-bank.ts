@@ -1,6 +1,6 @@
 import data from "./final-questions.json";
 
-const sources = {
+export const questionSources = {
   reg: ["NV 194/2022 Sb. · e-Sbírka", "https://e-sbirka.gov.cz/sb/2022/194"],
   law: ["Zákon 250/2021 Sb. · e-Sbírka", "https://e-sbirka.gov.cz/sb/2021/250"],
   equip: ["NV 190/2022 Sb. · e-Sbírka", "https://e-sbirka.gov.cz/sb/2022/190"],
@@ -91,7 +91,7 @@ const sources = {
 };
 
 export const finalBank = data.map(({ source, ...question }) => {
-  const [title, url] = sources[source as keyof typeof sources];
+  const [title, url] = questionSources[source as keyof typeof questionSources];
   return { ...question, sources: [{ title, url }] };
 });
 

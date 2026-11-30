@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest";
 import {
   ktQuestions as questions,
   finalQuestions,
+  supplementQuestions,
   createFinalSession,
   shuffle,
   fresh,
@@ -487,4 +488,41 @@ describe("simulace závěrečného testu", () => {
     expect(completed.progress[current.id].correct).toBe(1);
     expect(parseStore(JSON.stringify(completed))).toEqual(completed);
   });
+});
+
+it("rozšířený ZT losuje 30 doplňkových, 20 autorských a 10 otázek KT", () => {
+  const attempt = createFinalSession(true);
+  expect(attempt.questions).toHaveLength(60);
+  expect(new Set(attempt.questions.map((q) => q.id)).size).toBe(60);
+  expect(attempt.questions.filter((q) => q.id.startsWith("dop-"))).toHaveLength(
+    30,
+  );
+  expect(attempt.questions.filter((q) => q.id.startsWith("zt-"))).toHaveLength(
+    20,
+  );
+  expect(attempt.questions.filter((q) => q.id.startsWith("bez-"))).toHaveLength(
+    10,
+  );
+  expect(
+    attempt.questions.filter((q) => q.category === "První pomoc"),
+  ).toHaveLength(3);
+  expect(
+    attempt.questions.every(
+      (q) => q.answerStatus === "verified" && q.correctAnswerId,
+    ),
+  ).toBe(true);
+  expect(new Set(supplementQuestions.map((q) => q.question)).size).toBe(49);
+  expect(
+    supplementQuestions.every(
+      (q) => q.sources?.length && q.options.length === 3 && q.explanation,
+    ),
+  ).toBe(true);
+  expect(
+    createFinalSession().questions.some((q) => q.id.startsWith("dop-")),
+  ).toBe(false);
+  expect(Date.parse(attempt.deadline!) - Date.parse(attempt.startedAt)).toBe(
+    3_600_000,
+  );
+  const state = { ...fresh(), active: attempt };
+  expect(parseStore(JSON.stringify(state))).toEqual(state);
 });

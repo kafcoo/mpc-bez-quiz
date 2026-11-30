@@ -38,12 +38,16 @@ import {
   questions,
   ktQuestions,
   finalQuestions,
+  supplementQuestions,
   FINAL_COUNT,
   FINAL_MINUTES,
   FINAL_TARGET,
+  FINAL_TITLE,
+  SUPPLEMENT_FINAL_TITLE,
   currentKeyRevision,
   isCurrentKtKey,
   isKt,
+  isSupplement,
   questionNumber,
   save,
   stats,
@@ -59,7 +63,7 @@ const groups = [
   [49, 62],
 ];
 const firstNewNumber = ktQuestions.length + 1;
-const lastNewNumber = questions.length;
+const lastNewNumber = ktQuestions.length + finalQuestions.length;
 const newGroups = [
   [firstNewNumber, lastNewNumber],
   ...Array.from(
@@ -73,11 +77,12 @@ const newGroups = [
 const practiceTitles = {
   full: "Kompletní test",
   new: "Nové otázky ZT",
+  supplement: "Doplňková sada",
   group: "Výběr skupiny",
   problems: "Problémové otázky",
   random: "Náhodný test",
 };
-type Mode = keyof typeof practiceTitles | "final";
+type Mode = keyof typeof practiceTitles | "final" | "supplementFinal";
 const newQuestionCategories = [
   ...new Set(finalQuestions.map((q) => q.category)),
 ];
@@ -117,6 +122,7 @@ export default function App() {
   const [blocked, setBlocked] = useState(!!boot.error);
   const [page, setPage] = useState("home");
   const [config, setConfig] = useState<Mode | null>(null);
+  const timedConfig = config === "final" || config === "supplementFinal";
   const [result, setResult] = useState<Result | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -319,12 +325,17 @@ export default function App() {
     if (config === "full") pool = all.slice(0, ktQuestions.length);
     if (config === "new")
       pool = all.filter(
-        (q) => !isKt(q) && (!category || q.category === category),
+        (q) =>
+          q.originalNumber >= firstNewNumber &&
+          q.originalNumber <= lastNewNumber &&
+          (!category || q.category === category),
       );
+    if (config === "supplement") pool = all.filter(isSupplement);
     if (config === "group")
       pool = all.filter(
         (q) =>
-          isKt(q) !== newGroupBank &&
+          q.originalNumber >= groupMin &&
+          q.originalNumber <= groupMax &&
           (category
             ? q.category === category
             : q.originalNumber >= from && q.originalNumber <= to),
@@ -358,17 +369,16 @@ export default function App() {
       return;
     setStore((s) => ({
       ...s,
-      active:
-        config === "final"
-          ? createFinalSession()
-          : createSession(
-              pool,
-              practiceTitles[config],
-              config === "random" || s.settings.shuffle,
-              immediate,
-              config === "random" ? minutes : 0,
-              config === "random" ? count : pool.length,
-            ),
+      active: timedConfig
+        ? createFinalSession(config === "supplementFinal")
+        : createSession(
+            pool,
+            practiceTitles[config],
+            config === "random" || s.settings.shuffle,
+            immediate,
+            config === "random" ? minutes : 0,
+            config === "random" ? count : pool.length,
+          ),
     }));
     setClock(Date.now());
     setConfig(null);
@@ -389,10 +399,12 @@ export default function App() {
           .includes(query.toLocaleLowerCase("cs"))) &&
       (!category || q.category === category) &&
       (range === "all" ||
-        (range === "zt" && q.originalNumber > ktQuestions.length) ||
-        (range === "kt" && q.originalNumber <= ktQuestions.length) ||
-        (range !== "zt" &&
-          range !== "kt" &&
+        (range === "zt" &&
+          q.originalNumber >= firstNewNumber &&
+          q.originalNumber <= lastNewNumber) ||
+        (range === "kt" && isKt(q)) ||
+        (range === "supplement" && isSupplement(q)) ||
+        (groups[Number(range)] &&
           q.originalNumber >= groups[Number(range)][0] &&
           q.originalNumber <= groups[Number(range)][1])) &&
       (filter === "all" ||
@@ -593,7 +605,7 @@ export default function App() {
                   <small>
                     {active
                       ? `${active.answers.length} z ${active.questions.length} otázek zodpovězeno`
-                      : `${finalQuestions.length} nových otázek v bance a 62 původních otázek KT`}
+                      : `${questions.length} otázek ve třech sadách`}
                   </small>
                   {active && !isFinal && (
                     <button
@@ -603,6 +615,12 @@ export default function App() {
                       Spustit simulaci ZT
                     </button>
                   )}
+                  <button
+                    className="hero-secondary"
+                    onClick={() => openConfig("supplementFinal")}
+                  >
+                    Rozšířená simulace ZT
+                  </button>
                 </div>
                 <div className="hero-art" aria-hidden="true">
                   <div className="orbit orbit-one" />
@@ -658,6 +676,13 @@ export default function App() {
                       desc: "Procvič celou novou sadu nebo si vyber téma.",
                       tag: `${finalQuestions.length} otázek`,
                       tone: "green",
+                    },
+                    {
+                      id: "supplement",
+                      icon: BookOpen,
+                      desc: "Procvič doplnění k sítím TN a TT, zdravotnickým zařízením a bezpečné práci.",
+                      tag: `${supplementQuestions.length} otázek`,
+                      tone: "blue",
                     },
                     {
                       id: "group",
@@ -1034,8 +1059,8 @@ export default function App() {
                     Přehled otázek
                   </h1>
                   <p>
-                    62 původních otázek KT a {finalQuestions.length} nových
-                    otázek pro přípravu na ZT a § 6.
+                    62 otázek KT, {finalQuestions.length} autorských otázek ZT a{" "}
+                    {supplementQuestions.length} otázek v doplňkové sadě.
                   </p>
                 </div>
                 <button onClick={() => setShowKey(!showKey)}>
@@ -1068,6 +1093,7 @@ export default function App() {
                   <option value="all">Všechny skupiny</option>
                   <option value="kt">Původní sada KT</option>
                   <option value="zt">Nové otázky pro ZT</option>
+                  <option value="supplement">Doplňková sada</option>
                   {groups.map(([a, b], i) => (
                     <option key={a} value={i}>
                       {a}–{b}
@@ -1555,16 +1581,24 @@ export default function App() {
               <X size={20} />
             </button>
             <h2 id="config-title">
-              {config === "final"
-                ? "Simulace závěrečného testu · § 6"
+              {timedConfig
+                ? config === "final"
+                  ? FINAL_TITLE
+                  : SUPPLEMENT_FINAL_TITLE
                 : practiceTitles[config]}
             </h2>
-            {config === "final" && (
+            {timedConfig && (
               <p>
                 {FINAL_COUNT} otázek, {FINAL_MINUTES} minut a jedna správná
                 odpověď na otázku. Odpovědi můžeš měnit až do odevzdání. Čas
                 běží i po zavření stránky. Výsledek se zobrazí po odevzdání nebo
                 vypršení času.
+              </p>
+            )}
+            {config === "supplementFinal" && (
+              <p>
+                V každém pokusu dostaneš 30 otázek z doplňkové sady, 20 z
+                autorské sady ZT a 10 z původního KT.
               </p>
             )}
             {config === "group" && (
@@ -1694,6 +1728,12 @@ export default function App() {
                 </select>
               </label>
             )}
+            {config === "supplement" && (
+              <p>
+                Všech {supplementQuestions.length} otázek z doplňkové sady bez
+                časového limitu.
+              </p>
+            )}
             {config === "random" && (
               <>
                 <label>
@@ -1746,7 +1786,7 @@ export default function App() {
                 </p>
               </>
             )}
-            {config !== "final" && (
+            {!timedConfig && (
               <>
                 <label className="check-row">
                   <input
@@ -1811,7 +1851,7 @@ export default function App() {
               onClick={start}
             >
               <Play size={17} />
-              {config === "final"
+              {timedConfig
                 ? "Zahájit test"
                 : config === "random" && !immediate
                   ? "Spustit simulaci"

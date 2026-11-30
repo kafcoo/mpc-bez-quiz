@@ -78,7 +78,9 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   page,
 }) => {
   await nav(page, "Přehled otázek").click();
-  await expect(page.locator(".study-card")).toHaveCount(146);
+  await expect(page.locator(".study-card")).toHaveCount(195);
+  await page.getByLabel("Skupina").selectOption("supplement");
+  await expect(page.locator(".study-card")).toHaveCount(49);
   await page.getByLabel("Skupina").selectOption("zt");
   await expect(page.locator(".study-card")).toHaveCount(84);
   await page.getByLabel("Skupina").selectOption("kt");
@@ -406,6 +408,48 @@ test("vypršení ZT vyhodnotí rozpracované odpovědi", async ({ page }) => {
     localStorage.setItem("mpc-bez-v1", JSON.stringify(s));
   });
   await page.reload();
+  await expect(page.getByText("Bodů v simulaci")).toBeVisible();
+  await expect(page.locator(".study-card")).toHaveCount(60);
+});
+
+test("doplňková sada se procvičuje samostatně a čerpá z ní rozšířený ZT", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: /49 otázek Doplňková sada/ }).click();
+  await page
+    .getByRole("button", { name: "Spustit procvičování", exact: true })
+    .click();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 49");
+  const attempt = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("mpc-bez-v1")!).active);
+  const practice = await attempt();
+  expect(
+    practice.questions.every((q: { id: string }) => q.id.startsWith("dop-")),
+  ).toBe(true);
+  expect(practice.deadline).toBeNull();
+  await page.locator(".answer").first().click();
+  await expect(page.locator(".feedback")).toBeVisible();
+  await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
+  await page
+    .getByRole("button", { name: "Rozšířená simulace ZT", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "30 otázek z doplňkové sady",
+  );
+  page.once("dialog", (confirmation) => confirmation.accept());
+  await page.getByRole("button", { name: "Zahájit test", exact: true }).click();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 60");
+  await expect(page.getByRole("timer")).toBeVisible();
+  const timed = await attempt();
+  expect(
+    timed.questions.filter((q: { id: string }) => q.id.startsWith("dop-")),
+  ).toHaveLength(30);
+  await page.locator(".answer").first().click();
+  await expect(page.locator(".explanation")).toHaveCount(0);
+  page.once("dialog", (confirmation) => confirmation.accept());
+  await page
+    .getByRole("button", { name: "Odevzdat test", exact: true })
+    .click();
   await expect(page.getByText("Bodů v simulaci")).toBeVisible();
   await expect(page.locator(".study-card")).toHaveCount(60);
 });

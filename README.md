@@ -32,12 +32,15 @@ Nová banka obsahuje **84 autorských otázek** s vysvětlením a odkazem na ve�
 
 Poměr 40 nových ku 20 původním a rozložení témat jsou nastavení simulace. Přesný výběr pro školní ZT není doložen. Cíl 48/60 odpovídá 80 % bodů ze ZT. Získání dokladu podle § 6 má podle VUT i další podmínky, včetně výsledku KT a zkoušky před komisí. [Detail předmětu VUT](https://www.vut.cz/studenti/predmety/detail/304596) · [NV č. 194/2022 Sb., § 6 a § 9](https://e-sbirka.gov.cz/sb/2022/194).
 
+**Rozšířená simulace ZT** je druhá varianta na 60 otázek a 60 minut. Losuje 30 otázek z doplňkové sady, 20 z autorské banky ZT a 10 z doložených otázek KT. Kvóty pokrývají všech pět témat doplňkové sady a zachovávají v pokusu například první pomoc. Doplňková sada má 49 otázek s vysvětleními a veřejnými zdroji. Pokrývá podmínky odpojení v TN a TT, ochranu před úrazem, zdravotnické instalace a přístroje, bezpečnou práci a vlivy prostředí. [Doplňková banka](src/data/supplement-questions.json) · [zdroje a kvóty](src/data/supplement-bank.ts).
+
 Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](https://www.sohe.cz/skoleni-elektro/priprava-paragraf-6/) a [ČČK · kvíz z první pomoci](https://www.cervenykriz.eu/kviz-znalosti-prvni-pomoci/noviny-cck). Pro průběžné studium lze použít [pracovní sešit VUT](https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf) a [standardy první pomoci ČČK](https://www.cervenykriz.eu/standardy-poskytovani-pp).
 
 ## Funkce
 
 - Kompletní test všech 62 otázek KT, výběr pevné skupiny, vlastního intervalu či tématu, problémové otázky a náhodný test (10, 20, 30, 60 nebo všechny).
 - Režim **Nové otázky ZT** pro procvičení všech 84 autorských otázek nebo vybraného tématu z této sady.
+- Režim **Doplňková sada** pro všech 49 doplněných otázek. Sadu lze zobrazit i samostatně v přehledu otázek.
 - V dialogu **Výběr skupiny** lze přepnout mezi původní sadou KT a novou sadou ZT a v ní vybrat pevnou skupinu, vlastní interval nebo téma.
 - Promíchané odpovědi se stabilními ID, volitelné pořadí otázek, okamžité nebo závěrečné vyhodnocení.
 - Vlastní náhodný test s volitelným časovým limitem. Čas běží i po zavření stránky; po vypršení se test vyhodnotí. Nezodpovězené otázky se uvádějí zvlášť, úspěšnost je podíl správných mezi hodnocenými odpověďmi, nikoli pravidlo pro udělení zápočtu.
