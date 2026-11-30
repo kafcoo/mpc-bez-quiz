@@ -412,7 +412,7 @@ test("vypršení ZT vyhodnotí rozpracované odpovědi", async ({ page }) => {
   await expect(page.locator(".study-card")).toHaveCount(60);
 });
 
-test("doplňková sada se procvičuje samostatně a čerpá z ní rozšířený ZT", async ({
+test("doplňková sada se procvičuje samostatně a hlavní ZT losuje ze všech sad", async ({
   page,
 }) => {
   await page.getByRole("button", { name: /49 otázek Doplňková sada/ }).click();
@@ -431,19 +431,18 @@ test("doplňková sada se procvičuje samostatně a čerpá z ní rozšířený 
   await expect(page.locator(".feedback")).toBeVisible();
   await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
   await page
-    .getByRole("button", { name: "Rozšířená simulace ZT", exact: true })
+    .getByRole("button", { name: "Spustit simulaci ZT", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
-    "30 otázek z doplňkové sady",
+    "Losuje se ze 195 otázek",
   );
   page.once("dialog", (confirmation) => confirmation.accept());
   await page.getByRole("button", { name: "Zahájit test", exact: true }).click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 60");
   await expect(page.getByRole("timer")).toBeVisible();
   const timed = await attempt();
-  expect(
-    timed.questions.filter((q: { id: string }) => q.id.startsWith("dop-")),
-  ).toHaveLength(30);
+  const ids = timed.questions.map((q: { id: string }) => q.id);
+  expect(new Set(ids).size).toBe(60);
   await page.locator(".answer").first().click();
   await expect(page.locator(".explanation")).toHaveCount(0);
   page.once("dialog", (confirmation) => confirmation.accept());

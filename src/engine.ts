@@ -1,7 +1,7 @@
 import raw from "./data/MPC-BEZ_otazky_klic.json";
 import legacy from "./data/questions.json";
-import { finalBank, finalQuotas } from "./data/final-bank";
-import { supplementBank, supplementQuotas } from "./data/supplement-bank";
+import { finalBank } from "./data/final-bank";
+import { supplementBank } from "./data/supplement-bank";
 export type Status =
   "verified" | "provisional" | "provisional_ambiguous" | "needs_review";
 export interface Question {
@@ -90,22 +90,7 @@ export const FINAL_COUNT = 60;
 export const FINAL_MINUTES = 60;
 export const FINAL_TARGET = 48;
 export const FINAL_TITLE = "Simulace závěrečného testu · § 6";
-export const SUPPLEMENT_FINAL_TITLE = "Simulace ZT s doplňkovou sadou";
-const mixedFinalQuotas = {
-  qualification: 4,
-  protection: 3,
-  networks: 2,
-  work: 2,
-  aid: 3,
-  fire: 2,
-  medical: 3,
-  basics: 1,
-};
-// Select clear KT prompts with a sourced key, leaving overlaps with the new set out.
-const finalKtNumbers = new Set([
-  2, 3, 4, 5, 6, 10, 12, 13, 15, 16, 17, 18, 22, 25, 26, 27, 28, 29, 32, 33, 35,
-  38, 40, 44, 45, 47, 53, 54, 55, 56, 57, 58, 61,
-]);
+export const ORIGINAL_FINAL_TITLE = "Simulace ZT · sady KT a ZT";
 export const questionNumber = (id: string) =>
   questionsById.get(id)?.originalNumber ?? 0;
 export const categories = [...new Set(questions.map((q) => q.category))];
@@ -247,34 +232,18 @@ export function createSession(
       : null,
   };
 }
-function drawByTopic(bank: typeof finalBank, quotas: Record<string, number>) {
-  return Object.entries(quotas).flatMap(([group, count]) =>
-    shuffle(bank.filter((q) => q.group === group))
-      .slice(0, count)
-      .map((q) => questionsById.get(q.id)!),
-  );
-}
-export function createFinalSession(extended = false): Session {
-  const newQuestions = drawByTopic(
-    finalBank,
-    extended ? mixedFinalQuotas : finalQuotas,
-  );
-  const additionalQuestions = extended
-    ? drawByTopic(supplementBank, supplementQuotas)
-    : [];
-  const reviewedQuestions = shuffle(
-    ktQuestions.filter(
-      (q) =>
-        finalKtNumbers.has(q.originalNumber) && q.answerStatus === "verified",
-    ),
-  ).slice(0, FINAL_COUNT - newQuestions.length - additionalQuestions.length);
+export function createFinalSession(includeSupplement = true): Session {
+  const pool = includeSupplement
+    ? questions
+    : [...ktQuestions, ...finalQuestions];
   return {
     ...createSession(
-      [...newQuestions, ...additionalQuestions, ...reviewedQuestions],
-      extended ? SUPPLEMENT_FINAL_TITLE : FINAL_TITLE,
+      pool,
+      includeSupplement ? FINAL_TITLE : ORIGINAL_FINAL_TITLE,
       true,
       false,
       FINAL_MINUTES,
+      FINAL_COUNT,
     ),
     mode: "final",
   };
@@ -474,7 +443,10 @@ function validSession(v: unknown, active = false): v is Session {
         v.questions.length !== FINAL_COUNT ||
         !v.deadline ||
         v.immediate ||
-        !v.questions.every((q: Question) => q.answerStatus === "verified")))
+        !v.questions.every(
+          (q: Question) =>
+            q.answerStatus !== "needs_review" && q.correctAnswerId !== null,
+        )))
   )
     return false;
   const sessionQuestions = v.questions;

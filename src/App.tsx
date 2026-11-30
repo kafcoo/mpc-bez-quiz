@@ -43,7 +43,7 @@ import {
   FINAL_MINUTES,
   FINAL_TARGET,
   FINAL_TITLE,
-  SUPPLEMENT_FINAL_TITLE,
+  ORIGINAL_FINAL_TITLE,
   currentKeyRevision,
   isCurrentKtKey,
   isKt,
@@ -82,7 +82,7 @@ const practiceTitles = {
   problems: "Problémové otázky",
   random: "Náhodný test",
 };
-type Mode = keyof typeof practiceTitles | "final" | "supplementFinal";
+type Mode = keyof typeof practiceTitles | "final" | "originalFinal";
 const newQuestionCategories = [
   ...new Set(finalQuestions.map((q) => q.category)),
 ];
@@ -122,7 +122,7 @@ export default function App() {
   const [blocked, setBlocked] = useState(!!boot.error);
   const [page, setPage] = useState("home");
   const [config, setConfig] = useState<Mode | null>(null);
-  const timedConfig = config === "final" || config === "supplementFinal";
+  const timedConfig = config === "final" || config === "originalFinal";
   const [result, setResult] = useState<Result | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -370,7 +370,7 @@ export default function App() {
     setStore((s) => ({
       ...s,
       active: timedConfig
-        ? createFinalSession(config === "supplementFinal")
+        ? createFinalSession(config === "final")
         : createSession(
             pool,
             practiceTitles[config],
@@ -591,8 +591,8 @@ export default function App() {
                     {FINAL_COUNT} otázek za {FINAL_MINUTES} minut
                   </h2>
                   <p>
-                    Každý pokus vybírá jiné otázky. Po odevzdání uvidíš skóre,
-                    vysvětlení odpovědí a odkazy na zdroje.
+                    Otázky se losují bez kvót podle sad nebo témat. Po odevzdání
+                    uvidíš skóre, vysvětlení odpovědí a odkazy na zdroje.
                   </p>
                   <button
                     className="primary light"
@@ -617,9 +617,9 @@ export default function App() {
                   )}
                   <button
                     className="hero-secondary"
-                    onClick={() => openConfig("supplementFinal")}
+                    onClick={() => openConfig("originalFinal")}
                   >
-                    Rozšířená simulace ZT
+                    Simulace ZT ze {lastNewNumber} otázek
                   </button>
                 </div>
                 <div className="hero-art" aria-hidden="true">
@@ -1584,7 +1584,7 @@ export default function App() {
               {timedConfig
                 ? config === "final"
                   ? FINAL_TITLE
-                  : SUPPLEMENT_FINAL_TITLE
+                  : ORIGINAL_FINAL_TITLE
                 : practiceTitles[config]}
             </h2>
             {timedConfig && (
@@ -1595,10 +1595,11 @@ export default function App() {
                 vypršení času.
               </p>
             )}
-            {config === "supplementFinal" && (
+            {timedConfig && (
               <p>
-                V každém pokusu dostaneš 30 otázek z doplňkové sady, 20 z
-                autorské sady ZT a 10 z původního KT.
+                Losuje se ze{" "}
+                {config === "final" ? questions.length : lastNewNumber} otázek.
+                Každá má stejnou šanci a v pokusu se objeví nejvýš jednou.
               </p>
             )}
             {config === "group" && (

@@ -94,15 +94,3 @@ export const finalBank = data.map(({ source, ...question }) => {
   const [title, url] = questionSources[source as keyof typeof questionSources];
   return { ...question, sources: [{ title, url }] };
 });
-
-// The simulation uses these topic quotas for the new questions.
-export const finalQuotas = {
-  qualification: 8,
-  protection: 6,
-  networks: 5,
-  work: 5,
-  aid: 6,
-  fire: 4,
-  medical: 4,
-  basics: 2,
-};

@@ -15,24 +15,11 @@ Aplikace běží na http://127.0.0.1:5173. Pro ověření produkční verze spus
 
 ## Závěrečný test nanečisto
 
-Simulace losuje **60 unikátních otázek na 60 minut**, z toho 40 z nové banky a 20 z výběru doložených položek původního KT. V každé otázce je jedna správná možnost. Mezi otázkami lze přecházet a volby měnit až do odevzdání nebo vypršení limitu. Během pokusu se ukládají rozepsané volby. Po ukončení se hodnotí celý test včetně vynechaných otázek: správná odpověď je za bod, chybná nebo vynechaná za nulu.
+Hlavní simulace losuje **60 různých otázek ze všech 195** na 60 minut. Každá otázka má stejnou šanci a počet otázek z jednotlivých sad nebo témat se může pokus od pokusu lišit. Samostatná varianta **Simulace ZT ze 146 otázek** losuje stejným způsobem z 62 otázek KT a 84 autorských otázek ZT.
 
-Nová banka obsahuje **84 autorských otázek** s vysvětlením a odkazem na veřejný zdroj. [Databáze](src/data/final-questions.json) · [zdroje a kvóty](src/data/final-bank.ts).
+Mezi otázkami lze přecházet a volby měnit až do odevzdání nebo vypršení limitu. Během pokusu se ukládají rozepsané volby. Po ukončení se hodnotí celý test včetně vynechaných otázek: správná odpověď je za bod, chybná nebo vynechaná za nulu. Cvičný cíl je 48/60. [Detail předmětu VUT](https://www.vut.cz/studenti/predmety/detail/304596).
 
-| Téma nové části | V bance | V pokusu |
-| --- | ---: | ---: |
-| Odborná způsobilost a § 6 | 14 | 8 |
-| Ochrana před úrazem | 12 | 6 |
-| Sítě, krytí a značení | 12 | 5 |
-| Bezpečná práce a revize | 10 | 5 |
-| První pomoc | 10 | 6 |
-| Požár, blesk a přepětí | 8 | 4 |
-| Zdravotnická zařízení | 10 | 4 |
-| Obvody a výpočty | 8 | 2 |
-
-Poměr 40 nových ku 20 původním a rozložení témat jsou nastavení simulace. Přesný výběr pro školní ZT není doložen. Cíl 48/60 odpovídá 80 % bodů ze ZT. Získání dokladu podle § 6 má podle VUT i další podmínky, včetně výsledku KT a zkoušky před komisí. [Detail předmětu VUT](https://www.vut.cz/studenti/predmety/detail/304596) · [NV č. 194/2022 Sb., § 6 a § 9](https://e-sbirka.gov.cz/sb/2022/194).
-
-**Rozšířená simulace ZT** je druhá varianta na 60 otázek a 60 minut. Losuje 30 otázek z doplňkové sady, 20 z autorské banky ZT a 10 z doložených otázek KT. Kvóty pokrývají všech pět témat doplňkové sady a zachovávají v pokusu například první pomoc. Doplňková sada má 49 otázek s vysvětleními a veřejnými zdroji. Pokrývá podmínky odpojení v TN a TT, ochranu před úrazem, zdravotnické instalace a přístroje, bezpečnou práci a vlivy prostředí. [Doplňková banka](src/data/supplement-questions.json) · [zdroje a kvóty](src/data/supplement-bank.ts).
+Autorská banka ZT obsahuje 84 otázek a doplňková sada 49 otázek. U každé je vysvětlení a veřejný zdroj. [Autorská banka ZT](src/data/final-questions.json) · [doplňková sada](src/data/supplement-questions.json).
 
 Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](https://www.sohe.cz/skoleni-elektro/priprava-paragraf-6/) a [ČČK · kvíz z první pomoci](https://www.cervenykriz.eu/kviz-znalosti-prvni-pomoci/noviny-cck). Pro průběžné studium lze použít [pracovní sešit VUT](https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf) a [standardy první pomoci ČČK](https://www.cervenykriz.eu/standardy-poskytovani-pp).
 

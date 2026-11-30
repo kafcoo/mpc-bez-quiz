@@ -77,11 +77,3 @@ export const supplementBank = data.map(({ source, ...question }) => {
   const [title, url] = sources[source as keyof typeof sources];
   return { ...question, sources: [{ title, url }] };
 });
-
-export const supplementQuotas = {
-  networks: 8,
-  protection: 8,
-  work: 6,
-  medical: 5,
-  context: 3,
-};

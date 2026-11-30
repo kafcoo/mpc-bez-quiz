@@ -1,9 +1,10 @@
 import audit from "./data/review-2026-11-10.json";
 import source from "./data/MPC-BEZ_otazky_klic.json";
 import legacy from "./data/questions.json";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   ktQuestions as questions,
+  questions as allQuestions,
   finalQuestions,
   supplementQuestions,
   createFinalSession,
@@ -441,32 +442,49 @@ describe("revize 10. 11. 2026", () => {
 });
 
 describe("simulace závěrečného testu", () => {
-  it("losuje 60 unikátních hodnocených otázek se stálým pokrytím", () => {
-    const attempt = createFinalSession();
-    const ids = new Set(attempt.questions.map((q) => q.id));
-    expect(ids.size).toBe(60);
-    expect(
-      attempt.questions.filter((q) => q.id.startsWith("zt-")),
-    ).toHaveLength(40);
-    expect(
-      attempt.questions.every(
-        (q) => q.answerStatus === "verified" && q.correctAnswerId,
-      ),
-    ).toBe(true);
-    expect(
-      finalQuestions.every(
-        (q) =>
-          q.sources?.length && new Set(q.options.map((o) => o.text)).size === 3,
-      ),
-    ).toBe(true);
-    expect(Date.parse(attempt.deadline!) - Date.parse(attempt.startedAt)).toBe(
-      60 * 60_000,
-    );
-    expect(
-      createFinalSession()
-        .questions.map((q) => q.id)
-        .every((id) => ids.has(id)),
-    ).toBe(false);
+  it("losuje 60 otázek bez kvót a bez opakování ze všech 195", () => {
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      const first = createFinalSession();
+      expect(first.questions.map((q) => q.id)).toEqual(
+        questions.slice(0, 60).map((q) => q.id),
+      );
+      random.mockReturnValueOnce(0);
+      const second = createFinalSession();
+      const ids = second.questions.map((q) => q.id);
+      expect(ids[0]).toBe(allQuestions.at(-1)!.id);
+      expect(ids.slice(1)).toEqual(questions.slice(1, 60).map((q) => q.id));
+      expect(new Set(ids).size).toBe(60);
+      expect(Date.parse(second.deadline!) - Date.parse(second.startedAt)).toBe(
+        3_600_000,
+      );
+      expect(
+        second.questions.some(
+          (q) => q.answerStatus === "provisional_ambiguous",
+        ),
+      ).toBe(true);
+      const state = { ...fresh(), active: second };
+      expect(parseStore(JSON.stringify(state))).toEqual(state);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it("stejné losování ve variantě z prvních dvou sad používá jen KT a ZT", () => {
+    const random = vi
+      .spyOn(Math, "random")
+      .mockReturnValue(0.999999)
+      .mockReturnValueOnce(0);
+    try {
+      const attempt = createFinalSession(false);
+      expect(attempt.questions[0].id).toBe(finalQuestions.at(-1)!.id);
+      expect(attempt.questions).toHaveLength(60);
+      expect(attempt.questions.some((q) => q.id.startsWith("dop-"))).toBe(
+        false,
+      );
+    } finally {
+      random.mockRestore();
+    }
   });
 
   it("obnoví rozpracovanou volbu, umožní ji změnit a boduje až při odevzdání", () => {
@@ -490,39 +508,14 @@ describe("simulace závěrečného testu", () => {
   });
 });
 
-it("rozšířený ZT losuje 30 doplňkových, 20 autorských a 10 otázek KT", () => {
-  const attempt = createFinalSession(true);
-  expect(attempt.questions).toHaveLength(60);
-  expect(new Set(attempt.questions.map((q) => q.id)).size).toBe(60);
-  expect(attempt.questions.filter((q) => q.id.startsWith("dop-"))).toHaveLength(
-    30,
-  );
-  expect(attempt.questions.filter((q) => q.id.startsWith("zt-"))).toHaveLength(
-    20,
-  );
-  expect(attempt.questions.filter((q) => q.id.startsWith("bez-"))).toHaveLength(
-    10,
-  );
-  expect(
-    attempt.questions.filter((q) => q.category === "První pomoc"),
-  ).toHaveLength(3);
-  expect(
-    attempt.questions.every(
-      (q) => q.answerStatus === "verified" && q.correctAnswerId,
-    ),
-  ).toBe(true);
+it("doplňková sada má 49 různých zadání s možnostmi a zdroji", () => {
   expect(new Set(supplementQuestions.map((q) => q.question)).size).toBe(49);
   expect(
     supplementQuestions.every(
-      (q) => q.sources?.length && q.options.length === 3 && q.explanation,
+      (q) =>
+        q.sources?.length &&
+        new Set(q.options.map((o) => o.text)).size === 3 &&
+        q.explanation,
     ),
   ).toBe(true);
-  expect(
-    createFinalSession().questions.some((q) => q.id.startsWith("dop-")),
-  ).toBe(false);
-  expect(Date.parse(attempt.deadline!) - Date.parse(attempt.startedAt)).toBe(
-    3_600_000,
-  );
-  const state = { ...fresh(), active: attempt };
-  expect(parseStore(JSON.stringify(state))).toEqual(state);
 });
