@@ -169,6 +169,61 @@ test("nové otázky lze procvičovat samostatně nebo po tématech", async ({
   ).toBe(true);
 });
 
+test("Výběr skupiny přepíná mezi KT a novými otázkami ZT", async ({ page }) => {
+  await page.getByRole("button", { name: /Podle tebe Výběr skupiny/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Výběr skupiny" });
+  const kt = dialog.getByRole("button", {
+    name: "Původní otázky KT",
+    exact: true,
+  });
+  const zt = dialog.getByRole("button", {
+    name: "Nové otázky ZT",
+    exact: true,
+  });
+  const from = dialog.getByLabel("Od otázky");
+  const to = dialog.getByLabel("Do otázky");
+  const topic = dialog.getByLabel("nebo podle tématu");
+  const start = dialog.getByRole("button", { name: "Spustit procvičování" });
+  await expect(kt).toHaveAttribute("aria-pressed", "true");
+  await zt.click();
+  await expect(zt).toHaveAttribute("aria-pressed", "true");
+  await expect(from).toHaveValue("63");
+  await expect(to).toHaveValue("146");
+  await expect(
+    topic.locator("option").filter({ hasText: "První pomoc" }),
+  ).toHaveCount(1);
+  await dialog.getByRole("button", { name: /^75–86 / }).click();
+  await expect(from).toHaveValue("75");
+  await expect(to).toHaveValue("86");
+  await kt.click();
+  await expect(from).toHaveValue("1");
+  await expect(to).toHaveValue("12");
+  await expect(
+    topic.locator("option").filter({ hasText: "První pomoc" }),
+  ).toHaveCount(0);
+  await zt.click();
+  await from.fill("62");
+  await expect(start).toBeDisabled();
+  await from.fill("70");
+  await to.fill("73");
+  await start.click();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 4");
+  const numbers = await page.evaluate(() => {
+    const attempt = JSON.parse(localStorage.getItem("mpc-bez-v1")!).active;
+    return attempt.questions
+      .map((q: { originalNumber: number }) => q.originalNumber)
+      .sort();
+  });
+  expect(numbers).toEqual([70, 71, 72, 73]);
+  await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
+  await page.getByRole("button", { name: /Podle tebe Výběr skupiny/ }).click();
+  await zt.click();
+  await topic.selectOption("První pomoc");
+  page.once("dialog", (confirmation) => confirmation.accept());
+  await start.click();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 10");
+});
+
 test("kompletní test respektuje filtr, dostupnost a rozložení", async ({
   page,
 }) => {

@@ -58,6 +58,18 @@ const groups = [
   [37, 48],
   [49, 62],
 ];
+const firstNewNumber = ktQuestions.length + 1;
+const lastNewNumber = questions.length;
+const newGroups = [
+  [firstNewNumber, lastNewNumber],
+  ...Array.from(
+    { length: Math.ceil(finalQuestions.length / 12) },
+    (_, index) => {
+      const first = firstNewNumber + index * 12;
+      return [first, Math.min(first + 11, lastNewNumber)];
+    },
+  ),
+];
 const practiceTitles = {
   full: "Kompletní test",
   new: "Nové otázky ZT",
@@ -69,6 +81,7 @@ type Mode = keyof typeof practiceTitles | "final";
 const newQuestionCategories = [
   ...new Set(finalQuestions.map((q) => q.category)),
 ];
+const ktCategories = [...new Set(ktQuestions.map((q) => q.category))];
 const fmt = (v: number | null) => (v === null ? "—" : `${v} %`);
 const statusText = {
   verified: "Lokálně ověřeno",
@@ -113,8 +126,11 @@ export default function App() {
   const [editing, setEditing] = useState<Question | null>(null);
   const [clock, setClock] = useState(Date.now());
   const [count, setCount] = useState(10);
+  const [newGroupBank, setNewGroupBank] = useState(false);
   const [from, setFrom] = useState(1);
   const [to, setTo] = useState(12);
+  const groupMin = newGroupBank ? firstNewNumber : 1;
+  const groupMax = newGroupBank ? lastNewNumber : ktQuestions.length;
   const [minutes, setMinutes] = useState(0);
   const [immediate, setImmediate] = useState(true);
   const [topics, setTopics] = useState<string[]>([]);
@@ -274,12 +290,28 @@ export default function App() {
       },
     }));
   }
-  function openConfig(mode: Mode) {
+  function openConfig(mode: Mode, interval?: number[]) {
+    if (mode === "group") {
+      if (interval || newGroupBank) {
+        const [first, last] = interval ?? groups[0];
+        setFrom(first);
+        setTo(last);
+      }
+      setNewGroupBank(false);
+    }
     setConfig(mode);
     setNotice("");
     setCategory("");
     setTopics([]);
     setImmediate(mode !== "random");
+  }
+  function selectGroupBank(useNewQuestions: boolean) {
+    if (useNewQuestions === newGroupBank) return;
+    setNewGroupBank(useNewQuestions);
+    setCategory("");
+    setNotice("");
+    setFrom(useNewQuestions ? firstNewNumber : groups[0][0]);
+    setTo(useNewQuestions ? lastNewNumber : groups[0][1]);
   }
   function start() {
     if (!config) return;
@@ -290,9 +322,13 @@ export default function App() {
         (q) => !isKt(q) && (!category || q.category === category),
       );
     if (config === "group")
-      pool = category
-        ? all.filter((q) => q.category === category)
-        : all.filter((q) => q.originalNumber >= from && q.originalNumber <= to);
+      pool = all.filter(
+        (q) =>
+          isKt(q) !== newGroupBank &&
+          (category
+            ? q.category === category
+            : q.originalNumber >= from && q.originalNumber <= to),
+      );
     if (config === "problems")
       pool = problems.sort(
         (a, b) =>
@@ -695,11 +731,7 @@ export default function App() {
                         <button
                           className="group-row"
                           key={a}
-                          onClick={() => {
-                            setFrom(a);
-                            setTo(b);
-                            openConfig("group");
-                          }}
+                          onClick={() => openConfig("group", [a, b])}
                         >
                           <span className="group-number">
                             {String(
@@ -1537,20 +1569,44 @@ export default function App() {
             )}
             {config === "group" && (
               <>
+                <div
+                  className="group-banks"
+                  role="group"
+                  aria-label="Sada otázek"
+                >
+                  <button
+                    className={newGroupBank ? "" : "selected"}
+                    aria-pressed={!newGroupBank}
+                    onClick={() => selectGroupBank(false)}
+                  >
+                    Původní otázky KT
+                  </button>
+                  <button
+                    className={newGroupBank ? "selected" : ""}
+                    aria-pressed={newGroupBank}
+                    onClick={() => selectGroupBank(true)}
+                  >
+                    Nové otázky ZT
+                  </button>
+                </div>
                 <div className="group-pills">
-                  {groups.map(([a, b]) => (
+                  {(newGroupBank ? newGroups : groups).map(([a, b]) => (
                     <button
                       className={
                         from === a && to === b && !category ? "selected" : ""
                       }
-                      key={a}
+                      key={`${a}-${b}`}
                       onClick={() => {
                         setFrom(a);
                         setTo(b);
                         setCategory("");
                       }}
                     >
-                      {a}–{b}
+                      {newGroupBank &&
+                      a === firstNewNumber &&
+                      b === lastNewNumber
+                        ? "Celá sada"
+                        : `${a}–${b}`}
                       <small>
                         {b - a + 1} otázek ·{" "}
                         {fmt(
@@ -1571,8 +1627,8 @@ export default function App() {
                     Od otázky
                     <input
                       type="number"
-                      min={1}
-                      max={62}
+                      min={groupMin}
+                      max={groupMax}
                       value={from}
                       onChange={(e) => {
                         setFrom(Number(e.target.value));
@@ -1585,7 +1641,7 @@ export default function App() {
                     <input
                       type="number"
                       min={from}
-                      max={62}
+                      max={groupMax}
                       value={to}
                       onChange={(e) => {
                         setTo(Number(e.target.value));
@@ -1601,9 +1657,11 @@ export default function App() {
                     onChange={(e) => setCategory(e.target.value)}
                   >
                     <option value="">Vlastní interval</option>
-                    {categories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
+                    {(newGroupBank ? newQuestionCategories : ktCategories).map(
+                      (c) => (
+                        <option key={c}>{c}</option>
+                      ),
+                    )}
                   </select>
                 </label>
               </>
@@ -1744,8 +1802,8 @@ export default function App() {
               disabled={
                 config === "group" &&
                 !category &&
-                (from < 1 ||
-                  to > 62 ||
+                (from < groupMin ||
+                  to > groupMax ||
                   from > to ||
                   !Number.isInteger(from) ||
                   !Number.isInteger(to))

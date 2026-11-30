@@ -1239,6 +1239,15 @@ progress::-moz-progress-bar {
   width: 100%;
   margin-top: 10px;
 }
+.group-banks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.group-banks button {
+  font-size: 0.875rem;
+}
 .group-pills {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1256,7 +1265,8 @@ progress::-moz-progress-bar {
   color: var(--muted);
   margin-top: 7px;
 }
-.group-pills .selected {
+.group-pills .selected,
+.group-banks .selected {
   border-color: #739c78;
   background: var(--soft);
 }
