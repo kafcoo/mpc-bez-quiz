@@ -35,19 +35,15 @@ import {
   questions,
   questionSets,
   ktQuestions,
-  finalQuestions,
-  supplementQuestions,
   CONTROL_COUNT,
   CONTROL_TITLE,
   FINAL_COUNT,
   FINAL_MINUTES,
   FINAL_TARGET,
   FINAL_TITLE,
-  ORIGINAL_FINAL_TITLE,
   currentKeyRevision,
   isCurrentKtKey,
   isKt,
-  isSupplement,
   questionNumber,
   save,
   stats,
@@ -63,26 +59,18 @@ const groups = [
   [37, 48],
   [49, 62],
 ];
-const firstNewNumber = ktQuestions.length + 1;
-const lastNewNumber = ktQuestions.length + finalQuestions.length;
 const practiceTitles = {
   full: "Kompletní test",
   fullZt: "Trénink všech sad",
-  new: "Nové otázky ZT",
-  supplement: "Doplňková sada",
+  fullSet: "Procvičit celou vybranou sadu",
   group: "Výběr skupiny",
-  problems: "Problémové otázky",
-  random: "Náhodný test",
+  problems: "Zopakovat otázky",
 };
-type Mode =
-  keyof typeof practiceTitles | "control" | "final" | "originalFinal" | "block";
+type Mode = keyof typeof practiceTitles | "control" | "final" | "block";
 const blockSize = 10;
-const allSets = [
+const allSets: typeof questionSets = [
   { id: "all", label: "Všechny sady dohromady", questions },
   ...questionSets,
-];
-const newQuestionCategories = [
-  ...new Set(finalQuestions.map((q) => q.category)),
 ];
 const fmt = (v: number | null) => (v === null ? "—" : `${v} %`);
 const statusText = {
@@ -122,8 +110,7 @@ export default function App() {
   const isZtSection = section === "zt";
   const [practiceSetId, setPracticeSetId] = useState("all");
   const [config, setConfig] = useState<Exclude<Mode, "block"> | null>(null);
-  const timedConfig = config === "final" || config === "originalFinal";
-  const examConfig = timedConfig || config === "control";
+  const examConfig = config === "final" || config === "control";
   const [result, setResult] = useState<Result | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -132,12 +119,9 @@ export default function App() {
   const [showKey, setShowKey] = useState(false);
   const [editing, setEditing] = useState<Question | null>(null);
   const [clock, setClock] = useState(Date.now());
-  const [count, setCount] = useState(10);
   const [from, setFrom] = useState(1);
   const [to, setTo] = useState(12);
-  const [minutes, setMinutes] = useState(0);
   const [immediate, setImmediate] = useState(true);
-  const [topics, setTopics] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const upload = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -167,8 +151,8 @@ export default function App() {
     const last = Math.min(first + blockSize, practiceSet.questions.length) - 1;
     return `${practiceSet.questions[first].originalNumber}–${practiceSet.questions[last].originalNumber}`;
   };
-  const blockTitle = (index: number) =>
-    `ZT · ${practiceSet.label} · ${blockRange(index)}`;
+  const blockTitle = (index: number, label = practiceSet.label) =>
+    `ZT · ${label} · ${blockRange(index)}`;
   const masteredCount = all.filter((q) =>
     mastered(store.progress[q.id]),
   ).length;
@@ -323,7 +307,6 @@ export default function App() {
     setStore((s) => ({ ...s, settings: { ...s.settings, section: next } }));
     setRange("all");
     setCategory("");
-    setCount(10);
     setPage("home");
   }
   function openConfig(mode: Exclude<Mode, "block">) {
@@ -338,8 +321,7 @@ export default function App() {
     setConfig(mode);
     setNotice("");
     setCategory("");
-    setTopics([]);
-    setImmediate(mode !== "random");
+    setImmediate(true);
   }
   function start(
     mode: Mode,
@@ -359,14 +341,10 @@ export default function App() {
     }
     if (mode === "full") pool = ktQuestions;
     if (mode === "fullZt") pool = all;
-    if (mode === "new")
-      pool = all.filter(
-        (q) =>
-          q.originalNumber >= firstNewNumber &&
-          q.originalNumber <= lastNewNumber &&
-          (!category || q.category === category),
-      );
-    if (mode === "supplement") pool = all.filter(isSupplement);
+    if (mode === "fullSet") {
+      const ids = new Set(practiceSet.questions.map((q) => q.id));
+      pool = all.filter((q) => ids.has(q.id));
+    }
     if (preset) {
       const [first, last] = preset;
       pool = ktQuestions.filter(
@@ -387,11 +365,10 @@ export default function App() {
           (store.progress[b.id]?.incorrect ?? 0) -
           (store.progress[a.id]?.incorrect ?? 0),
       );
-    if (mode === "random" && topics.length)
-      pool = pool.filter((q) => topics.includes(q.category));
     if (
       mode !== "block" &&
       mode !== "fullZt" &&
+      mode !== "fullSet" &&
       store.settings.excludeNeedsReview
     )
       pool = pool.filter(
@@ -417,17 +394,17 @@ export default function App() {
       active:
         mode === "control"
           ? createControlSession()
-          : mode === "final" || mode === "originalFinal"
-            ? createFinalSession(mode === "final")
+          : mode === "final"
+            ? createFinalSession()
             : createSession(
                 pool,
                 mode === "block"
                   ? blockTitle(blockIndex)
-                  : practiceTitles[mode],
-                mode === "random" || s.settings.shuffle,
+                  : mode === "fullSet"
+                    ? practiceSet.label
+                    : practiceTitles[mode],
+                s.settings.shuffle,
                 mode === "block" || preset ? true : immediate,
-                mode === "random" ? minutes : 0,
-                mode === "random" ? count : pool.length,
               ),
     }));
     setClock(Date.now());
@@ -647,14 +624,13 @@ export default function App() {
               />
               <PracticeCard
                 icon={<Target size={22} />}
-                title={isZtSection ? "Spustit simulaci ZT" : CONTROL_TITLE}
+                title={isZtSection ? FINAL_TITLE : CONTROL_TITLE}
                 description={
                   isZtSection
-                    ? `${FINAL_COUNT} náhodných otázek · ${FINAL_MINUTES} minut`
+                    ? `${FINAL_COUNT} z ${questions.length} otázek · ${FINAL_MINUTES} minut`
                     : `${CONTROL_COUNT} náhodných otázek z ${ktQuestions.length}`
                 }
                 onClick={() => openConfig(isZtSection ? "final" : "control")}
-                primary
               />
               <PracticeCard
                 icon={<Layers3 size={22} />}
@@ -668,6 +644,20 @@ export default function App() {
                 }
                 onClick={() => openConfig(isZtSection ? "fullZt" : "full")}
               />
+            </div>
+            <div className="review-practice">
+              <button
+                onClick={() => openConfig("problems")}
+                disabled={!problems.length}
+                aria-describedby="review-practice-summary"
+              >
+                <RotateCcw size={17} /> {practiceTitles.problems}
+              </button>
+              <p id="review-practice-summary">
+                {problems.length
+                  ? `K opakování: ${problems.length} · chyby, označené a naplánované otázky`
+                  : "K opakování se přidávají chyby a otázky označené jako obtížné."}
+              </p>
             </div>
             {isZtSection ? (
               <>
@@ -694,19 +684,28 @@ export default function App() {
                     </select>
                   </label>
                 </div>
-                <button
-                  className="custom-practice"
-                  onClick={() => openConfig("group")}
-                >
-                  Vlastní rozsah nebo téma
-                </button>
+                <div className="block-actions">
+                  <button onClick={() => openConfig("group")}>
+                    Vlastní rozsah nebo téma
+                  </button>
+                  {practiceSet.id !== "all" && (
+                    <button onClick={() => openConfig("fullSet")}>
+                      {practiceTitles.fullSet}
+                    </button>
+                  )}
+                </div>
                 <section
                   className="practice-list"
                   aria-labelledby="block-title"
                 >
                   {Array.from({ length: blockCount }, (_, index) => {
+                    const title = blockTitle(index);
+                    const oldTitle = blockTitle(
+                      index,
+                      practiceSet.historyLabel,
+                    );
                     const [latest, previous] = store.history
-                      .filter((h) => h.title === blockTitle(index))
+                      .filter((h) => h.title === title || h.title === oldTitle)
                       .slice(0, 2);
                     return (
                       <button
@@ -769,30 +768,6 @@ export default function App() {
                 </button>
               </>
             )}
-            <details className="more-practice">
-              <summary>Další možnosti</summary>
-              <div className="actions">
-                <button onClick={() => openConfig("problems")}>
-                  Problémové otázky ({problems.length})
-                </button>
-                <button onClick={() => openConfig("random")}>
-                  Náhodný test
-                </button>
-                {isZtSection && (
-                  <>
-                    <button onClick={() => openConfig("originalFinal")}>
-                      Simulace ZT ze {lastNewNumber} otázek
-                    </button>
-                    <button onClick={() => openConfig("new")}>
-                      {practiceTitles.new}
-                    </button>
-                    <button onClick={() => openConfig("supplement")}>
-                      {practiceTitles.supplement}
-                    </button>
-                  </>
-                )}
-              </div>
-            </details>
           </>
         )}
         {page === "quiz" && active && q && (
@@ -984,7 +959,7 @@ export default function App() {
                 Zpět na přehled <ArrowRight size={17} />
               </button>
               <button onClick={() => openConfig("problems")}>
-                Procvičit problémové otázky
+                Zopakovat otázky
               </button>
             </div>
             <h2>Rozbor odpovědí</h2>
@@ -1574,9 +1549,7 @@ export default function App() {
                 ? CONTROL_TITLE
                 : config === "final"
                   ? FINAL_TITLE
-                  : config === "originalFinal"
-                    ? ORIGINAL_FINAL_TITLE
-                    : practiceTitles[config]}
+                  : practiceTitles[config]}
             </h2>
             {config === "control" && (
               <p>
@@ -1585,7 +1558,7 @@ export default function App() {
                 Výsledek se zobrazí na konci. Simulace je bez časového limitu.
               </p>
             )}
-            {timedConfig && (
+            {config === "final" && (
               <p>
                 {FINAL_COUNT} otázek, {FINAL_MINUTES} minut a jedna správná
                 odpověď na otázku. Odpovědi můžeš měnit až do odevzdání. Čas
@@ -1593,11 +1566,10 @@ export default function App() {
                 vypršení času.
               </p>
             )}
-            {timedConfig && (
+            {config === "final" && (
               <p>
-                Losuje se ze{" "}
-                {config === "final" ? questions.length : lastNewNumber} otázek.
-                Každá má stejnou šanci a v pokusu se objeví nejvýš jednou.
+                Losuje se ze {questions.length} otázek. Každá má stejnou šanci a
+                v pokusu se objeví nejvýš jednou.
               </p>
             )}
             {config === "group" && (
@@ -1662,79 +1634,11 @@ export default function App() {
                 časového limitu.
               </p>
             )}
-            {config === "new" && (
-              <label>
-                Téma nových otázek
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="">
-                    Všech {finalQuestions.length} nových otázek
-                  </option>
-                  {newQuestionCategories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {config === "supplement" && (
+            {config === "fullSet" && (
               <p>
-                Všech {supplementQuestions.length} otázek z doplňkové sady bez
-                časového limitu.
+                {practiceSet.label} · otázek v sadě:{" "}
+                {practiceSet.questions.length}. Bez časového limitu.
               </p>
-            )}
-            {config === "random" && (
-              <>
-                <label>
-                  Počet otázek
-                  <select
-                    value={count}
-                    onChange={(e) => setCount(+e.target.value)}
-                  >
-                    {[10, 20, 30, 60, scoped.length].map((n) => (
-                      <option key={n} value={n}>
-                        {n === scoped.length ? "Všechny" : n}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <fieldset>
-                  <legend>Tematické skupiny · prázdný výběr = všechny</legend>
-                  {categories.map((c) => (
-                    <label className="check-row" key={c}>
-                      <input
-                        type="checkbox"
-                        checked={topics.includes(c)}
-                        onChange={() =>
-                          setTopics((t) =>
-                            t.includes(c)
-                              ? t.filter((x) => x !== c)
-                              : [...t, c],
-                          )
-                        }
-                      />
-                      {c}
-                    </label>
-                  ))}
-                </fieldset>
-                <label>
-                  Časový limit v minutách · 0 = bez limitu
-                  <input
-                    type="number"
-                    min={0}
-                    max={180}
-                    value={minutes}
-                    onChange={(e) =>
-                      setMinutes(Math.max(0, Math.min(180, +e.target.value)))
-                    }
-                  />
-                </label>
-                <p className="muted">
-                  Pokud filtry nabídnou méně otázek, test použije všechny
-                  dostupné. Čas běží i při zavřené stránce.
-                </p>
-              </>
             )}
             {!examConfig && (
               <>
@@ -1757,8 +1661,7 @@ export default function App() {
                       }))
                     }
                   />
-                  Náhodné pořadí{" "}
-                  {config === "random" && "(v náhodném testu vždy)"}
+                  Náhodné pořadí
                 </label>
               </>
             )}
@@ -1781,11 +1684,7 @@ export default function App() {
               onClick={() => start(config)}
             >
               <Play size={17} />
-              {examConfig
-                ? "Zahájit test"
-                : config === "random" && !immediate
-                  ? "Spustit simulaci"
-                  : "Spustit procvičování"}
+              {examConfig ? "Zahájit test" : "Spustit procvičování"}
             </button>
           </section>
         </div>
@@ -1926,19 +1825,17 @@ function PracticeCard({
   title,
   description,
   onClick,
-  primary = false,
 }: {
   icon: React.ReactNode;
   title: string;
   description: string;
   onClick: () => void;
-  primary?: boolean;
 }) {
   const descriptionId = useId();
   return (
     <button
       type="button"
-      className={primary ? "practice-card featured" : "practice-card"}
+      className="practice-card"
       aria-label={title}
       aria-describedby={descriptionId}
       onClick={onClick}

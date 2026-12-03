@@ -19,7 +19,7 @@ Simulace KT losuje **40 různých otázek z původních 62**. Odpovědi lze měn
 
 ## Zápočtový test nanečisto
 
-Hlavní simulace losuje **60 různých otázek ze všech 255** na 60 minut. Každá otázka má stejnou šanci a počet otázek z jednotlivých sad nebo témat se může pokus od pokusu lišit. Samostatná varianta **Simulace ZT ze 146 otázek** losuje stejným způsobem z 62 otázek KT a 84 autorských otázek ZT.
+Simulace losuje **60 různých otázek ze všech 255** na 60 minut. Každá otázka má stejnou šanci a počet otázek z jednotlivých sad nebo témat se může pokus od pokusu lišit.
 
 Mezi otázkami lze přecházet a volby měnit až do odevzdání nebo vypršení limitu. Během pokusu se ukládají rozepsané volby. Po ukončení se hodnotí celý test včetně vynechaných otázek: správná odpověď je za bod, chybná nebo vynechaná za nulu. Cvičný cíl je 48/60. [Detail předmětu VUT](https://www.vut.cz/studenti/predmety/detail/304596).
 
@@ -36,18 +36,15 @@ Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](h
 
 ## Funkce
 
-- Pod **Další možnosti** jsou problémové otázky a náhodný test. V ZT jsou zde také původní rozšířené režimy včetně simulace ze sad KT a ZT.
-- Režim **Nové otázky ZT** pro procvičení všech 84 autorských otázek nebo vybraného tématu z této sady.
-- Režim **Doplňková sada** pro všech 49 doplněných otázek. Sadu lze zobrazit i samostatně v přehledu otázek.
-- V dialogu **Výběr skupiny** lze přepnout mezi původní sadou KT a novou sadou ZT a v ní vybrat pevnou skupinu, vlastní interval nebo téma.
+- Po výběru jedné sady v ZT ji lze projít celou tlačítkem **Procvičit celou vybranou sadu**, otevřít blok po deseti nebo zvolit vlastní rozsah či téma.
+- Tlačítko **Zopakovat otázky** otevře chyby, ručně označené otázky a otázky naplánované k opakování.
 - Promíchané odpovědi se stabilními ID, volitelné pořadí otázek, okamžité nebo závěrečné vyhodnocení.
-- Vlastní náhodný test s volitelným časovým limitem. Čas běží i po zavření stránky; po vypršení se test vyhodnotí. Nezodpovězené otázky se uvádějí zvlášť, úspěšnost je podíl správných mezi hodnocenými odpověďmi, nikoli pravidlo pro udělení zápočtu.
 - Automatické ukládání odpovědí, postupu, historie, nastavení, rozpracovaného testu a lokálních úprav klíče do localStorage.
 - Procvičování chyb, ručně označených a splatných otázek. Po chybě opakování za 10 minut, po správných odpovědích intervaly 1, 3, 7, 14 a 30 dní. Zvládnutí vyžaduje tři po sobě správné odpovědi a tři různé kalendářní dny (UTC).
 - Přehled se všemi odpověďmi, vyhledáváním, filtry a editorem lokálního klíče.
 - Výsledky včetně historie, grafu posledních 14 testů, skupin a nejčastějších chyb. Opakované odpovědi jsou odděleny od unikátních otázek.
 - JSON export/import postupu s kontrolou verze a struktury, export kompletní aktuální databáze, reset s potvrzením.
-- Tmavý a světlý režim (na telefonu v Nastavení), klávesy 1–3 a Enter, dialogy s uzavřeným cyklem fokusu a Escape, omezení animací podle systému.
+- Tmavý a světlý režim v hlavičce i Nastavení, klávesy 1–3 a Enter, dialogy s uzavřeným cyklem fokusu a Escape, omezení animací podle systému.
 
 ## Klíč 62 původních otázek KT
 

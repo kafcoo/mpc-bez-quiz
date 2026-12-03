@@ -470,21 +470,24 @@ describe("simulace závěrečného testu", () => {
     }
   });
 
-  it("stejné losování ve variantě z prvních dvou sad používá jen KT a ZT", () => {
-    const random = vi
-      .spyOn(Math, "random")
-      .mockReturnValue(0.999999)
-      .mockReturnValueOnce(0);
-    try {
-      const attempt = createFinalSession(false);
-      expect(attempt.questions[0].id).toBe(finalQuestions.at(-1)!.id);
-      expect(attempt.questions).toHaveLength(60);
-      expect(attempt.questions.some((q) => q.id.startsWith("dop-"))).toBe(
+  it("obnoví dříve uloženou simulaci z prvních dvou sad i její výsledek", () => {
+    const attempt = {
+      ...createSession(
+        [...finalQuestions, ...questions],
+        "Simulace ZT · sady KT a ZT",
         false,
-      );
-    } finally {
-      random.mockRestore();
-    }
+        false,
+        60,
+        60,
+      ),
+      mode: "final" as const,
+    };
+    const state = { ...fresh(), active: attempt };
+    const answered = answer(state, attempt.questions[0].correctAnswerId!);
+    expect(parseStore(JSON.stringify(answered))).toEqual(answered);
+    const finished = finish(answered);
+    expect(parseStore(JSON.stringify(finished))).toEqual(finished);
+    expect(finished.history[0].answers[0].correct).toBe(true);
   });
 
   it("obnoví rozpracovanou volbu, umožní ji změnit a boduje až při odevzdání", () => {

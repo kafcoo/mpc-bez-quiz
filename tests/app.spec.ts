@@ -10,11 +10,6 @@ const selectZt = (page: Page) =>
     .getByRole("group", { name: "Typ testu" })
     .getByRole("button", { name: "Zápočtový test" })
     .click();
-const openMore = async (page: Page) => {
-  const section = page.locator(".more-practice");
-  if ((await section.getAttribute("open")) === null)
-    await section.locator("summary").click();
-};
 async function group(page: Page, from = 1, to = 2) {
   await page.getByRole("button", { name: "Vlastní rozsah nebo téma" }).click();
   await page.getByLabel("Od otázky").fill(String(from));
@@ -67,20 +62,26 @@ test("skupina, chyba, obnova, problémové otázky, dokončení a historie", asy
     page.getByRole("heading", { name: "Nejčastější chyby" }),
   ).toBeVisible();
   await nav(page, "Přehled").click();
-  await openMore(page);
-  await page.getByRole("button", { name: /Problémové otázky/ }).click();
+  await page
+    .getByRole("button", { name: "Zopakovat otázky", exact: true })
+    .click();
   await page.getByRole("button", { name: "Spustit procvičování" }).click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 1");
 });
-test("simulace skrývá klíč, časový limit se obnoví a vyhodnotí", async ({
+test("starší náhodný test se obnoví a vyhodnotí po vypršení limitu", async ({
   page,
 }) => {
-  await openMore(page);
-  await page.getByRole("button", { name: "Náhodný test" }).click();
-  await page.getByLabel("Časový limit v minutách").fill("1");
-  await page
-    .getByRole("button", { name: "Spustit simulaci", exact: true })
-    .click();
+  await group(page, 1, 10);
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("mpc-bez-v1")!);
+    s.active.title = "Náhodný test";
+    s.active.immediate = false;
+    s.active.deadline = new Date(Date.now() + 60_000).toISOString();
+    localStorage.setItem("mpc-bez-v1", JSON.stringify(s));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Pokračovat v testu" }).click();
+  await expect(page.getByRole("timer")).toBeVisible();
   await page.locator(".answer").first().click();
   await expect(page.locator(".feedback")).toHaveCount(0);
   await expect(page.locator(".explanation")).toHaveCount(0);
@@ -165,50 +166,50 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   });
   await expect(page.getByRole("status")).toContainText("úspěšně obnovena");
 });
-test("nové otázky lze procvičovat samostatně nebo po tématech", async ({
+test("autorské otázky lze projít celé z výběru sady a obnovit po načtení", async ({
   page,
 }) => {
   await selectZt(page);
-  const open = async () => {
-    await openMore(page);
-    await page
-      .getByRole("button", { name: "Nové otázky ZT", exact: true })
-      .click();
-  };
-  const start = () =>
-    page
-      .getByRole("button", { name: "Spustit procvičování", exact: true })
-      .click();
-  const session = () =>
-    page.evaluate(() => JSON.parse(localStorage.getItem("mpc-bez-v1")!).active);
-  await open();
-  await start();
+  const set = page.getByLabel("Sada pro procvičování");
+  const repeat = page.getByRole("button", {
+    name: "Zopakovat otázky",
+    exact: true,
+  });
+  await expect(repeat).toBeVisible();
+  await expect(repeat).toBeDisabled();
+  await expect(page.getByText("Další možnosti", { exact: true })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole("button", {
+      name: /Náhodný test|Simulace ZT ze 146|Nové otázky ZT/,
+    }),
+  ).toHaveCount(0);
+  await expect(set.locator("option[value=zt]")).toHaveText(
+    "Autorské otázky k zápočtu (84)",
+  );
+  await set.selectOption("zt");
+  await page
+    .getByRole("button", { name: "Procvičit celou vybranou sadu", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Spustit procvičování", exact: true })
+    .click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 84");
-  const all = await session();
-  expect(all.questions).toHaveLength(84);
+  const attempt = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("mpc-bez-v1")!).active,
+  );
+  expect(attempt.questions).toHaveLength(84);
   expect(
-    all.questions.every((q: { id: string }) => q.id.startsWith("zt-")),
+    attempt.questions.every((q: { id: string }) => q.id.startsWith("zt-")),
   ).toBe(true);
-  expect(all.deadline).toBeNull();
-  expect(all.immediate).toBe(true);
+  expect(attempt.deadline).toBeNull();
+  expect(attempt.immediate).toBe(true);
   await page.locator(".answer").first().click();
   await expect(page.locator(".feedback")).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Pokračovat v testu" }).click();
   await expect(page.locator(".feedback")).toBeVisible();
-  await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
-  await open();
-  await page.getByLabel("Téma nových otázek").selectOption("První pomoc");
-  page.once("dialog", (dialog) => dialog.accept());
-  await start();
-  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 10");
-  const topic = await session();
-  expect(
-    topic.questions.every(
-      (q: { id: string; category: string }) =>
-        q.id.startsWith("zt-") && q.category === "První pomoc",
-    ),
-  ).toBe(true);
 });
 
 test("vlastní skupina ZT respektuje sadu, rozsah i téma", async ({ page }) => {
@@ -394,7 +395,9 @@ test("ZT má 60 otázek, umožní návrat a po odevzdání počítá i přeskoč
   page,
 }) => {
   await selectZt(page);
-  await page.getByRole("button", { name: "Spustit simulaci ZT" }).click();
+  await page
+    .getByRole("button", { name: "Simulace zápočtového testu" })
+    .click();
   await page.getByRole("button", { name: "Zahájit test" }).click();
   await expect(page.getByRole("timer")).toHaveText(/60:00|59:5[0-9]/);
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 60");
@@ -429,7 +432,9 @@ test("ZT má 60 otázek, umožní návrat a po odevzdání počítá i přeskoč
 
 test("vypršení ZT vyhodnotí rozpracované odpovědi", async ({ page }) => {
   await selectZt(page);
-  await page.getByRole("button", { name: "Spustit simulaci ZT" }).click();
+  await page
+    .getByRole("button", { name: "Simulace zápočtového testu" })
+    .click();
   await page.getByRole("button", { name: "Zahájit test" }).click();
   await page.locator(".answer").first().click();
   await page.evaluate(() => {
@@ -446,9 +451,9 @@ test("doplňková sada se procvičuje samostatně a hlavní ZT losuje ze všech 
   page,
 }) => {
   await selectZt(page);
-  await openMore(page);
+  await page.getByLabel("Sada pro procvičování").selectOption("supplement");
   await page
-    .getByRole("button", { name: "Doplňková sada", exact: true })
+    .getByRole("button", { name: "Procvičit celou vybranou sadu", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Spustit procvičování", exact: true })
@@ -465,7 +470,7 @@ test("doplňková sada se procvičuje samostatně a hlavní ZT losuje ze všech 
   await expect(page.locator(".feedback")).toBeVisible();
   await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
   await page
-    .getByRole("button", { name: "Spustit simulaci ZT", exact: true })
+    .getByRole("button", { name: "Simulace zápočtového testu", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
     "Losuje se ze 255 otázek",
@@ -507,6 +512,25 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   await nav(page, "Přehled").click();
   await set.selectOption("kt");
   await expect(blocks.last()).toContainText("61–62");
+  page.once("dialog", (dialog) => dialog.accept());
+  await blocks.last().click();
+  await expect(
+    page.getByRole("heading", {
+      name: "ZT · Původní otázky kontrolního testu · 61–62",
+    }),
+  ).toBeVisible();
+  for (const action of ["Další otázka", "Dokončit test"]) {
+    await page.locator(".answer").first().click();
+    await page.getByRole("button", { name: action, exact: true }).click();
+  }
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("mpc-bez-v1")!);
+    s.history[0].title = "ZT · Stará sada · otázky KT · 61–62";
+    localStorage.setItem("mpc-bez-v1", JSON.stringify(s));
+  });
+  await page.reload();
+  await set.selectOption("kt");
+  await expect(blocks.last()).toContainText("Naposledy");
   await set.selectOption("zt");
   await expect(blocks.last()).toContainText("143–146");
   await set.selectOption("supplement");
@@ -515,7 +539,6 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   await expect(blocks).toHaveCount(6);
 
   for (const correct of [false, true]) {
-    if (!correct) page.once("dialog", (dialog) => dialog.accept());
     await blocks.first().click();
     await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 10");
     const questions = (await page.evaluate(
@@ -552,7 +575,7 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   await page.reload();
   await expect(set).toBeVisible();
   await nav(page, "Moje výsledky").click();
-  await expect(page.locator(".history-row")).toHaveCount(3);
+  await expect(page.locator(".history-row")).toHaveCount(4);
   await expect(page.locator(".history-row").last()).toContainText(
     "Výběr skupiny",
   );

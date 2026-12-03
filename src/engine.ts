@@ -100,16 +100,30 @@ const importedSets = moodleSets.map(({ id, label, date, bank }) => ({
     answerNote: "Klíč přebraný z vyhodnocení pokusu v Moodle.",
   })),
 }));
-export const questionSets = [
-  { id: "kt", label: "Stará sada · otázky KT", questions: ktQuestions },
-  { id: "zt", label: "Nová sada ZT", questions: finalQuestions },
+export const questionSets: {
+  id: string;
+  label: string;
+  questions: Question[];
+  historyLabel?: string;
+}[] = [
+  {
+    id: "kt",
+    label: "Původní otázky kontrolního testu",
+    historyLabel: "Stará sada · otázky KT",
+    questions: ktQuestions,
+  },
+  {
+    id: "zt",
+    label: "Autorské otázky k zápočtu",
+    historyLabel: "Nová sada ZT",
+    questions: finalQuestions,
+  },
   { id: "supplement", label: "Doplňková sada", questions: supplementQuestions },
   ...importedSets,
 ];
 export const questions = questionSets.flatMap((set) => set.questions);
 const questionsById = new Map(questions.map((q) => [q.id, q]));
 export const isKt = (q: Question) => q.id.startsWith("bez-");
-export const isSupplement = (q: Question) => q.id.startsWith("dop-");
 export const isCurrentKtKey = (q: Question) =>
   isKt(q) && q.keyRevision === KT_KEY_REVISION;
 export const currentKeyRevision = (q: Question) =>
@@ -119,8 +133,7 @@ export const CONTROL_TITLE = "Simulace kontrolního testu";
 export const FINAL_COUNT = 60;
 export const FINAL_MINUTES = 60;
 export const FINAL_TARGET = 48;
-export const FINAL_TITLE = "Simulace zápočtového testu · § 6";
-export const ORIGINAL_FINAL_TITLE = "Simulace ZT · sady KT a ZT";
+export const FINAL_TITLE = "Simulace zápočtového testu";
 export const questionNumber = (id: string) =>
   questionsById.get(id)?.originalNumber ?? 0;
 export const categories = [...new Set(questions.map((q) => q.category))];
@@ -274,14 +287,11 @@ export function createControlSession(): Session {
   };
 }
 
-export function createFinalSession(includeSupplement = true): Session {
-  const pool = includeSupplement
-    ? questions
-    : [...ktQuestions, ...finalQuestions];
+export function createFinalSession(): Session {
   return {
     ...createSession(
-      pool,
-      includeSupplement ? FINAL_TITLE : ORIGINAL_FINAL_TITLE,
+      questions,
+      FINAL_TITLE,
       true,
       false,
       FINAL_MINUTES,
