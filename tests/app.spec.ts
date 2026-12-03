@@ -117,9 +117,11 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   const testSwitch = page.getByRole("group", { name: "Typ testu" });
   await selectZt(page);
   await expect(studyHeading).toBeVisible();
-  await expect(page.locator(".study-card")).toHaveCount(255);
+  await expect(page.locator(".study-card")).toHaveCount(279);
   await page.getByLabel("Skupina").selectOption("moodle-2026-12-01");
   await expect(page.locator(".study-card")).toHaveCount(60);
+  await page.getByLabel("Skupina").selectOption("moodle-2026-12-01-doplneni");
+  await expect(page.locator(".study-card")).toHaveCount(24);
   await testSwitch
     .getByRole("button", { name: "Kontrolní test", exact: true })
     .click();
@@ -128,7 +130,7 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   await selectZt(page);
   await expect(studyHeading).toBeVisible();
   await expect(page.getByLabel("Skupina")).toHaveValue("all");
-  await expect(page.locator(".study-card")).toHaveCount(255);
+  await expect(page.locator(".study-card")).toHaveCount(279);
   for (const name of ["Moje výsledky", "Nastavení"]) {
     await nav(page, name).click();
     await expect(
@@ -144,7 +146,7 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
     page.getByRole("heading", { name: "Procvičování po 10 otázkách" }),
   ).toBeVisible();
   await nav(page, "Přehled otázek").click();
-  await expect(page.locator(".study-card")).toHaveCount(255);
+  await expect(page.locator(".study-card")).toHaveCount(279);
   await nav(page, "Přehled otázek").click();
   await expect(
     page.getByRole("heading", { name: "Procvičování po 10 otázkách" }),
@@ -510,7 +512,7 @@ test("doplňková sada se procvičuje samostatně a hlavní ZT losuje ze všech 
     .getByRole("button", { name: "Simulace zápočtového testu", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
-    "Losuje se ze 255 otázek",
+    "Losuje se ze 279 otázek",
   );
   page.once("dialog", (confirmation) => confirmation.accept());
   await page.getByRole("button", { name: "Zahájit test", exact: true }).click();
@@ -542,10 +544,10 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   const blocks = page
     .getByRole("region", { name: "Procvičování po 10 otázkách" })
     .getByRole("button");
-  await expect(blocks).toHaveCount(26);
-  await expect(blocks.last()).toContainText("251–255");
+  await expect(blocks).toHaveCount(28);
+  await expect(blocks.last()).toContainText("271–279");
   await blocks.last().click();
-  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 5");
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 9");
   await nav(page, "Přehled").click();
   await set.selectOption("kt");
   await expect(blocks.last()).toContainText("61–62");
@@ -572,6 +574,9 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   await expect(blocks.last()).toContainText("143–146");
   await set.selectOption("supplement");
   await expect(blocks.last()).toContainText("187–195");
+  await set.selectOption("moodle-2026-12-01-doplneni");
+  await expect(blocks).toHaveCount(3);
+  await expect(blocks.last()).toContainText("276–279");
   await set.selectOption("moodle-2026-12-01");
   await expect(blocks).toHaveCount(6);
 
@@ -663,7 +668,7 @@ test("simulace KT má 40 různých otázek, drží odpovědi a boduje po odevzd�
   await expect(page.locator(".history-row")).toHaveCount(1);
 });
 
-test("trénink všech sad má všech 255 otázek i po výběru jedné sady", async ({
+test("trénink všech sad má všech 279 otázek i po výběru jedné sady", async ({
   page,
 }) => {
   await selectZt(page);
@@ -672,13 +677,13 @@ test("trénink všech sad má všech 255 otázek i po výběru jedné sady", asy
     .selectOption("moodle-2026-12-01");
   await page.getByRole("button", { name: "Trénink všech sad" }).click();
   await page.getByRole("button", { name: "Spustit procvičování" }).click();
-  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 255");
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 279");
   const ids = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("mpc-bez-v1")!).active.questions.map(
       (q: { id: string }) => q.id,
     ),
   );
-  expect(new Set(ids).size).toBe(255);
+  expect(new Set(ids).size).toBe(279);
   await page.locator(".answer").first().click();
   await expect(page.locator(".feedback")).toBeVisible();
 });

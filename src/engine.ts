@@ -3,6 +3,7 @@ import legacy from "./data/questions.json";
 import { finalBank } from "./data/final-bank";
 import { supplementBank } from "./data/supplement-bank";
 import moodleBank from "./data/moodle-2026-12-01.json";
+import moodleAdditionalBank from "./data/moodle-2026-12-01-doplneni.json";
 export type Status =
   "verified" | "provisional" | "provisional_ambiguous" | "needs_review";
 export interface Question {
@@ -81,6 +82,12 @@ const moodleSets = [
     label: "Test VUT z 1. 12. 2026",
     date: "2026-12-01",
     bank: moodleBank,
+  },
+  {
+    id: "moodle-2026-12-01-doplneni",
+    label: "Test VUT z 1. 12. 2026 · další otázky",
+    date: "2026-12-01",
+    bank: moodleAdditionalBank,
   },
 ];
 let nextNumber =

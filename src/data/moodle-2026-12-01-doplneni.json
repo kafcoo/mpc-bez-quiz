@@ -1,0 +1,221 @@
+[
+  {
+    "id": "moodle-2026-12-01-doplneni-03",
+    "question": "Evropské tísňové číslo, funkční i bez SIM karty, je",
+    "options": ["112", "158", "911"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-06",
+    "question": "Základní ochrana je",
+    "options": [
+      "ochrana pro zajištění provozního stavu",
+      "ochrana před úrazem elektrickým proudem v normálním tj. bezporuchovém stavu",
+      "ochrana před úrazem elektrickým proudem zařízení třídy II"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-07",
+    "question": "Zásuvky s jmenovitým proudem do 32 A používané laiky",
+    "options": [
+      "Je nutné chránit proudovým chráničem s vybavovacím proudem do 30 mA",
+      "Musí být v provedení s víčkem",
+      "Je nutné chránit uzemněním na samostatný zemnič"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-08",
+    "question": "Postiženého při vědomí s dušností uložíme do polohy",
+    "options": [
+      "na záda s podloženýma nohama",
+      "na břicho",
+      "vsedě nebo polosedě (ortopnoické)"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-12",
+    "question": "Nulový vodič střídavé soustavy se označuje:",
+    "options": ["PE", "M", "N"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-13",
+    "question": "Ochrana polohou je umístění nebezpečných živých částí mimo dosah a má zabránit",
+    "options": [
+      "nahodilému i úmyslnému dotyku živých částí",
+      "pouze úmyslnému dotyku živých částí",
+      "pouze nahodilému dotyku živých částí"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-18",
+    "question": "Tlakový obvaz se skládá z vrstvy",
+    "options": [
+      "pouze z pevně utaženého obinadla",
+      "krycí, tlakové a fixační",
+      "dezinfekční a fixační"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-19",
+    "question": "Zaškrcovadlo (turniket)",
+    "options": [
+      "se přikládá jen na paži nebo stehno, zaznamená se čas přiložení a laik ho nepovoluje",
+      "se povoluje každých 5 minut",
+      "se přikládá na předloktí nebo lýtko"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-20",
+    "question": "Pro automatické odpojení od zdroje, zajišťující ochranu při poruše (dříve ochrana před nepřímým dotykem), musí být v síti TN 230 V AC splněna podmínka:",
+    "options": ["Zs × Ia ≤ U0", "Zs × Ia ≤ 50", "Ra × Ia ≤ 50"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-25",
+    "question": "Mezi zdravotnické prostory skupiny 1 nepatří tato místnost:",
+    "options": ["pro EKG", "pro katetrizaci", "pro endoskopii"],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-27",
+    "question": "Jestliže postižený nabyl po resuscitaci vědomí:",
+    "options": [
+      "podávají se mu po lžičkách nealkoholické tekutiny",
+      "musí být nadále sledován a musí zůstat vleže",
+      "smí se s pomocí postavit a dojít k dalšímu ošetření"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-28",
+    "question": "Povinnost poskytnout první pomoc má podle trestního zákoníku",
+    "options": [
+      "jen řidič, který se podílel na dopravní nehodě",
+      "každý, pokud tím neohrozí sebe nebo jiného",
+      "jen osoba se zdravotnickým vzděláním"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-32",
+    "question": "Častou příčinou požáru elektrické instalace je",
+    "options": [
+      "zvýšený přechodový odpor nedotažené svorky",
+      "příliš velký průřez vodičů",
+      "použití proudového chrániče"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-34",
+    "question": "Je-li postižený v bezvědomí a má jakoukoli poruchu dýchání,",
+    "options": [
+      "podložíme mu hlavu a čekáme na záchranku",
+      "uložíme ho do stabilizované polohy",
+      "zahájíme resuscitaci"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-35",
+    "question": "K zábranám se může pracující přiblížit při práci nebo obsluze",
+    "options": [
+      "na vzdálenost 20 cm",
+      "až na dotyk, avšak pouze u zařízení do 400 V",
+      "až na dotyk"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-39",
+    "question": "Při ochraně automatickým odpojením od zdroje musejí být neživé části EZ třídy I",
+    "options": [
+      "připojeny ke střednímu vodiči v síti TN-S",
+      "připojeny ke střednímu vodiči v síti TT",
+      "připojeny k ochrannému vodiči"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-41",
+    "question": "Předpokládané dotykové napětí při poruše izolace v síti TN 230/400 V, 50 Hz je:",
+    "options": ["90 V", "115 V", "70 V"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-44",
+    "question": "Pro automatické odpojení od zdroje, zajišťující ochranu při poruše (dříve ochrana před nepřímým dotykem), musí být v síti TN splněna podmínka Zs × Ia ≤ U0, kde Zs je:",
+    "options": [
+      "Impedance poruchové smyčky zahrnující pracovní vodič k místu poruchy, ochranný vodič a zemnič",
+      "Impedance ochranného vodiče mezi místem poruchy a zdrojem",
+      "Impedance poruchové smyčky zahrnující zdroj, pracovní vodič k místu poruchy a ochranný vodič mezi místem poruchy a zdrojem"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-47",
+    "question": "Na hořlavé látky se mohou bez jakýchkoliv dalších opatření montovat elektrické předměty, jsou-li:",
+    "options": [
+      "Pro tuto montáž povoleny orgány požárního dozoru",
+      "Třídu ochrany II",
+      "Pro tuto montáž označené příslušnou značkou"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-48",
+    "question": "Nízké napětí normálně není vyšší než",
+    "options": [
+      "DC 1000 V nebo AC 1500 V",
+      "AC 1000 V nebo DC 1500 V",
+      "AC 230 V nebo DC 400 V"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-53",
+    "question": "Zachování funkčnosti kabelové trasy při požáru po dobu 90 minut se označuje:",
+    "options": ["FI90", "F90 nebo X90", "E90 nebo P90-R"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-54",
+    "question": "Jistič chrání vedení",
+    "options": [
+      "proti přepětí",
+      "proti úrazu při dotyku živé části",
+      "proti přetížení a zkratu"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-55",
+    "question": "Automatický externí defibrilátor použijeme v případě:",
+    "options": [
+      "zástavy dechu postiženého",
+      "kdy nelze nahmatat pulz ani na krční tepně",
+      "bezvědomí"
+    ],
+    "correctAnswerId": "1",
+    "note": "V praxi se AED používá při podezření na zástavu oběhu, když postižený nereaguje a nedýchá normálně. Po přiložení elektrod se řiď pokyny přístroje.",
+    "sources": [
+      {
+        "title": "ERC 2025 · Základní resuscitace dospělých",
+        "url": "https://doi.org/10.1016/j.resuscitation.2025.110771"
+      }
+    ]
+  },
+  {
+    "id": "moodle-2026-12-01-doplneni-57",
+    "question": "Distribuční síť 230/400 V, 50 Hz, TN-S obsahuje vodiče",
+    "options": ["L1, L2, L3, N", "L1, L2, L3, PEN", "L1, L2, L3, N, PE"],
+    "correctAnswerId": "3"
+  }
+]
