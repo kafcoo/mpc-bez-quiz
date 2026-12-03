@@ -107,28 +107,34 @@ const importedSets = moodleSets.map(({ id, label, date, bank }) => ({
     answerNote: "Klíč přebraný z vyhodnocení pokusu v Moodle.",
   })),
 }));
-export const questionSets: {
+interface QuestionSet {
   id: string;
   label: string;
   questions: Question[];
-  historyLabel?: string;
-}[] = [
+  legacyLabels?: string[];
+}
+export const mainQuestionSets: QuestionSet[] = [
   {
     id: "kt",
     label: "Původní otázky kontrolního testu",
-    historyLabel: "Stará sada · otázky KT",
+    legacyLabels: ["Stará sada · otázky KT"],
     questions: ktQuestions,
   },
-  {
-    id: "zt",
-    label: "Autorské otázky k zápočtu",
-    historyLabel: "Nová sada ZT",
-    questions: finalQuestions,
-  },
-  { id: "supplement", label: "Doplňková sada", questions: supplementQuestions },
   ...importedSets,
 ];
-export const questions = questionSets.flatMap((set) => set.questions);
+export const extraQuestionSet: QuestionSet = {
+  id: "extra",
+  label: "Otázky navíc",
+  legacyLabels: ["Nová sada ZT", "Autorské otázky k zápočtu", "Doplňková sada"],
+  questions: [...finalQuestions, ...supplementQuestions],
+};
+export const questionSets = [...mainQuestionSets, extraQuestionSet];
+export const mainZtQuestions = mainQuestionSets.flatMap((set) => set.questions);
+// Keep the original numbering and ordering for backups and past attempts.
+export const questions = [
+  ...mainZtQuestions,
+  ...extraQuestionSet.questions,
+].sort((a, b) => a.originalNumber - b.originalNumber);
 const questionsById = new Map(questions.map((q) => [q.id, q]));
 export const isKt = (q: Question) => q.id.startsWith("bez-");
 export const isCurrentKtKey = (q: Question) =>
@@ -138,6 +144,7 @@ export const currentKeyRevision = (q: Question) =>
 export const CONTROL_COUNT = 40;
 export const CONTROL_TITLE = "Simulace kontrolního testu";
 export const FINAL_COUNT = 60;
+export const FINAL_EXTRA_COUNT = 12;
 export const FINAL_MINUTES = 60;
 export const FINAL_TARGET = 48;
 export const FINAL_TITLE = "Simulace zápočtového testu";
@@ -188,6 +195,7 @@ export interface Store {
     shuffle: boolean;
     excludeNeedsReview: boolean;
     section?: "kt" | "zt";
+    includeExtraQuestions?: boolean;
   };
 }
 export const KEY = "mpc-bez-v1";
@@ -306,10 +314,16 @@ export function createControlSession(): Session {
   };
 }
 
-export function createFinalSession(): Session {
+export function createFinalSession(includeExtraQuestions = false): Session {
+  const pool = includeExtraQuestions
+    ? [
+        ...shuffle(mainZtQuestions).slice(0, FINAL_COUNT - FINAL_EXTRA_COUNT),
+        ...shuffle(extraQuestionSet.questions).slice(0, FINAL_EXTRA_COUNT),
+      ]
+    : mainZtQuestions;
   return {
     ...createSession(
-      questions,
+      pool,
       FINAL_TITLE,
       true,
       false,
@@ -639,7 +653,9 @@ export function parseStore(text: string): Store {
     ) ||
     (settings.section !== undefined &&
       settings.section !== "kt" &&
-      settings.section !== "zt")
+      settings.section !== "zt") ||
+    (settings.includeExtraQuestions !== undefined &&
+      typeof settings.includeExtraQuestions !== "boolean")
   )
     throw Error("Neplatné nastavení zálohy.");
   for (const [id, p] of Object.entries(v.progress)) {

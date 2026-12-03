@@ -495,6 +495,18 @@ describe("simulace závěrečného testu", () => {
     }
   });
 
+  it("bez přepínače losuje jen z KT a VUT, se zapnutým přepínačem přidá 12 otázek navíc", () => {
+    const isExtra = (q: { id: string }) => /^(zt|dop)-/.test(q.id);
+    expect(createFinalSession().questions.some(isExtra)).toBe(false);
+    const attempt = createFinalSession(true);
+    expect(attempt.questions.filter(isExtra)).toHaveLength(12);
+    expect(attempt.questions.filter((q) => !isExtra(q))).toHaveLength(48);
+    expect(new Set(attempt.questions.map((q) => q.id)).size).toBe(60);
+    const state = { ...fresh(), active: attempt };
+    state.settings.includeExtraQuestions = false;
+    expect(parseStore(JSON.stringify(state))).toEqual(state);
+  });
+
   it("obnoví dříve uloženou simulaci z prvních dvou sad i její výsledek", () => {
     const attempt = {
       ...createSession(

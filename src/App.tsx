@@ -35,10 +35,14 @@ import {
   parseStore,
   questions,
   questionSets,
+  mainQuestionSets,
+  mainZtQuestions,
+  extraQuestionSet,
   ktQuestions,
   CONTROL_COUNT,
   CONTROL_TITLE,
   FINAL_COUNT,
+  FINAL_EXTRA_COUNT,
   FINAL_MINUTES,
   FINAL_TARGET,
   FINAL_TITLE,
@@ -71,10 +75,17 @@ const practiceTitles = {
 };
 type Mode = keyof typeof practiceTitles | "control" | "final" | "block";
 const blockSize = 10;
-const allSets: typeof questionSets = [
-  { id: "all", label: "Všechny sady dohromady", questions },
-  ...questionSets,
-];
+function formatQuestionRanges(items: Question[]) {
+  const ranges: [number, number][] = [];
+  for (const { originalNumber: number } of items) {
+    const last = ranges.at(-1);
+    if (last && last[1] + 1 === number) last[1] = number;
+    else ranges.push([number, number]);
+  }
+  return ranges
+    .map(([from, to]) => (from === to ? String(from) : `${from}–${to}`))
+    .join(", ");
+}
 const fmt = (v: number | null) => (v === null ? "—" : `${v} %`);
 const statusText = {
   verified: "Lokálně ověřeno",
@@ -133,7 +144,13 @@ export default function App() {
   const all = questions.map((q) =>
     isKt(q) ? q : (store.overrides[q.id] ?? q),
   );
-  const scoped = isZtSection ? all : all.filter(isKt);
+  const includeExtraQuestions = store.settings.includeExtraQuestions ?? false;
+  const ztQuestions = includeExtraQuestions ? questions : mainZtQuestions;
+  const ztQuestionIds = new Set(ztQuestions.map((q) => q.id));
+  const trainingSets = includeExtraQuestions ? questionSets : mainQuestionSets;
+  const scoped = isZtSection
+    ? all.filter((q) => ztQuestionIds.has(q.id))
+    : all.filter(isKt);
   const hasReviewQuestions = all.some(
     (question) =>
       question.answerStatus === "needs_review" ||
@@ -144,18 +161,34 @@ export default function App() {
   const reviewQuestions = scoped.filter((q) =>
     isDueForReview(store.progress[q.id], clock),
   );
+  const allSets: typeof questionSets = [
+    {
+      id: "all",
+      label: "Všechny dostupné sady",
+      legacyLabels: ["Všechny sady dohromady"],
+      questions: ztQuestions,
+    },
+    ...trainingSets,
+  ];
   const practiceSet =
     allSets.find((set) => set.id === practiceSetId) ?? allSets[0];
-  const groupQuestions = isZtSection ? practiceSet.questions : ktQuestions;
+  const practiceQuestionIds = new Set(practiceSet.questions.map((q) => q.id));
+  const groupQuestions = isZtSection
+    ? scoped.filter((q) => practiceQuestionIds.has(q.id))
+    : ktQuestions;
+  const groupSelection = groupQuestions.filter((q) =>
+    category
+      ? q.category === category
+      : q.originalNumber >= from && q.originalNumber <= to,
+  );
   const groupMin = groupQuestions[0].originalNumber;
   const groupMax = groupQuestions[groupQuestions.length - 1].originalNumber;
   const groupCategories = [...new Set(groupQuestions.map((q) => q.category))];
   const blockCount = Math.ceil(practiceSet.questions.length / blockSize);
-  const blockRange = (index: number) => {
-    const first = index * blockSize;
-    const last = Math.min(first + blockSize, practiceSet.questions.length) - 1;
-    return `${practiceSet.questions[first].originalNumber}–${practiceSet.questions[last].originalNumber}`;
-  };
+  const blockQuestions = (index: number) =>
+    practiceSet.questions.slice(index * blockSize, (index + 1) * blockSize);
+  const blockRange = (index: number) =>
+    formatQuestionRanges(blockQuestions(index));
   const blockTitle = (index: number, label = practiceSet.label) =>
     `ZT · ${label} · ${blockRange(index)}`;
   const masteredCount = all.filter((q) =>
@@ -314,6 +347,17 @@ export default function App() {
     setCategory("");
     if (page !== "study") setPage("home");
   }
+  function setExtraQuestions(enabled: boolean) {
+    setStore((s) => ({
+      ...s,
+      settings: { ...s.settings, includeExtraQuestions: enabled },
+    }));
+    if (!enabled) {
+      if (practiceSetId === extraQuestionSet.id) setPracticeSetId("all");
+      if (range === extraQuestionSet.id) setRange("all");
+      setCategory("");
+    }
+  }
   function openConfig(mode: Exclude<Mode, "block">) {
     if (mode === "group") {
       setFrom(groupMin);
@@ -337,33 +381,18 @@ export default function App() {
   ) {
     let pool = scoped;
     if (mode === "block") {
-      const block = practiceSet.questions.slice(
-        blockIndex * blockSize,
-        (blockIndex + 1) * blockSize,
-      );
-      const ids = new Set(block.map((q) => q.id));
+      const ids = new Set(blockQuestions(blockIndex).map((q) => q.id));
       pool = all.filter((q) => ids.has(q.id));
     }
     if (mode === "full") pool = ktQuestions;
-    if (mode === "fullZt") pool = all;
-    if (mode === "fullSet") {
-      const ids = new Set(practiceSet.questions.map((q) => q.id));
-      pool = all.filter((q) => ids.has(q.id));
-    }
+    if (mode === "fullZt") pool = scoped;
+    if (mode === "fullSet") pool = groupQuestions;
     if (preset) {
       const [first, last] = preset;
       pool = ktQuestions.filter(
         (q) => q.originalNumber >= first && q.originalNumber <= last,
       );
-    } else if (mode === "group")
-      pool = all.filter(
-        (q) =>
-          q.originalNumber >= groupMin &&
-          q.originalNumber <= groupMax &&
-          (category
-            ? q.category === category
-            : q.originalNumber >= from && q.originalNumber <= to),
-      );
+    } else if (mode === "group") pool = groupSelection;
     if (mode === "problems")
       pool = [...reviewQuestions].sort(
         (a, b) =>
@@ -400,7 +429,7 @@ export default function App() {
         mode === "control"
           ? createControlSession()
           : mode === "final"
-            ? createFinalSession()
+            ? createFinalSession(includeExtraQuestions)
             : createSession(
                 pool,
                 mode === "block"
@@ -430,7 +459,7 @@ export default function App() {
           .includes(query.toLocaleLowerCase("cs"))) &&
       (!category || q.category === category) &&
       (range === "all" ||
-        questionSets.some(
+        trainingSets.some(
           (set) =>
             set.id === range && set.questions.some((item) => item.id === q.id),
         ) ||
@@ -586,7 +615,7 @@ export default function App() {
           <div className="section-switch" role="group" aria-label="Typ testu">
             {[
               { id: "kt", label: "Kontrolní test", count: ktQuestions.length },
-              { id: "zt", label: "Zápočtový test", count: questions.length },
+              { id: "zt", label: "Zápočtový test", count: ztQuestions.length },
             ].map(({ id, label, count }) => (
               <button
                 key={id}
@@ -599,6 +628,24 @@ export default function App() {
                 <small>{count} otázek</small>
               </button>
             ))}
+          </div>
+        )}
+        {isZtSection && (page === "home" || page === "study") && (
+          <div className="extra-questions">
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={includeExtraQuestions}
+                aria-describedby="extra-questions-description"
+                onChange={(event) => setExtraQuestions(event.target.checked)}
+              />
+              Zahrnout otázky navíc
+            </label>
+            <p id="extra-questions-description">
+              {extraQuestionSet.questions.length} autorských a doplňkových
+              otázek. Po zapnutí přidá simulace {FINAL_EXTRA_COUNT} otázek navíc
+              k {FINAL_COUNT - FINAL_EXTRA_COUNT} otázkám z KT a testů VUT.
+            </p>
           </div>
         )}
         {active && page !== "quiz" && (
@@ -634,7 +681,7 @@ export default function App() {
                 title={isZtSection ? FINAL_TITLE : CONTROL_TITLE}
                 description={
                   isZtSection
-                    ? `${FINAL_COUNT} z ${questions.length} otázek · ${FINAL_MINUTES} minut`
+                    ? `${FINAL_COUNT} z ${ztQuestions.length} otázek · ${FINAL_MINUTES} minut`
                     : `${CONTROL_COUNT} náhodných otázek z ${ktQuestions.length}`
                 }
                 onClick={() => openConfig(isZtSection ? "final" : "control")}
@@ -646,7 +693,7 @@ export default function App() {
                 }
                 description={
                   isZtSection
-                    ? `Všech ${questions.length} otázek v jednom tréninku`
+                    ? `Všech ${ztQuestions.length} otázek v jednom tréninku`
                     : `Všech ${ktQuestions.length} otázek v jednom testu`
                 }
                 onClick={() => openConfig(isZtSection ? "fullZt" : "full")}
@@ -706,13 +753,12 @@ export default function App() {
                   aria-labelledby="block-title"
                 >
                   {Array.from({ length: blockCount }, (_, index) => {
-                    const title = blockTitle(index);
-                    const oldTitle = blockTitle(
-                      index,
-                      practiceSet.historyLabel,
-                    );
+                    const titles = [
+                      practiceSet.label,
+                      ...(practiceSet.legacyLabels ?? []),
+                    ].map((label) => blockTitle(index, label));
                     const [latest, previous] = store.history
-                      .filter((h) => h.title === title || h.title === oldTitle)
+                      .filter((h) => titles.includes(h.title))
                       .slice(0, 2);
                     return (
                       <button
@@ -1048,7 +1094,7 @@ export default function App() {
               >
                 <option value="all">Všechny skupiny</option>
                 {isZtSection &&
-                  questionSets.map((set) => (
+                  trainingSets.map((set) => (
                     <option key={set.id} value={set.id}>
                       {set.label}
                     </option>
@@ -1282,7 +1328,9 @@ export default function App() {
               <div className="panel">
                 <h3>Nejčastější chyby</h3>
                 {Object.values(store.progress)
-                  .filter((p) => p.incorrect > 0)
+                  .filter(
+                    (p) => p.incorrect > 0 && ztQuestionIds.has(p.questionId),
+                  )
                   .sort((a, b) => b.incorrect - a.incorrect)
                   .slice(0, 5)
                   .map((p) => (
@@ -1582,15 +1630,18 @@ export default function App() {
             )}
             {config === "final" && (
               <p>
-                Losuje se ze {questions.length} otázek. Každá má stejnou šanci a
-                v pokusu se objeví nejvýš jednou.
+                {includeExtraQuestions
+                  ? `Losuje se ${FINAL_COUNT - FINAL_EXTRA_COUNT} otázek ze ${mainZtQuestions.length} otázek KT a testů VUT a ${FINAL_EXTRA_COUNT} ze ${extraQuestionSet.questions.length} otázek navíc.`
+                  : `Losuje se ze ${mainZtQuestions.length} otázek KT a testů VUT. Každá má stejnou šanci.`}{" "}
+                Každá otázka se v pokusu objeví nejvýš jednou.
               </p>
             )}
             {config === "group" && (
               <>
                 {isZtSection && (
                   <p>
-                    {practiceSet.label} · otázky {groupMin}–{groupMax}
+                    {practiceSet.label} · otázky{" "}
+                    {formatQuestionRanges(groupQuestions)}
                   </p>
                 )}
                 <div className="range-input">
@@ -1644,8 +1695,8 @@ export default function App() {
             {config === "full" && <p>Všech 62 otázek bez časového limitu.</p>}
             {config === "fullZt" && (
               <p>
-                Všech {questions.length} otázek ze {questionSets.length} sad bez
-                časového limitu.
+                Všech {ztQuestions.length} otázek ze {trainingSets.length} sad
+                bez časového limitu.
               </p>
             )}
             {config === "fullSet" && (
@@ -1689,12 +1740,12 @@ export default function App() {
               disabled={
                 (config === "problems" && !reviewQuestions.length) ||
                 (config === "group" &&
-                  !category &&
-                  (from < groupMin ||
-                    to > groupMax ||
-                    from > to ||
-                    !Number.isInteger(from) ||
-                    !Number.isInteger(to)))
+                  (!groupSelection.length ||
+                    (!category &&
+                      (from < groupMin ||
+                        to > groupMax ||
+                        !Number.isInteger(from) ||
+                        !Number.isInteger(to)))))
               }
               onClick={() => start(config)}
             >

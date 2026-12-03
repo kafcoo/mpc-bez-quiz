@@ -1522,3 +1522,20 @@ main {
   font-size: 0.875rem;
   margin-bottom: 0.65rem;
 }
+
+.extra-questions {
+  margin-bottom: 1.4rem;
+}
+
+.extra-questions .check-row {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 650;
+  margin-bottom: 0.15rem;
+}
+
+.extra-questions p {
+  margin: 0 0 0 1.65rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
