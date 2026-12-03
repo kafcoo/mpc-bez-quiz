@@ -102,7 +102,16 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   await nav(page, "Přehled otázek").click();
   await expect(page.locator(".study-card")).toHaveCount(62);
   await selectZt(page);
+  await expect(
+    page.getByRole("heading", { name: "Procvičování po 10 otázkách" }),
+  ).toBeVisible();
+  await nav(page, "Přehled otázek").click();
   await expect(page.locator(".study-card")).toHaveCount(255);
+  await nav(page, "Přehled otázek").click();
+  await expect(
+    page.getByRole("heading", { name: "Procvičování po 10 otázkách" }),
+  ).toBeVisible();
+  await nav(page, "Přehled otázek").click();
   await page.getByLabel("Skupina").selectOption("moodle-2026-12-01");
   await expect(page.locator(".study-card")).toHaveCount(60);
   await page.getByLabel("Skupina").selectOption("supplement");
@@ -202,78 +211,52 @@ test("nové otázky lze procvičovat samostatně nebo po tématech", async ({
   ).toBe(true);
 });
 
-test("Výběr skupiny přepíná mezi KT a novými otázkami ZT", async ({ page }) => {
+test("vlastní skupina ZT respektuje sadu, rozsah i téma", async ({ page }) => {
   await selectZt(page);
-  await openMore(page);
-  await page
-    .getByRole("button", { name: "Výběr skupiny", exact: true })
-    .click();
+  const set = page.getByLabel("Sada pro procvičování");
+  const open = page.getByRole("button", { name: "Vlastní rozsah nebo téma" });
   const dialog = page.getByRole("dialog", { name: "Výběr skupiny" });
-  const kt = dialog.getByRole("button", {
-    name: "Původní otázky KT",
-    exact: true,
-  });
-  const zt = dialog.getByRole("button", {
-    name: "Nové otázky ZT",
-    exact: true,
-  });
   const from = dialog.getByLabel("Od otázky");
   const to = dialog.getByLabel("Do otázky");
   const topic = dialog.getByLabel("nebo podle tématu");
   const start = dialog.getByRole("button", { name: "Spustit procvičování" });
-  await expect(kt).toHaveAttribute("aria-pressed", "true");
-  await zt.click();
-  await expect(zt).toHaveAttribute("aria-pressed", "true");
-  await expect(from).toHaveValue("63");
-  await expect(to).toHaveValue("146");
-  await expect(
-    topic.locator("option").filter({ hasText: "První pomoc" }),
-  ).toHaveCount(1);
-  await dialog.getByRole("button", { name: /^75–86 / }).click();
-  await expect(from).toHaveValue("75");
-  await expect(to).toHaveValue("86");
-  await kt.click();
-  await expect(from).toHaveValue("1");
-  await expect(to).toHaveValue("12");
-  await expect(
-    topic.locator("option").filter({ hasText: "První pomoc" }),
-  ).toHaveCount(0);
-  await zt.click();
-  await from.fill("62");
+  await set.selectOption("moodle-2026-12-01");
+  await open.click();
+  await expect(from).toHaveValue("196");
+  await expect(to).toHaveValue("205");
+  await from.fill("195");
   await expect(start).toBeDisabled();
-  await from.fill("70");
-  await to.fill("73");
+  await from.fill("200");
+  await to.fill("203");
   await start.click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 4");
   const numbers = await page.evaluate(() => {
     const attempt = JSON.parse(localStorage.getItem("mpc-bez-v1")!).active;
     return attempt.questions
       .map((q: { originalNumber: number }) => q.originalNumber)
-      .sort();
+      .sort((a: number, b: number) => a - b);
   });
-  expect(numbers).toEqual([70, 71, 72, 73]);
+  expect(numbers).toEqual([200, 201, 202, 203]);
   await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
-  await openMore(page);
-  await page
-    .getByRole("button", { name: "Výběr skupiny", exact: true })
-    .click();
-  await zt.click();
+  await set.selectOption("zt");
+  await open.click();
+  await expect(from).toHaveValue("63");
   await topic.selectOption("První pomoc");
   page.once("dialog", (confirmation) => confirmation.accept());
   await start.click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 10");
 });
 
-test("kompletní test respektuje filtr, dostupnost a rozložení", async ({
-  page,
-}) => {
+test("kompletní test zachovává dostupnost a rozložení", async ({ page }) => {
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
     ),
   ).toBe(false);
   await page.getByRole("button", { name: "Kompletní test" }).click();
-  await page.getByLabel("Vynechat otázky k ověření").check();
+  await expect(
+    page.getByText("Vynechat otázky k ověření", { exact: true }),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Spustit procvičování" }).click();
   await expect(page.locator(".quiz-progress")).toContainText("z 62");
   await page.getByRole("button", { name: "Označit jako obtížnou" }).click();
@@ -301,9 +284,16 @@ test("všech 62 otázek, tmavý režim, potvrzený reset a fokus dialogu", async
   await page.getByRole("button", { name: "Spustit procvičování" }).click();
   await expect(page.locator(".quiz-progress")).toContainText("z 62");
   await page.locator(".answer").first().click();
-  await nav(page, "Nastavení").click();
-  await page.getByLabel("Tmavý režim").check();
+  const toggle = page.getByRole("button", { name: "Tmavý režim" });
+  await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await nav(page, "Nastavení").click();
+  await expect(
+    page.getByRole("checkbox", { name: "Tmavý režim" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: /Vynechat otázky/ }),
+  ).toHaveCount(0);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await nav(page, "Nastavení").click();
@@ -566,4 +556,69 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   await expect(page.locator(".history-row").last()).toContainText(
     "Výběr skupiny",
   );
+});
+
+test("simulace KT má 40 různých otázek, drží odpovědi a boduje po odevzdání", async ({
+  page,
+}) => {
+  await page
+    .getByRole("button", { name: "Simulace kontrolního testu", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Zahájit test" }).click();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 40");
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  const attempt = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("mpc-bez-v1")!).active,
+  );
+  const ids = attempt.questions.map((q: { id: string }) => q.id);
+  expect(new Set(ids).size).toBe(40);
+  expect(ids.every((id: string) => id.startsWith("bez-"))).toBe(true);
+  const question = attempt.questions[0];
+  const index = question.options.findIndex(
+    (o: { id: string }) => o.id === question.correctAnswerId,
+  );
+  await page
+    .locator(".answer")
+    .nth((index + 1) % 3)
+    .click();
+  await expect(page.locator(".explanation")).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Pokračovat v testu" }).click();
+  await expect(page.locator(".answer").nth((index + 1) % 3)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator(".answer").nth(index).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Odevzdat test" }).click();
+  await expect(page.locator(".stats-grid")).toContainText("1 / 40");
+  await expect(page.locator(".stats-grid")).toContainText("39");
+  await nav(page, "Moje výsledky").click();
+  await expect(
+    page.getByRole("region", { name: "Úspěšnost podle sad" }),
+  ).toContainText("100 %");
+  await expect(
+    page.getByRole("region", { name: "Dny tréninku" }),
+  ).toContainText("Odpovědi: 1");
+  await expect(page.locator(".history-row")).toHaveCount(1);
+});
+
+test("trénink všech sad má všech 255 otázek i po výběru jedné sady", async ({
+  page,
+}) => {
+  await selectZt(page);
+  await page
+    .getByLabel("Sada pro procvičování")
+    .selectOption("moodle-2026-12-01");
+  await page.getByRole("button", { name: "Trénink všech sad" }).click();
+  await page.getByRole("button", { name: "Spustit procvičování" }).click();
+  await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 255");
+  const ids = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("mpc-bez-v1")!).active.questions.map(
+      (q: { id: string }) => q.id,
+    ),
+  );
+  expect(new Set(ids).size).toBe(255);
+  await page.locator(".answer").first().click();
+  await expect(page.locator(".feedback")).toBeVisible();
 });

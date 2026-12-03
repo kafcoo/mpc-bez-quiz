@@ -114,6 +114,8 @@ export const isCurrentKtKey = (q: Question) =>
   isKt(q) && q.keyRevision === KT_KEY_REVISION;
 export const currentKeyRevision = (q: Question) =>
   questionsById.get(q.id)?.keyRevision;
+export const CONTROL_COUNT = 40;
+export const CONTROL_TITLE = "Simulace kontrolního testu";
 export const FINAL_COUNT = 60;
 export const FINAL_MINUTES = 60;
 export const FINAL_TARGET = 48;
@@ -149,7 +151,7 @@ export interface Session {
   immediate: boolean;
   startedAt: string;
   deadline: string | null;
-  mode?: "final";
+  mode?: "final" | "control";
 }
 export interface Result extends Session {
   finishedAt: string;
@@ -265,6 +267,13 @@ export function createSession(
       : null,
   };
 }
+export function createControlSession(): Session {
+  return {
+    ...createSession(ktQuestions, CONTROL_TITLE, true, false, 0, CONTROL_COUNT),
+    mode: "control",
+  };
+}
+
 export function createFinalSession(includeSupplement = true): Session {
   const pool = includeSupplement
     ? questions
@@ -293,7 +302,7 @@ export function answer(
   if (
     !q ||
     (s.deadline && Date.parse(s.deadline) <= Date.parse(now)) ||
-    (s.mode !== "final" && s.answers.some((a) => a.questionId === q.id)) ||
+    (!s.mode && s.answers.some((a) => a.questionId === q.id)) ||
     !q.options.some((o) => o.id === answerId)
   )
     return store;
@@ -301,15 +310,13 @@ export function answer(
     questionId: q.id,
     answerId,
     correct:
-      s.mode === "final" ||
-      q.answerStatus === "needs_review" ||
-      q.correctAnswerId === null
+      s.mode || q.answerStatus === "needs_review" || q.correctAnswerId === null
         ? null
         : answerId === q.correctAnswerId,
     at: now,
     sessionId: s.id,
   };
-  if (s.mode === "final") {
+  if (s.mode) {
     return {
       ...store,
       active: {
@@ -334,7 +341,7 @@ export function finish(store: Store): Store {
   const finishedAt = new Date().toISOString();
   let updatedStore = store;
   let answers = session.answers;
-  if (session.mode === "final") {
+  if (session.mode) {
     const key = new Map(
       session.questions.map((q) => [q.id, q.correctAnswerId]),
     );
@@ -472,10 +479,13 @@ function validSession(v: unknown, active = false): v is Session {
     !nullableDate(v.deadline) ||
     typeof v.immediate !== "boolean" ||
     (v.mode !== undefined &&
-      (v.mode !== "final" ||
-        v.questions.length !== FINAL_COUNT ||
-        !v.deadline ||
-        v.immediate ||
+      (v.immediate ||
+        !(v.mode === "final"
+          ? v.questions.length === FINAL_COUNT && v.deadline
+          : v.mode === "control" &&
+            v.questions.length === CONTROL_COUNT &&
+            v.deadline === null &&
+            v.questions.every((q: Question) => isKt(q))) ||
         !v.questions.every(
           (q: Question) =>
             q.answerStatus !== "needs_review" && q.correctAnswerId !== null,
@@ -489,7 +499,7 @@ function validSession(v: unknown, active = false): v is Session {
       sessionQuestions.some(
         (q: Question) =>
           q.id === a.questionId &&
-          ((active && v.mode === "final") ||
+          ((active && v.mode) ||
           q.answerStatus === "needs_review" ||
           q.correctAnswerId === null
             ? a.correct === null

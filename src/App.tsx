@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
   Check,
   ChevronLeft,
   Clock,
   Download,
   Flag,
+  Layers3,
+  ListChecks,
+  Moon,
   Play,
   RotateCcw,
   ShieldCheck,
+  Sun,
   Target,
   Upload,
   X,
@@ -17,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   answer,
+  createControlSession,
   createFinalSession,
   createSession,
   emptyProgress,
@@ -31,6 +37,8 @@ import {
   ktQuestions,
   finalQuestions,
   supplementQuestions,
+  CONTROL_COUNT,
+  CONTROL_TITLE,
   FINAL_COUNT,
   FINAL_MINUTES,
   FINAL_TARGET,
@@ -43,6 +51,7 @@ import {
   questionNumber,
   save,
   stats,
+  type Answer,
   type Question,
   type Result,
   type Store,
@@ -56,25 +65,17 @@ const groups = [
 ];
 const firstNewNumber = ktQuestions.length + 1;
 const lastNewNumber = ktQuestions.length + finalQuestions.length;
-const newGroups = [
-  [firstNewNumber, lastNewNumber],
-  ...Array.from(
-    { length: Math.ceil(finalQuestions.length / 12) },
-    (_, index) => {
-      const first = firstNewNumber + index * 12;
-      return [first, Math.min(first + 11, lastNewNumber)];
-    },
-  ),
-];
 const practiceTitles = {
   full: "Kompletní test",
+  fullZt: "Trénink všech sad",
   new: "Nové otázky ZT",
   supplement: "Doplňková sada",
   group: "Výběr skupiny",
   problems: "Problémové otázky",
   random: "Náhodný test",
 };
-type Mode = keyof typeof practiceTitles | "final" | "originalFinal" | "block";
+type Mode =
+  keyof typeof practiceTitles | "control" | "final" | "originalFinal" | "block";
 const blockSize = 10;
 const allSets = [
   { id: "all", label: "Všechny sady dohromady", questions },
@@ -83,7 +84,6 @@ const allSets = [
 const newQuestionCategories = [
   ...new Set(finalQuestions.map((q) => q.category)),
 ];
-const ktCategories = [...new Set(ktQuestions.map((q) => q.category))];
 const fmt = (v: number | null) => (v === null ? "—" : `${v} %`);
 const statusText = {
   verified: "Lokálně ověřeno",
@@ -123,6 +123,7 @@ export default function App() {
   const [practiceSetId, setPracticeSetId] = useState("all");
   const [config, setConfig] = useState<Exclude<Mode, "block"> | null>(null);
   const timedConfig = config === "final" || config === "originalFinal";
+  const examConfig = timedConfig || config === "control";
   const [result, setResult] = useState<Result | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -132,27 +133,34 @@ export default function App() {
   const [editing, setEditing] = useState<Question | null>(null);
   const [clock, setClock] = useState(Date.now());
   const [count, setCount] = useState(10);
-  const [newGroupBank, setNewGroupBank] = useState(false);
   const [from, setFrom] = useState(1);
   const [to, setTo] = useState(12);
-  const groupMin = newGroupBank ? firstNewNumber : 1;
-  const groupMax = newGroupBank ? lastNewNumber : ktQuestions.length;
   const [minutes, setMinutes] = useState(0);
   const [immediate, setImmediate] = useState(true);
   const [topics, setTopics] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const upload = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const practiceHeading = useRef<HTMLHeadingElement>(null);
   const hasKtOverrides = Object.values(store.overrides).some(isKt);
   const all = questions.map((q) =>
     isKt(q) ? q : (store.overrides[q.id] ?? q),
   );
   const scoped = isZtSection ? all : all.filter(isKt);
+  const hasReviewQuestions = all.some(
+    (question) =>
+      question.answerStatus === "needs_review" ||
+      question.correctAnswerId === null,
+  );
   const categories = [...new Set(scoped.map((q) => q.category))];
   const summary = stats(store.answers);
   const problems = scoped.filter((q) => isProblem(store.progress[q.id]));
   const practiceSet =
     allSets.find((set) => set.id === practiceSetId) ?? allSets[0];
+  const groupQuestions = isZtSection ? practiceSet.questions : ktQuestions;
+  const groupMin = groupQuestions[0].originalNumber;
+  const groupMax = groupQuestions[groupQuestions.length - 1].originalNumber;
+  const groupCategories = [...new Set(groupQuestions.map((q) => q.category))];
   const blockCount = Math.ceil(practiceSet.questions.length / blockSize);
   const blockRange = (index: number) => {
     const first = index * blockSize;
@@ -165,7 +173,7 @@ export default function App() {
     mastered(store.progress[q.id]),
   ).length;
   const active = store.active;
-  const isFinal = active?.mode === "final";
+  const isExam = !!active?.mode;
   const q = active?.questions[active.index];
   const secondsLeft = active?.deadline
     ? Math.max(0, Math.ceil((Date.parse(active.deadline) - clock) / 1000))
@@ -249,7 +257,7 @@ export default function App() {
     if (!active) return;
     const remaining = active.questions.length - active.answers.length;
     if (
-      isFinal &&
+      isExam &&
       remaining > 0 &&
       !window.confirm(
         `Zbývá ${remaining} nezodpovězených otázek. Odevzdat test?`,
@@ -267,7 +275,7 @@ export default function App() {
     );
   }
   function next() {
-    if (!active || (!selected && !isFinal)) return;
+    if (!active || (!selected && !isExam)) return;
     if (active.index === active.questions.length - 1) complete();
     else goToQuestion(active.index + 1);
   }
@@ -308,32 +316,30 @@ export default function App() {
       },
     }));
   }
+  function setDark(dark: boolean) {
+    setStore((s) => ({ ...s, settings: { ...s.settings, dark } }));
+  }
   function switchSection(next: "kt" | "zt") {
     setStore((s) => ({ ...s, settings: { ...s.settings, section: next } }));
     setRange("all");
     setCategory("");
     setCount(10);
-    if (page !== "study") setPage("home");
+    setPage("home");
   }
   function openConfig(mode: Exclude<Mode, "block">) {
     if (mode === "group") {
-      setFrom(groups[0][0]);
-      setTo(groups[0][1]);
-      setNewGroupBank(false);
+      setFrom(groupMin);
+      setTo(
+        isZtSection
+          ? Math.min(groupMin + blockSize - 1, groupMax)
+          : groups[0][1],
+      );
     }
     setConfig(mode);
     setNotice("");
     setCategory("");
     setTopics([]);
     setImmediate(mode !== "random");
-  }
-  function selectGroupBank(useNewQuestions: boolean) {
-    if (useNewQuestions === newGroupBank) return;
-    setNewGroupBank(useNewQuestions);
-    setCategory("");
-    setNotice("");
-    setFrom(useNewQuestions ? firstNewNumber : groups[0][0]);
-    setTo(useNewQuestions ? lastNewNumber : groups[0][1]);
   }
   function start(
     mode: Mode,
@@ -351,7 +357,8 @@ export default function App() {
       const ids = new Set(block.map((q) => q.id));
       pool = all.filter((q) => ids.has(q.id));
     }
-    if (mode === "full") pool = all.slice(0, ktQuestions.length);
+    if (mode === "full") pool = ktQuestions;
+    if (mode === "fullZt") pool = all;
     if (mode === "new")
       pool = all.filter(
         (q) =>
@@ -382,7 +389,11 @@ export default function App() {
       );
     if (mode === "random" && topics.length)
       pool = pool.filter((q) => topics.includes(q.category));
-    if (mode !== "block" && store.settings.excludeNeedsReview)
+    if (
+      mode !== "block" &&
+      mode !== "fullZt" &&
+      store.settings.excludeNeedsReview
+    )
       pool = pool.filter(
         (q) => q.answerStatus !== "needs_review" && q.correctAnswerId,
       );
@@ -395,7 +406,7 @@ export default function App() {
     if (
       active &&
       !window.confirm(
-        isFinal
+        isExam
           ? "Nahradit rozpracovanou simulaci? Její neodevzdané odpovědi se ztratí."
           : "Nahradit rozpracovaný test? Dosavadní odpovědi ve statistikách zůstanou.",
       )
@@ -404,16 +415,20 @@ export default function App() {
     setStore((s) => ({
       ...s,
       active:
-        mode === "final" || mode === "originalFinal"
-          ? createFinalSession(mode === "final")
-          : createSession(
-              pool,
-              mode === "block" ? blockTitle(blockIndex) : practiceTitles[mode],
-              mode === "random" || s.settings.shuffle,
-              mode === "block" || preset ? true : immediate,
-              mode === "random" ? minutes : 0,
-              mode === "random" ? count : pool.length,
-            ),
+        mode === "control"
+          ? createControlSession()
+          : mode === "final" || mode === "originalFinal"
+            ? createFinalSession(mode === "final")
+            : createSession(
+                pool,
+                mode === "block"
+                  ? blockTitle(blockIndex)
+                  : practiceTitles[mode],
+                mode === "random" || s.settings.shuffle,
+                mode === "block" || preset ? true : immediate,
+                mode === "random" ? minutes : 0,
+                mode === "random" ? count : pool.length,
+              ),
     }));
     setClock(Date.now());
     setConfig(null);
@@ -508,7 +523,7 @@ export default function App() {
     </div>
   );
   const historyRate = (entry: Result) =>
-    entry.mode === "final"
+    entry.mode
       ? Math.round(
           (100 * stats(entry.answers).correct) / entry.questions.length,
         )
@@ -535,7 +550,7 @@ export default function App() {
                 key={id}
                 aria-current={page === id ? "page" : undefined}
                 onClick={() => {
-                  setPage(id);
+                  setPage(id === "study" && page === "study" ? "home" : id);
                   setCategory("");
                 }}
               >
@@ -543,6 +558,20 @@ export default function App() {
               </button>
             ))}
           </nav>
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label="Tmavý režim"
+            aria-pressed={store.settings.dark}
+            title={
+              store.settings.dark
+                ? "Přepnout na světlý režim"
+                : "Přepnout na tmavý režim"
+            }
+            onClick={() => setDark(!store.settings.dark)}
+          >
+            {store.settings.dark ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
         </div>
       </header>
       <main>
@@ -556,6 +585,20 @@ export default function App() {
             Nové pokusy používají u všech otázek KT první možnost z původního
             seznamu. Tvoje dřívější lokální úpravy KT zůstaly v záloze postupu.
           </p>
+        )}
+        {page === "home" && (
+          <section
+            className="course-intro"
+            aria-label="Bezpečnost v elektrotechnice"
+          >
+            <div className="course-mark" aria-hidden="true">
+              <Zap size={32} />
+            </div>
+            <div>
+              <p className="course-name">Bezpečnost v elektrotechnice</p>
+              <p>Procvičuj po skupinách a ověř si znalosti v simulaci.</p>
+            </div>
+          </section>
         )}
         <div className="section-switch" role="group" aria-label="Typ testu">
           {[
@@ -591,11 +634,48 @@ export default function App() {
             <h1 className="sr-only" ref={heading} tabIndex={-1}>
               {isZtSection ? "Zápočtový test" : "Kontrolní test"}
             </h1>
+            <div className="practice-actions">
+              <PracticeCard
+                icon={<ListChecks size={22} />}
+                title="Procvičování podle skupin"
+                description={
+                  isZtSection
+                    ? "Bloky po deseti, vlastní rozsah nebo téma"
+                    : "Pět původních skupin, vlastní rozsah nebo téma"
+                }
+                onClick={() => practiceHeading.current?.focus()}
+              />
+              <PracticeCard
+                icon={<Target size={22} />}
+                title={isZtSection ? "Spustit simulaci ZT" : CONTROL_TITLE}
+                description={
+                  isZtSection
+                    ? `${FINAL_COUNT} náhodných otázek · ${FINAL_MINUTES} minut`
+                    : `${CONTROL_COUNT} náhodných otázek z ${ktQuestions.length}`
+                }
+                onClick={() => openConfig(isZtSection ? "final" : "control")}
+                primary
+              />
+              <PracticeCard
+                icon={<Layers3 size={22} />}
+                title={
+                  isZtSection ? practiceTitles.fullZt : practiceTitles.full
+                }
+                description={
+                  isZtSection
+                    ? `Všech ${questions.length} otázek v jednom tréninku`
+                    : `Všech ${ktQuestions.length} otázek v jednom testu`
+                }
+                onClick={() => openConfig(isZtSection ? "fullZt" : "full")}
+              />
+            </div>
             {isZtSection ? (
               <>
                 <div className="practice-heading">
                   <div>
-                    <h2 id="block-title">Procvičování po 10 otázkách</h2>
+                    <h2 id="block-title" tabIndex={-1} ref={practiceHeading}>
+                      Procvičování po 10 otázkách
+                    </h2>
                     <p className="muted">
                       {practiceSet.questions.length} otázek ve výběru
                     </p>
@@ -614,18 +694,12 @@ export default function App() {
                     </select>
                   </label>
                 </div>
-                <section className="simulation-row">
-                  <div>
-                    <strong>Simulace zápočtového testu</strong>
-                    <p>60 náhodných otázek ze všech sad · 60 minut</p>
-                  </div>
-                  <button
-                    className="primary"
-                    onClick={() => openConfig("final")}
-                  >
-                    Spustit simulaci ZT
-                  </button>
-                </section>
+                <button
+                  className="custom-practice"
+                  onClick={() => openConfig("group")}
+                >
+                  Vlastní rozsah nebo téma
+                </button>
                 <section
                   className="practice-list"
                   aria-labelledby="block-title"
@@ -655,13 +729,9 @@ export default function App() {
             ) : (
               <>
                 <div className="practice-heading">
-                  <h2 id="kt-groups-title">Procvičování podle skupin</h2>
-                  <button
-                    className="primary"
-                    onClick={() => openConfig("full")}
-                  >
-                    Kompletní test
-                  </button>
+                  <h2 id="kt-groups-title" tabIndex={-1} ref={practiceHeading}>
+                    Procvičování podle skupin
+                  </h2>
                 </div>
                 <section
                   className="practice-list"
@@ -719,9 +789,6 @@ export default function App() {
                     <button onClick={() => openConfig("supplement")}>
                       {practiceTitles.supplement}
                     </button>
-                    <button onClick={() => openConfig("group")}>
-                      {practiceTitles.group}
-                    </button>
                   </>
                 )}
               </div>
@@ -773,7 +840,7 @@ export default function App() {
                 <span>
                   #{q.originalNumber} · {q.category}
                 </span>
-                {!isFinal && renderStatus(q)}
+                {!isExam && renderStatus(q)}
                 <button
                   aria-label="Označit jako obtížnou"
                   aria-pressed={!!store.progress[q.id]?.manuallyFlagged}
@@ -794,7 +861,7 @@ export default function App() {
                   return (
                     <button
                       key={o.id}
-                      disabled={!!selected && !isFinal}
+                      disabled={!!selected && !isExam}
                       aria-pressed={selected?.answerId === o.id}
                       className={`answer ${selected?.answerId === o.id ? "chosen" : ""} ${reveal && selected.correct !== null && q.correctAnswerId === o.id ? "correct" : ""} ${reveal && selected.correct === false && selected.answerId === o.id ? "incorrect" : ""}`}
                       onClick={() => choose(o.id)}
@@ -829,7 +896,7 @@ export default function App() {
                   </p>
                 )}
               </div>
-              {isFinal ? (
+              {isExam ? (
                 <div className="exam-controls">
                   <button
                     disabled={active.index === 0}
@@ -863,7 +930,7 @@ export default function App() {
                 </div>
               )}
             </article>
-            {isFinal ? (
+            {isExam ? (
               <nav className="exam-map" aria-label="Přechod na otázku">
                 {active.questions.map((question, index) => {
                   const answered = active.answers.some(
@@ -955,6 +1022,12 @@ export default function App() {
         )}
         {page === "study" && (
           <>
+            <button
+              className="text-button study-back"
+              onClick={() => setPage("home")}
+            >
+              <ChevronLeft size={16} /> Zpět na procvičování
+            </button>
             <div className="page-heading">
               <div>
                 <h1 ref={heading} tabIndex={-1}>
@@ -1102,9 +1175,8 @@ export default function App() {
                   Moje výsledky
                 </h1>
                 <p>
-                  Úspěšnost vychází z hodnocených odpovědí podle použitého
-                  pracovního klíče. Předběžné odpovědi nejsou oficiálně
-                  potvrzené. Starší výsledky si zachovávají tehdejší klíč.
+                  Celková úspěšnost a úspěšnost v sadách vycházejí z hodnocených
+                  odpovědí. Skóre simulace započítává i vynechané otázky.
                 </p>
               </div>
             </div>
@@ -1112,12 +1184,12 @@ export default function App() {
               <Stat
                 icon={<BookOpen />}
                 value={String(summary.total)}
-                label={`${summary.unique} unikátních otázek`}
+                label={`Odpovědi celkem · unikátní otázky: ${summary.unique}`}
               />
               <Stat
                 icon={<Target />}
                 value={fmt(summary.rate)}
-                label={`${summary.graded} hodnocených odpovědí`}
+                label="Celková úspěšnost"
               />
               <Stat
                 icon={<Flag />}
@@ -1133,6 +1205,10 @@ export default function App() {
                 label="Zvládnuto ve 3 různých dnech"
               />
             </section>
+            <TrainingStats
+              answers={store.answers}
+              pending={isExam ? active?.answers : undefined}
+            />
             <div className="panel">
               <h2>Vývoj úspěšnosti</h2>
               {store.history.some((h) => historyRate(h) !== null) ? (
@@ -1162,9 +1238,38 @@ export default function App() {
                 </div>
               )}
             </div>
+            <details className="panel trend-details">
+              <summary>Vývoj úspěšnosti v testech</summary>
+              {store.history.some((h) => historyRate(h) !== null) ? (
+                <div
+                  className="chart"
+                  aria-label="Úspěšnost posledních 14 testů"
+                >
+                  {store.history
+                    .slice(0, 14)
+                    .reverse()
+                    .map((h, i) => {
+                      const rate = historyRate(h);
+                      return (
+                        <div className="chart-column" key={h.id}>
+                          <span>{fmt(rate)}</span>
+                          <div className="chart-track">
+                            <i style={{ height: `${rate ?? 0}%` }} />
+                          </div>
+                          <small>{i + 1}. test</small>
+                        </div>
+                      );
+                    })}
+                </div>
+              ) : (
+                <div className="empty">
+                  Dokonči první hodnocený test a sleduj svůj pokrok.
+                </div>
+              )}
+            </details>
             <div className="bottom-grid">
               <div className="panel">
-                <h3>Úspěšnost podle skupin</h3>
+                <h3>Úspěšnost podle skupin KT</h3>
                 {groups.map(([a, b]) => (
                   <div className="group-row" key={a}>
                     <span>
@@ -1183,10 +1288,11 @@ export default function App() {
                     </strong>
                   </div>
                 ))}
-                <p className="muted">
-                  {summary.ungraded} odpovědí bez klíče je uloženo bez
-                  hodnocení.
-                </p>
+                {summary.ungraded > 0 && (
+                  <p className="muted">
+                    Odpovědi bez hodnocení: {summary.ungraded}
+                  </p>
+                )}
               </div>
               <div className="panel">
                 <h3>Nejčastější chyby</h3>
@@ -1267,12 +1373,7 @@ export default function App() {
                 <input
                   type="checkbox"
                   checked={store.settings.dark}
-                  onChange={(e) =>
-                    setStore((s) => ({
-                      ...s,
-                      settings: { ...s.settings, dark: e.target.checked },
-                    }))
-                  }
+                  onChange={(e) => setDark(e.target.checked)}
                 />
                 Tmavý režim
               </label>
@@ -1289,26 +1390,25 @@ export default function App() {
                 />
                 Náhodné pořadí otázek
               </label>
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={store.settings.excludeNeedsReview}
-                  onChange={(e) =>
-                    setStore((s) => ({
-                      ...s,
-                      settings: {
-                        ...s.settings,
-                        excludeNeedsReview: e.target.checked,
-                      },
-                    }))
-                  }
-                />
-                Vynechat otázky k ověření
-              </label>
-              <p className="muted">
-                Předběžné odpovědi se hodnotí podle pracovního klíče v JSONu.
-                Otázky needs_review se nehodnotí. Možnosti se promíchávají vždy.
-              </p>
+              {hasReviewQuestions && (
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={store.settings.excludeNeedsReview}
+                    onChange={(e) =>
+                      setStore((s) => ({
+                        ...s,
+                        settings: {
+                          ...s.settings,
+                          excludeNeedsReview: e.target.checked,
+                        },
+                      }))
+                    }
+                  />
+                  Vynechat otázky s nehodnoceným lokálním klíčem
+                </label>
+              )}
+              <p className="muted">Možnosti odpovědí se promíchávají vždy.</p>
             </section>
             <section className="panel settings-panel">
               <h2>Zálohy a databáze</h2>
@@ -1470,12 +1570,21 @@ export default function App() {
               <X size={20} />
             </button>
             <h2 id="config-title">
-              {timedConfig
-                ? config === "final"
+              {config === "control"
+                ? CONTROL_TITLE
+                : config === "final"
                   ? FINAL_TITLE
-                  : ORIGINAL_FINAL_TITLE
-                : practiceTitles[config]}
+                  : config === "originalFinal"
+                    ? ORIGINAL_FINAL_TITLE
+                    : practiceTitles[config]}
             </h2>
+            {config === "control" && (
+              <p>
+                Vylosuje se {CONTROL_COUNT} různých otázek z{" "}
+                {ktQuestions.length}. Odpovědi můžeš měnit až do odevzdání.
+                Výsledek se zobrazí na konci. Simulace je bez časového limitu.
+              </p>
+            )}
             {timedConfig && (
               <p>
                 {FINAL_COUNT} otázek, {FINAL_MINUTES} minut a jedna správná
@@ -1494,60 +1603,10 @@ export default function App() {
             {config === "group" && (
               <>
                 {isZtSection && (
-                  <div
-                    className="group-banks"
-                    role="group"
-                    aria-label="Sada otázek"
-                  >
-                    <button
-                      className={newGroupBank ? "" : "selected"}
-                      aria-pressed={!newGroupBank}
-                      onClick={() => selectGroupBank(false)}
-                    >
-                      Původní otázky KT
-                    </button>
-                    <button
-                      className={newGroupBank ? "selected" : ""}
-                      aria-pressed={newGroupBank}
-                      onClick={() => selectGroupBank(true)}
-                    >
-                      Nové otázky ZT
-                    </button>
-                  </div>
+                  <p>
+                    {practiceSet.label} · otázky {groupMin}–{groupMax}
+                  </p>
                 )}
-                <div className="group-pills">
-                  {(newGroupBank ? newGroups : groups).map(([a, b]) => (
-                    <button
-                      className={
-                        from === a && to === b && !category ? "selected" : ""
-                      }
-                      key={`${a}-${b}`}
-                      onClick={() => {
-                        setFrom(a);
-                        setTo(b);
-                        setCategory("");
-                      }}
-                    >
-                      {newGroupBank &&
-                      a === firstNewNumber &&
-                      b === lastNewNumber
-                        ? "Celá sada"
-                        : `${a}–${b}`}
-                      <small>
-                        {b - a + 1} otázek ·{" "}
-                        {fmt(
-                          stats(
-                            store.answers.filter(
-                              (x) =>
-                                questionNumber(x.questionId) >= a &&
-                                questionNumber(x.questionId) <= b,
-                            ),
-                          ).rate,
-                        )}
-                      </small>
-                    </button>
-                  ))}
-                </div>
                 <div className="range-input">
                   <label>
                     Od otázky
@@ -1583,11 +1642,9 @@ export default function App() {
                     onChange={(e) => setCategory(e.target.value)}
                   >
                     <option value="">Vlastní interval</option>
-                    {(newGroupBank ? newQuestionCategories : ktCategories).map(
-                      (c) => (
-                        <option key={c}>{c}</option>
-                      ),
-                    )}
+                    {groupCategories.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
                   </select>
                 </label>
               </>
@@ -1599,6 +1656,12 @@ export default function App() {
               </p>
             )}
             {config === "full" && <p>Všech 62 otázek bez časového limitu.</p>}
+            {config === "fullZt" && (
+              <p>
+                Všech {questions.length} otázek ze {questionSets.length} sad bez
+                časového limitu.
+              </p>
+            )}
             {config === "new" && (
               <label>
                 Téma nových otázek
@@ -1673,7 +1736,7 @@ export default function App() {
                 </p>
               </>
             )}
-            {!timedConfig && (
+            {!examConfig && (
               <>
                 <label className="check-row">
                   <input
@@ -1697,22 +1760,6 @@ export default function App() {
                   Náhodné pořadí{" "}
                   {config === "random" && "(v náhodném testu vždy)"}
                 </label>
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={store.settings.excludeNeedsReview}
-                    onChange={(e) =>
-                      setStore((s) => ({
-                        ...s,
-                        settings: {
-                          ...s.settings,
-                          excludeNeedsReview: e.target.checked,
-                        },
-                      }))
-                    }
-                  />
-                  Vynechat otázky k ověření
-                </label>
               </>
             )}
             {notice && (
@@ -1734,7 +1781,7 @@ export default function App() {
               onClick={() => start(config)}
             >
               <Play size={17} />
-              {timedConfig
+              {examConfig
                 ? "Zahájit test"
                 : config === "random" && !immediate
                   ? "Spustit simulaci"
@@ -1874,6 +1921,125 @@ export default function App() {
     </div>
   );
 }
+function PracticeCard({
+  icon,
+  title,
+  description,
+  onClick,
+  primary = false,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  onClick: () => void;
+  primary?: boolean;
+}) {
+  const descriptionId = useId();
+  return (
+    <button
+      type="button"
+      className={primary ? "practice-card featured" : "practice-card"}
+      aria-label={title}
+      aria-describedby={descriptionId}
+      onClick={onClick}
+    >
+      <span className="practice-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span>
+        <strong>{title}</strong>
+        <small id={descriptionId}>{description}</small>
+      </span>
+    </button>
+  );
+}
+
+const dayLabel = new Intl.DateTimeFormat("cs-CZ", {
+  weekday: "short",
+  day: "numeric",
+  month: "numeric",
+  year: "numeric",
+});
+
+function TrainingStats({
+  answers,
+  pending = [],
+}: {
+  answers: Answer[];
+  pending?: Answer[];
+}) {
+  const days = new Map<number, Answer[]>();
+  const byQuestion = new Map<string, Answer[]>();
+  for (const answer of [...answers, ...pending]) {
+    const day = new Date(answer.at).setHours(0, 0, 0, 0);
+    const list = days.get(day) ?? [];
+    list.push(answer);
+    days.set(day, list);
+  }
+  for (const answer of answers) {
+    const list = byQuestion.get(answer.questionId) ?? [];
+    list.push(answer);
+    byQuestion.set(answer.questionId, list);
+  }
+  const sets = questionSets.map((set) => ({
+    ...set,
+    summary: stats(set.questions.flatMap(({ id }) => byQuestion.get(id) ?? [])),
+  }));
+  return (
+    <div className="training-grid">
+      <section className="panel" aria-labelledby="by-set-title">
+        <h2 id="by-set-title">Úspěšnost podle sad</h2>
+        <ul className="dataset-stats">
+          {sets.map(({ id, label, questions, summary }) => (
+            <li key={id}>
+              <div>
+                <strong>{label}</strong>
+                <b>{fmt(summary.rate)}</b>
+              </div>
+              {summary.rate !== null && (
+                <progress
+                  aria-label={`Úspěšnost · ${label}`}
+                  max={100}
+                  value={summary.rate}
+                />
+              )}
+              <small>
+                {summary.unique} z {questions.length} otázek vyzkoušeno ·
+                Hodnocené odpovědi: {summary.graded}
+              </small>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="panel" aria-labelledby="activity-title">
+        <h2 id="activity-title">
+          <CalendarDays size={20} /> Dny tréninku
+        </h2>
+        {days.size ? (
+          <ul className="activity-list">
+            {[...days]
+              .sort(([a], [b]) => b - a)
+              .map(([day, list]) => {
+                const summary = stats(list);
+                return (
+                  <li key={day}>
+                    <strong>{dayLabel.format(day)}</strong>
+                    <span>Odpovědi: {summary.total}</span>
+                    <b>{fmt(summary.rate)}</b>
+                  </li>
+                );
+              })}
+          </ul>
+        ) : (
+          <p className="muted">
+            Dny, kdy odpovíš alespoň na jednu otázku, se zobrazí tady.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+
 function Stat({
   icon,
   value,
@@ -1897,21 +2063,23 @@ function Stat({
 }
 function ResultSummary({ result }: { result: Result }) {
   const s = stats(result.answers);
-  const isFinal = result.mode === "final";
+  const isExam = !!result.mode;
   return (
     <>
       <p className="muted">
-        {isFinal
-          ? `Tréninkový cíl je ${FINAL_TARGET} z ${FINAL_COUNT} bodů. Za správnou odpověď je jeden bod, za chybnou nebo vynechanou nula.`
-          : "Výsledek vychází z klíče uloženého při zahájení testu. Předběžné odpovědi nejsou oficiálně potvrzené. Otázky k ověření se nehodnotí."}
+        {result.mode === "final" &&
+          `Tréninkový cíl je ${FINAL_TARGET} z ${FINAL_COUNT} bodů. `}
+        {isExam
+          ? "Za správnou odpověď je jeden bod, za chybnou nebo vynechanou nula."
+          : "Výsledek vychází z klíče uloženého při zahájení testu."}
       </p>
       <div className="stats-grid">
         <Stat
           icon={<Target />}
           value={
-            isFinal ? `${s.correct} / ${result.questions.length}` : fmt(s.rate)
+            isExam ? `${s.correct} / ${result.questions.length}` : fmt(s.rate)
           }
-          label={isFinal ? "Bodů v simulaci" : "Úspěšnost dle použitého klíče"}
+          label={isExam ? "Bodů v simulaci" : "Úspěšnost dle použitého klíče"}
         />
         <Stat
           icon={<Check />}
@@ -1927,7 +2095,7 @@ function ResultSummary({ result }: { result: Result }) {
         <Stat
           icon={<BookOpen />}
           value={String(result.questions.length - s.graded)}
-          label={isFinal ? "Nezodpovězeno" : "Nehodnoceno / nezodpovězeno"}
+          label={isExam ? "Nezodpovězeno" : "Nehodnoceno / nezodpovězeno"}
         />
       </div>
     </>

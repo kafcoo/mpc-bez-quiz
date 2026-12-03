@@ -13,6 +13,10 @@ npm run dev
 
 Aplikace běží na http://127.0.0.1:5173. Pro ověření produkční verze spusťte `npm run build` a `npm run preview`. Složku `dist` lze nahrát na libovolný statický hosting; relativní cesty fungují i v podadresáři GitHub Pages. Neotevírejte HTML dvojklikem přes file://.
 
+## Kontrolní test nanečisto
+
+Simulace KT losuje **40 různých otázek z původních 62**. Odpovědi lze měnit do odevzdání a výsledek se zobrazí na konci. Simulace nemá časový limit. Celou sadu, původní skupiny, téma nebo vlastní rozsah lze procvičovat samostatně.
+
 ## Zápočtový test nanečisto
 
 Hlavní simulace losuje **60 různých otázek ze všech 255** na 60 minut. Každá otázka má stejnou šanci a počet otázek z jednotlivých sad nebo témat se může pokus od pokusu lišit. Samostatná varianta **Simulace ZT ze 146 otázek** losuje stejným způsobem z 62 otázek KT a 84 autorských otázek ZT.
@@ -26,7 +30,8 @@ Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](h
 ## Procvičování
 
 - Přepínač **Kontrolní test / Zápočtový test** je nahoře. V Kontrolním testu lze rovnou spustit jednu z pěti původních skupin, celý test nebo vybrat vlastní rozsah či téma. Zápočtový test nabízí bloky, výběr sady a časovanou simulaci.
-- V ZT si můžete projít celý fond nebo libovolnou sadu v pevných blocích po deseti. Poslední blok obsahuje zbývající otázky. U každého bloku uvidíte dva poslední dokončené výsledky. Úplná historie je v **Mých výsledcích**.
+- V ZT si můžete projít celý fond nebo libovolnou sadu v blocích po deseti, zvolit vlastní rozsah či téma, případně spustit všech 255 otázek v jednom tréninku. U každého bloku uvidíte dva poslední dokončené výsledky.
+- **Moje výsledky** obsahují historii, přehled dnů s odpověďmi a úspěšnost celkem i v jednotlivých sadách.
 - Archivní pokus VUT z 1. 12. 2026 přidává 60 otázek. Správnou možnost přebíráme z vyhodnocení Moodle. [Databáze archivního pokusu](src/data/moodle-2026-12-01.json).
 
 ## Funkce
