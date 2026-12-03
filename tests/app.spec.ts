@@ -23,6 +23,7 @@ test.beforeEach(async ({ page }) => {
 test("skupina, chyba, obnova, problémové otázky, dokončení a historie", async ({
   page,
 }) => {
+  await page.clock.install();
   await expect(
     page.getByRole("heading", { name: "Kontrolní test" }),
   ).toBeVisible();
@@ -62,9 +63,16 @@ test("skupina, chyba, obnova, problémové otázky, dokončení a historie", asy
     page.getByRole("heading", { name: "Nejčastější chyby" }),
   ).toBeVisible();
   await nav(page, "Přehled").click();
-  await page
-    .getByRole("button", { name: "Zopakovat otázky", exact: true })
-    .click();
+  const review = page.getByRole("button", {
+    name: "Zopakovat otázky",
+    exact: true,
+  });
+  await expect(review).toBeDisabled();
+  await page.clock.fastForward(9 * 60_000);
+  await expect(review).toBeDisabled();
+  await page.clock.fastForward(60_000);
+  await expect(review).toBeEnabled();
+  await review.click();
   await page.getByRole("button", { name: "Spustit procvičování" }).click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 1");
 });
@@ -103,6 +111,18 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   await nav(page, "Přehled otázek").click();
   await expect(page.locator(".study-card")).toHaveCount(62);
   await selectZt(page);
+  const testSwitch = page.getByRole("group", { name: "Typ testu" });
+  for (const name of ["Moje výsledky", "Nastavení"]) {
+    await nav(page, name).click();
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+    await expect(testSwitch).toHaveCount(0);
+  }
+  await nav(page, "Přehled").click();
+  await expect(
+    testSwitch.getByRole("button", { name: "Zápočtový test", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("heading", { name: "Procvičování po 10 otázkách" }),
   ).toBeVisible();

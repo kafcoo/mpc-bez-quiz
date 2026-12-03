@@ -28,6 +28,7 @@ import {
   emptyProgress,
   finish,
   fresh,
+  isDueForReview,
   isProblem,
   load,
   mastered,
@@ -41,6 +42,8 @@ import {
   FINAL_MINUTES,
   FINAL_TARGET,
   FINAL_TITLE,
+  REVIEW_CORRECT_MINUTES,
+  REVIEW_INCORRECT_MINUTES,
   currentKeyRevision,
   isCurrentKtKey,
   isKt,
@@ -138,7 +141,9 @@ export default function App() {
   );
   const categories = [...new Set(scoped.map((q) => q.category))];
   const summary = stats(store.answers);
-  const problems = scoped.filter((q) => isProblem(store.progress[q.id]));
+  const reviewQuestions = scoped.filter((q) =>
+    isDueForReview(store.progress[q.id], clock),
+  );
   const practiceSet =
     allSets.find((set) => set.id === practiceSetId) ?? allSets[0];
   const groupQuestions = isZtSection ? practiceSet.questions : ktQuestions;
@@ -360,7 +365,7 @@ export default function App() {
             : q.originalNumber >= from && q.originalNumber <= to),
       );
     if (mode === "problems")
-      pool = problems.sort(
+      pool = [...reviewQuestions].sort(
         (a, b) =>
           (store.progress[b.id]?.incorrect ?? 0) -
           (store.progress[a.id]?.incorrect ?? 0),
@@ -577,23 +582,25 @@ export default function App() {
             </div>
           </section>
         )}
-        <div className="section-switch" role="group" aria-label="Typ testu">
-          {[
-            { id: "kt", label: "Kontrolní test", count: ktQuestions.length },
-            { id: "zt", label: "Zápočtový test", count: questions.length },
-          ].map(({ id, label, count }) => (
-            <button
-              key={id}
-              type="button"
-              aria-label={label}
-              aria-pressed={section === id}
-              onClick={() => switchSection(id === "kt" ? "kt" : "zt")}
-            >
-              <span>{label}</span>
-              <small>{count} otázek</small>
-            </button>
-          ))}
-        </div>
+        {page !== "settings" && page !== "stats" && (
+          <div className="section-switch" role="group" aria-label="Typ testu">
+            {[
+              { id: "kt", label: "Kontrolní test", count: ktQuestions.length },
+              { id: "zt", label: "Zápočtový test", count: questions.length },
+            ].map(({ id, label, count }) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={label}
+                aria-pressed={section === id}
+                onClick={() => switchSection(id === "kt" ? "kt" : "zt")}
+              >
+                <span>{label}</span>
+                <small>{count} otázek</small>
+              </button>
+            ))}
+          </div>
+        )}
         {active && page !== "quiz" && (
           <div className="resume-row">
             <div>
@@ -648,15 +655,15 @@ export default function App() {
             <div className="review-practice">
               <button
                 onClick={() => openConfig("problems")}
-                disabled={!problems.length}
+                disabled={!reviewQuestions.length}
                 aria-describedby="review-practice-summary"
               >
                 <RotateCcw size={17} /> {practiceTitles.problems}
               </button>
               <p id="review-practice-summary">
-                {problems.length
-                  ? `K opakování: ${problems.length} · chyby, označené a naplánované otázky`
-                  : "K opakování se přidávají chyby a otázky označené jako obtížné."}
+                {reviewQuestions.length
+                  ? `Připraveno k opakování: ${reviewQuestions.length}`
+                  : `Po chybě za ${REVIEW_INCORRECT_MINUTES} minut, po správné odpovědi za ${REVIEW_CORRECT_MINUTES} minut. Označené otázky můžeš opakovat hned.`}
               </p>
             </div>
             {isZtSection ? (
@@ -958,7 +965,10 @@ export default function App() {
               <button className="primary" onClick={() => setPage("home")}>
                 Zpět na přehled <ArrowRight size={17} />
               </button>
-              <button onClick={() => openConfig("problems")}>
+              <button
+                onClick={() => openConfig("problems")}
+                disabled={!reviewQuestions.length}
+              >
                 Zopakovat otázky
               </button>
             </div>
@@ -1486,10 +1496,14 @@ export default function App() {
                 v tomto prohlížeči. Klíč KT je jednotný.
               </p>
               <p>
-                Po chybě se otázka vrátí za 10 minut. Po správných odpovědích se
-                interval prodlužuje na 1, 3, 7, 14 a 30 dní. Zvládnutí vyžaduje
-                alespoň tři správné odpovědi za sebou ve třech různých dnech.
-                Ruční označení obtížnosti má přednost.
+                V režimu Zopakovat otázky se otázka nabídne za{" "}
+                {REVIEW_INCORRECT_MINUTES} minut po chybě a za{" "}
+                {REVIEW_CORRECT_MINUTES} minut po správné odpovědi. Ručně
+                označenou otázku můžeš opakovat hned.
+              </p>
+              <p>
+                Zvládnutí vyžaduje alespoň tři správné odpovědi za sebou ve
+                třech různých dnech.
               </p>
             </section>
             <section className="panel settings-panel">
@@ -1623,8 +1637,8 @@ export default function App() {
             )}
             {config === "problems" && (
               <p>
-                {problems.length} otázek k opakování: chybné, ručně označené
-                nebo splatné podle rozvrhu opakování.
+                Připraveno k opakování: {reviewQuestions.length}. V nabídce jsou
+                ručně označené otázky a otázky, kterým uběhl interval.
               </p>
             )}
             {config === "full" && <p>Všech 62 otázek bez časového limitu.</p>}
@@ -1673,13 +1687,14 @@ export default function App() {
             <button
               className="primary wide"
               disabled={
-                config === "group" &&
-                !category &&
-                (from < groupMin ||
-                  to > groupMax ||
-                  from > to ||
-                  !Number.isInteger(from) ||
-                  !Number.isInteger(to))
+                (config === "problems" && !reviewQuestions.length) ||
+                (config === "group" &&
+                  !category &&
+                  (from < groupMin ||
+                    to > groupMax ||
+                    from > to ||
+                    !Number.isInteger(from) ||
+                    !Number.isInteger(to)))
               }
               onClick={() => start(config)}
             >

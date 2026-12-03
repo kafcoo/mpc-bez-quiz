@@ -14,6 +14,7 @@ import {
   answer,
   finish,
   stats,
+  isDueForReview,
   isProblem,
   mastered,
   emptyProgress,
@@ -127,7 +128,7 @@ describe("testy a hodnocení", () => {
     expect(s.active?.answers[0].correct).toBe(true);
   });
 });
-describe("adaptivní opakování", () => {
+describe("plánované opakování", () => {
   const a = (correct: boolean, at: string): Answer => ({
     questionId: "bez-01",
     answerId: "1",
@@ -142,8 +143,16 @@ describe("adaptivní opakování", () => {
     );
     expect(isProblem(p, Date.parse("2026-01-01T12:00:00Z"))).toBe(true);
     expect(p.nextReviewAt).toBe("2026-01-01T12:10:00.000Z");
+    expect(isDueForReview(p, Date.parse("2026-01-01T12:09:59Z"))).toBe(false);
+    expect(isDueForReview(p, Date.parse("2026-01-01T12:10:00Z"))).toBe(true);
+    expect(
+      isDueForReview(
+        { ...p, manuallyFlagged: true },
+        Date.parse("2026-01-01T12:00:00Z"),
+      ),
+    ).toBe(true);
   });
-  it("správné odpovědi prodlužují interval, zvládnutí vyžaduje tři dny", () => {
+  it("opakované správné odpovědi drží hodinový interval, zvládnutí vyžaduje tři dny", () => {
     let p = emptyProgress("bez-01");
     for (let i = 0; i < 3; i++)
       p = updateProgress(p, a(true, "2026-01-01T12:00:00Z"));
@@ -151,6 +160,7 @@ describe("adaptivní opakování", () => {
     p = updateProgress(p, a(true, "2026-01-02T12:00:00Z"));
     p = updateProgress(p, a(true, "2026-01-03T12:00:00Z"));
     expect(mastered(p)).toBe(true);
+    expect(p.nextReviewAt).toBe("2026-01-03T13:00:00.000Z");
     expect(mastered({ ...p, manuallyFlagged: true })).toBe(false);
     expect(isProblem({ ...p, manuallyFlagged: true })).toBe(true);
   });
@@ -159,7 +169,22 @@ describe("adaptivní opakování", () => {
       emptyProgress("bez-01"),
       a(true, "2026-01-01T12:00:00Z"),
     );
-    expect(isProblem(p, Date.parse("2026-01-03"))).toBe(true);
+    expect(isDueForReview(p, Date.parse("2026-01-01T12:59:59Z"))).toBe(false);
+    expect(isDueForReview(p, Date.parse("2026-01-01T13:00:00Z"))).toBe(true);
+  });
+  it("přepočte starý vícedenní plán podle uložené odpovědi", () => {
+    const store = fresh();
+    const p = updateProgress(
+      emptyProgress("bez-01"),
+      a(true, "2026-01-01T12:00:00Z"),
+    );
+    store.progress[p.questionId] = {
+      ...p,
+      nextReviewAt: "2026-01-31T12:00:00.000Z",
+    };
+    const restored = parseStore(JSON.stringify(store));
+    expect(restored.progress[p.questionId]).toEqual(p);
+    expect(parseStore(JSON.stringify(restored))).toEqual(restored);
   });
 });
 describe("ukládání a zálohy", () => {

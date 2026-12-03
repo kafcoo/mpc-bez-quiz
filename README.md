@@ -37,10 +37,10 @@ Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](h
 ## Funkce
 
 - Po výběru jedné sady v ZT ji lze projít celou tlačítkem **Procvičit celou vybranou sadu**, otevřít blok po deseti nebo zvolit vlastní rozsah či téma.
-- Tlačítko **Zopakovat otázky** otevře chyby, ručně označené otázky a otázky naplánované k opakování.
+- Tlačítko **Zopakovat otázky** otevře otázky, kterým uběhl interval, a ručně označené otázky.
 - Promíchané odpovědi se stabilními ID, volitelné pořadí otázek, okamžité nebo závěrečné vyhodnocení.
 - Automatické ukládání odpovědí, postupu, historie, nastavení, rozpracovaného testu a lokálních úprav klíče do localStorage.
-- Procvičování chyb, ručně označených a splatných otázek. Po chybě opakování za 10 minut, po správných odpovědích intervaly 1, 3, 7, 14 a 30 dní. Zvládnutí vyžaduje tři po sobě správné odpovědi a tři různé kalendářní dny (UTC).
+- V režimu opakování se otázka nabídne 10 minut po chybě nebo 60 minut po správné odpovědi. Ručně označené otázky jsou dostupné hned. Zvládnutí vyžaduje tři po sobě správné odpovědi a tři různé kalendářní dny (UTC).
 - Přehled se všemi odpověďmi, vyhledáváním, filtry a editorem lokálního klíče.
 - Výsledky včetně historie, grafu posledních 14 testů, skupin a nejčastějších chyb. Opakované odpovědi jsou odděleny od unikátních otázek.
 - JSON export/import postupu s kontrolou verze a struktury, export kompletní aktuální databáze, reset s potvrzením.

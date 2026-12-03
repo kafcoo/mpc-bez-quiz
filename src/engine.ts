@@ -216,13 +216,28 @@ export function emptyProgress(id: string): Progress {
     correctDays: [],
   };
 }
-export function isProblem(p: Progress | undefined, now = Date.now()) {
+export const REVIEW_CORRECT_MINUTES = 60;
+export const REVIEW_INCORRECT_MINUTES = 10;
+
+function scheduledReview(at: string, correct: boolean) {
+  const minutes = correct ? REVIEW_CORRECT_MINUTES : REVIEW_INCORRECT_MINUTES;
+  return new Date(Date.parse(at) + minutes * 60_000).toISOString();
+}
+
+export function isDueForReview(p: Progress | undefined, now = Date.now()) {
   return (
     !!p &&
     (p.manuallyFlagged ||
+      (p.nextReviewAt !== null && Date.parse(p.nextReviewAt) <= now))
+  );
+}
+
+export function isProblem(p: Progress | undefined, now = Date.now()) {
+  return (
+    !!p &&
+    (isDueForReview(p, now) ||
       (p.incorrect > 0 && p.consecutiveCorrect < 3) ||
-      (p.attempts >= 3 && p.correct / p.attempts < 0.7) ||
-      !!(p.nextReviewAt && Date.parse(p.nextReviewAt) <= now))
+      (p.attempts >= 3 && p.correct / p.attempts < 0.7))
   );
 }
 export function mastered(p: Progress | undefined) {
@@ -239,9 +254,6 @@ export function updateProgress(p: Progress, a: Answer): Progress {
   const days = a.correct
     ? [...new Set([...p.correctDays, a.at.slice(0, 10)])]
     : [];
-  const interval = a.correct
-    ? [1, 3, 7, 14, 30][Math.min(consecutive - 1, 4)] * 86400000
-    : 600000;
   return {
     ...p,
     attempts: p.attempts + 1,
@@ -249,7 +261,7 @@ export function updateProgress(p: Progress, a: Answer): Progress {
     incorrect: p.incorrect + Number(!a.correct),
     consecutiveCorrect: consecutive,
     lastAnsweredAt: a.at,
-    nextReviewAt: new Date(Date.parse(a.at) + interval).toISOString(),
+    nextReviewAt: scheduledReview(a.at, a.correct),
     correctDays: days,
   };
 }
@@ -638,6 +650,12 @@ export function parseStore(text: string): Store {
       !p.correctDays.every(date)
     )
       throw Error("Neplatný postup otázky.");
+    // Older backups stored longer intervals. Keep the answer time and update the schedule.
+    if (typeof p.lastAnsweredAt === "string" && p.nextReviewAt)
+      p.nextReviewAt = scheduledReview(
+        p.lastAnsweredAt,
+        Number(p.consecutiveCorrect) > 0,
+      );
   }
   for (const [id, q] of Object.entries(v.overrides))
     if (!validQuestion(q) || q.id !== id) throw Error("Neplatná úprava klíče.");
