@@ -1,6 +1,6 @@
 # MPC-BEZ Quiz
 
-Responzivní studijní aplikace pro přípravu na závěrečný test z Bezpečnosti zařízení (MPC-BEZ) a odbornou způsobilost elektrotechnika podle § 6 NV č. 194/2022 Sb. React, TypeScript, Vite, Tailwind CSS a Lucide. Bez backendu, registrace a externích služeb za běhu.
+Responzivní studijní aplikace pro přípravu na zápočtový test z Bezpečnosti zařízení (MPC-BEZ) a odbornou způsobilost elektrotechnika podle § 6 NV č. 194/2022 Sb. React, TypeScript, Vite, Tailwind CSS a Lucide. Bez backendu, registrace a externích služeb za běhu.
 
 ## Spuštění
 
@@ -13,9 +13,9 @@ npm run dev
 
 Aplikace běží na http://127.0.0.1:5173. Pro ověření produkční verze spusťte `npm run build` a `npm run preview`. Složku `dist` lze nahrát na libovolný statický hosting; relativní cesty fungují i v podadresáři GitHub Pages. Neotevírejte HTML dvojklikem přes file://.
 
-## Závěrečný test nanečisto
+## Zápočtový test nanečisto
 
-Hlavní simulace losuje **60 různých otázek ze všech 195** na 60 minut. Každá otázka má stejnou šanci a počet otázek z jednotlivých sad nebo témat se může pokus od pokusu lišit. Samostatná varianta **Simulace ZT ze 146 otázek** losuje stejným způsobem z 62 otázek KT a 84 autorských otázek ZT.
+Hlavní simulace losuje **60 různých otázek ze všech 255** na 60 minut. Každá otázka má stejnou šanci a počet otázek z jednotlivých sad nebo témat se může pokus od pokusu lišit. Samostatná varianta **Simulace ZT ze 146 otázek** losuje stejným způsobem z 62 otázek KT a 84 autorských otázek ZT.
 
 Mezi otázkami lze přecházet a volby měnit až do odevzdání nebo vypršení limitu. Během pokusu se ukládají rozepsané volby. Po ukončení se hodnotí celý test včetně vynechaných otázek: správná odpověď je za bod, chybná nebo vynechaná za nulu. Cvičný cíl je 48/60. [Detail předmětu VUT](https://www.vut.cz/studenti/predmety/detail/304596).
 
@@ -23,9 +23,15 @@ Autorská banka ZT obsahuje 84 otázek a doplňková sada 49 otázek. U každé 
 
 Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](https://www.sohe.cz/skoleni-elektro/priprava-paragraf-6/) a [ČČK · kvíz z první pomoci](https://www.cervenykriz.eu/kviz-znalosti-prvni-pomoci/noviny-cck). Pro průběžné studium lze použít [pracovní sešit VUT](https://www.utee.fekt.vut.cz/sites/default/files/BEZ_Pracovni-sesit.pdf) a [standardy první pomoci ČČK](https://www.cervenykriz.eu/standardy-poskytovani-pp).
 
+## Procvičování
+
+- Přepínač **Kontrolní test / Zápočtový test** je nahoře. V Kontrolním testu lze rovnou spustit jednu z pěti původních skupin, celý test nebo vybrat vlastní rozsah či téma. Zápočtový test nabízí bloky, výběr sady a časovanou simulaci.
+- V ZT si můžete projít celý fond nebo libovolnou sadu v pevných blocích po deseti. Poslední blok obsahuje zbývající otázky. U každého bloku uvidíte dva poslední dokončené výsledky. Úplná historie je v **Mých výsledcích**.
+- Archivní pokus VUT z 1. 12. 2026 přidává 60 otázek. Správnou možnost přebíráme z vyhodnocení Moodle. [Databáze archivního pokusu](src/data/moodle-2026-12-01.json).
+
 ## Funkce
 
-- Kompletní test všech 62 otázek KT, výběr pevné skupiny, vlastního intervalu či tématu, problémové otázky a náhodný test (10, 20, 30, 60 nebo všechny).
+- Pod **Další možnosti** jsou problémové otázky a náhodný test. V ZT jsou zde také původní rozšířené režimy včetně simulace ze sad KT a ZT.
 - Režim **Nové otázky ZT** pro procvičení všech 84 autorských otázek nebo vybraného tématu z této sady.
 - Režim **Doplňková sada** pro všech 49 doplněných otázek. Sadu lze zobrazit i samostatně v přehledu otázek.
 - V dialogu **Výběr skupiny** lze přepnout mezi původní sadou KT a novou sadou ZT a v ní vybrat pevnou skupinu, vlastní interval nebo téma.
@@ -51,6 +57,16 @@ Nové pokusy používají revizi KT z 29. 11. 2026. Rozpracované pokusy i histo
 ## Data a zálohy
 
 Postup je nadále v klíči `mpc-bez-v1`, struktura má verzi 2. Původní verze 1 se při načtení či importu automaticky převede: ID otázek q1–q62 na bez-01–bez-62 a možnosti a/b/c na 1/2/3. Statistiky, označení obtížnosti, pořadí rozpracovaného testu, historie i lokální změny zůstanou zachované; staré výsledky se nepřepočítávají. Vymazání dat webu nebo anonymního profilu jej odstraní. Každý prohlížeč i doména mají vlastní postup; pro přenos použijte Nastavení → Exportovat/Importovat postup. Import nahrazuje dosavadní data až po potvrzení. Reset statistiky zachová klíč a nastavení. Při chybě ukládání se zobrazí upozornění; použijte export. Nečitelné původní uložené údaje se automaticky nepřepisují.
+
+## Přidání dalšího pokusu z Moodle
+
+Použijte uložený náhled dokončeného pokusu, ve kterém jsou vidět správné odpovědi. Skript vyžaduje Python 3 a balíček `beautifulsoup4`.
+
+```sh
+python3 scripts/extract-moodle.py 'presentation/nahled.html' src/data/moodle-2027-01-15.json moodle-2027-01-15
+```
+
+Skript uloží znění, tři možnosti a ID správné možnosti. Přidělte každému odlišnému exportu vlastní identifikátor. Novou sadu v `src/engine.ts` připojte na konec seznamu `moodleSets`. Existující ID, texty a pořadí sad slouží při obnově historie a rozehraných testů. Zdrojové HTML patří do lokální složky `presentation`.
 
 ## Testy
 

@@ -442,7 +442,7 @@ describe("revize 10. 11. 2026", () => {
 });
 
 describe("simulace závěrečného testu", () => {
-  it("losuje 60 otázek bez kvót a bez opakování ze všech 195", () => {
+  it("losuje 60 otázek bez kvót a bez opakování včetně archivního pokusu Moodle", () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0.999999);
     try {
       const first = createFinalSession();

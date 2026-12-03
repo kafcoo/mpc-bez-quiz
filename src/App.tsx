@@ -2,22 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  ChartNoAxesCombined,
   Check,
   ChevronLeft,
   Clock,
   Download,
   Flag,
-  GraduationCap,
-  LayoutDashboard,
-  Moon,
   Play,
   RotateCcw,
-  Settings,
   ShieldCheck,
-  Shuffle,
-  SlidersHorizontal,
-  Sun,
   Target,
   Upload,
   X,
@@ -25,7 +17,6 @@ import {
 } from "lucide-react";
 import {
   answer,
-  categories,
   createFinalSession,
   createSession,
   emptyProgress,
@@ -36,6 +27,7 @@ import {
   mastered,
   parseStore,
   questions,
+  questionSets,
   ktQuestions,
   finalQuestions,
   supplementQuestions,
@@ -82,7 +74,12 @@ const practiceTitles = {
   problems: "Problémové otázky",
   random: "Náhodný test",
 };
-type Mode = keyof typeof practiceTitles | "final" | "originalFinal";
+type Mode = keyof typeof practiceTitles | "final" | "originalFinal" | "block";
+const blockSize = 10;
+const allSets = [
+  { id: "all", label: "Všechny sady dohromady", questions },
+  ...questionSets,
+];
 const newQuestionCategories = [
   ...new Set(finalQuestions.map((q) => q.category)),
 ];
@@ -121,7 +118,10 @@ export default function App() {
   const [error, setError] = useState(boot.error);
   const [blocked, setBlocked] = useState(!!boot.error);
   const [page, setPage] = useState("home");
-  const [config, setConfig] = useState<Mode | null>(null);
+  const section = store.settings.section ?? "kt";
+  const isZtSection = section === "zt";
+  const [practiceSetId, setPracticeSetId] = useState("all");
+  const [config, setConfig] = useState<Exclude<Mode, "block"> | null>(null);
   const timedConfig = config === "final" || config === "originalFinal";
   const [result, setResult] = useState<Result | null>(null);
   const [query, setQuery] = useState("");
@@ -147,8 +147,20 @@ export default function App() {
   const all = questions.map((q) =>
     isKt(q) ? q : (store.overrides[q.id] ?? q),
   );
+  const scoped = isZtSection ? all : all.filter(isKt);
+  const categories = [...new Set(scoped.map((q) => q.category))];
   const summary = stats(store.answers);
-  const problems = all.filter((q) => isProblem(store.progress[q.id]));
+  const problems = scoped.filter((q) => isProblem(store.progress[q.id]));
+  const practiceSet =
+    allSets.find((set) => set.id === practiceSetId) ?? allSets[0];
+  const blockCount = Math.ceil(practiceSet.questions.length / blockSize);
+  const blockRange = (index: number) => {
+    const first = index * blockSize;
+    const last = Math.min(first + blockSize, practiceSet.questions.length) - 1;
+    return `${practiceSet.questions[first].originalNumber}–${practiceSet.questions[last].originalNumber}`;
+  };
+  const blockTitle = (index: number) =>
+    `ZT · ${practiceSet.label} · ${blockRange(index)}`;
   const masteredCount = all.filter((q) =>
     mastered(store.progress[q.id]),
   ).length;
@@ -296,13 +308,17 @@ export default function App() {
       },
     }));
   }
-  function openConfig(mode: Mode, interval?: number[]) {
+  function switchSection(next: "kt" | "zt") {
+    setStore((s) => ({ ...s, settings: { ...s.settings, section: next } }));
+    setRange("all");
+    setCategory("");
+    setCount(10);
+    if (page !== "study") setPage("home");
+  }
+  function openConfig(mode: Exclude<Mode, "block">) {
     if (mode === "group") {
-      if (interval || newGroupBank) {
-        const [first, last] = interval ?? groups[0];
-        setFrom(first);
-        setTo(last);
-      }
+      setFrom(groups[0][0]);
+      setTo(groups[0][1]);
       setNewGroupBank(false);
     }
     setConfig(mode);
@@ -319,19 +335,37 @@ export default function App() {
     setFrom(useNewQuestions ? firstNewNumber : groups[0][0]);
     setTo(useNewQuestions ? lastNewNumber : groups[0][1]);
   }
-  function start() {
-    if (!config) return;
-    let pool = all;
-    if (config === "full") pool = all.slice(0, ktQuestions.length);
-    if (config === "new")
+  function start(
+    mode: Mode,
+    {
+      blockIndex = 0,
+      preset,
+    }: { blockIndex?: number; preset?: [number, number] } = {},
+  ) {
+    let pool = scoped;
+    if (mode === "block") {
+      const block = practiceSet.questions.slice(
+        blockIndex * blockSize,
+        (blockIndex + 1) * blockSize,
+      );
+      const ids = new Set(block.map((q) => q.id));
+      pool = all.filter((q) => ids.has(q.id));
+    }
+    if (mode === "full") pool = all.slice(0, ktQuestions.length);
+    if (mode === "new")
       pool = all.filter(
         (q) =>
           q.originalNumber >= firstNewNumber &&
           q.originalNumber <= lastNewNumber &&
           (!category || q.category === category),
       );
-    if (config === "supplement") pool = all.filter(isSupplement);
-    if (config === "group")
+    if (mode === "supplement") pool = all.filter(isSupplement);
+    if (preset) {
+      const [first, last] = preset;
+      pool = ktQuestions.filter(
+        (q) => q.originalNumber >= first && q.originalNumber <= last,
+      );
+    } else if (mode === "group")
       pool = all.filter(
         (q) =>
           q.originalNumber >= groupMin &&
@@ -340,15 +374,15 @@ export default function App() {
             ? q.category === category
             : q.originalNumber >= from && q.originalNumber <= to),
       );
-    if (config === "problems")
+    if (mode === "problems")
       pool = problems.sort(
         (a, b) =>
           (store.progress[b.id]?.incorrect ?? 0) -
           (store.progress[a.id]?.incorrect ?? 0),
       );
-    if (config === "random" && topics.length)
+    if (mode === "random" && topics.length)
       pool = pool.filter((q) => topics.includes(q.category));
-    if (store.settings.excludeNeedsReview)
+    if (mode !== "block" && store.settings.excludeNeedsReview)
       pool = pool.filter(
         (q) => q.answerStatus !== "needs_review" && q.correctAnswerId,
       );
@@ -369,28 +403,28 @@ export default function App() {
       return;
     setStore((s) => ({
       ...s,
-      active: timedConfig
-        ? createFinalSession(config === "final")
-        : createSession(
-            pool,
-            practiceTitles[config],
-            config === "random" || s.settings.shuffle,
-            immediate,
-            config === "random" ? minutes : 0,
-            config === "random" ? count : pool.length,
-          ),
+      active:
+        mode === "final" || mode === "originalFinal"
+          ? createFinalSession(mode === "final")
+          : createSession(
+              pool,
+              mode === "block" ? blockTitle(blockIndex) : practiceTitles[mode],
+              mode === "random" || s.settings.shuffle,
+              mode === "block" || preset ? true : immediate,
+              mode === "random" ? minutes : 0,
+              mode === "random" ? count : pool.length,
+            ),
     }));
     setClock(Date.now());
     setConfig(null);
     setPage("quiz");
   }
   const nav = [
-    { id: "home", label: "Přehled", icon: LayoutDashboard },
-    { id: "study", label: "Přehled otázek", icon: BookOpen },
-    { id: "stats", label: "Moje výsledky", icon: ChartNoAxesCombined },
-    { id: "settings", label: "Nastavení", icon: Settings },
+    { id: "study", label: "Přehled otázek" },
+    { id: "stats", label: "Moje výsledky" },
+    { id: "settings", label: "Nastavení" },
   ];
-  const visible = all.filter(
+  const visible = scoped.filter(
     (q) =>
       (!query ||
         [q.question, ...q.options.map((o) => o.text)]
@@ -399,11 +433,10 @@ export default function App() {
           .includes(query.toLocaleLowerCase("cs"))) &&
       (!category || q.category === category) &&
       (range === "all" ||
-        (range === "zt" &&
-          q.originalNumber >= firstNewNumber &&
-          q.originalNumber <= lastNewNumber) ||
-        (range === "kt" && isKt(q)) ||
-        (range === "supplement" && isSupplement(q)) ||
+        questionSets.some(
+          (set) =>
+            set.id === range && set.questions.some((item) => item.id === q.id),
+        ) ||
         (groups[Number(range)] &&
           q.originalNumber >= groups[Number(range)][0] &&
           q.originalNumber <= groups[Number(range)][1])) &&
@@ -416,16 +449,18 @@ export default function App() {
   );
   const renderStatus = (question: Question) => (
     <span className={`badge ${question.answerStatus}`}>
-      {question.answerStatus === "verified" && question.reviewedAt
-        ? "Doloženo zdrojem"
-        : statusText[question.answerStatus]}
+      {question.keySource === "moodle"
+        ? "Klíč Moodle"
+        : question.answerStatus === "verified" && question.reviewedAt
+          ? "Doloženo zdrojem"
+          : statusText[question.answerStatus]}
     </span>
   );
   const questionDetails = (question: Question) => (
     <div className="explanation">
       <strong>
         {question.answerStatus !== "needs_review" && question.correctAnswerId
-          ? `${isCurrentKtKey(question) ? "Správná odpověď podle klíče KT" : question.answerStatus === "verified" ? "Posouzená odpověď" : "Předběžný pracovní klíč"}: ${question.options.find((o) => o.id === question.correctAnswerId)?.text}`
+          ? `${isCurrentKtKey(question) ? "Správná odpověď podle klíče KT" : question.keySource === "moodle" ? "Správná odpověď podle Moodle" : question.answerStatus === "verified" ? "Posouzená odpověď" : "Předběžný pracovní klíč"}: ${question.options.find((o) => o.id === question.correctAnswerId)?.text}`
           : question.correctAnswerId
             ? "Klíč je sporný · bez hodnocení"
             : "Klíč není určen · bez hodnocení"}
@@ -480,1085 +515,939 @@ export default function App() {
       : stats(entry.answers).rate;
   return (
     <div className="app">
-      <aside className="sidebar">
-        <a
-          href="#"
-          className="brand"
-          aria-label="MPC-BEZ · přehled"
-          onClick={(e) => {
-            e.preventDefault();
-            setPage("home");
-          }}
-        >
-          <span className="brand-mark">
-            <Zap size={23} fill="currentColor" />
-          </span>
-          <span>
-            MPC-BEZ<small>STUDIJNÍ PRŮVODCE</small>
-          </span>
-        </a>
-        <div className="course-label">TVŮJ STUDIJNÍ PROSTOR</div>
-        <nav aria-label="Hlavní navigace">
-          {nav.map((n) => (
+      <header className="site-header">
+        <div className="header-inner">
+          <a
+            href="#"
+            className="brand"
+            aria-label="MPC-BEZ · přehled"
+            onClick={(event) => {
+              event.preventDefault();
+              setPage("home");
+            }}
+          >
+            <Zap size={19} aria-hidden="true" />
+            MPC-BEZ
+          </a>
+          <nav aria-label="Hlavní navigace">
+            {nav.map(({ id, label }) => (
+              <button
+                key={id}
+                aria-current={page === id ? "page" : undefined}
+                onClick={() => {
+                  setPage(id);
+                  setCategory("");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main>
+        {error && (
+          <div className="alert" role="alert">
+            {error}
+          </div>
+        )}
+        {hasKtOverrides && (
+          <p className="alert">
+            Nové pokusy používají u všech otázek KT první možnost z původního
+            seznamu. Tvoje dřívější lokální úpravy KT zůstaly v záloze postupu.
+          </p>
+        )}
+        <div className="section-switch" role="group" aria-label="Typ testu">
+          {[
+            { id: "kt", label: "Kontrolní test", count: ktQuestions.length },
+            { id: "zt", label: "Zápočtový test", count: questions.length },
+          ].map(({ id, label, count }) => (
             <button
-              key={n.id}
-              aria-label={n.label}
-              className={page === n.id ? "active" : ""}
-              onClick={() => {
-                setPage(n.id);
-                setCategory("");
-              }}
+              key={id}
+              type="button"
+              aria-label={label}
+              aria-pressed={section === id}
+              onClick={() => switchSection(id === "kt" ? "kt" : "zt")}
             >
-              <n.icon size={19} />
-              {n.label}
-              {n.id === "study" && (
-                <span className="nav-count">{questions.length}</span>
-              )}
+              <span>{label}</span>
+              <small>{count} otázek</small>
             </button>
           ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="local-note">
-            <ShieldCheck size={20} />
-            <div>
-              Jen ty a tvůj pokrok
-              <small>Bez registrace. Uloženo v prohlížeči.</small>
-            </div>
-          </div>
-          <button
-            className="theme-button"
-            onClick={() =>
-              setStore((s) => ({
-                ...s,
-                settings: { ...s.settings, dark: !s.settings.dark },
-              }))
-            }
-          >
-            {store.settings.dark ? <Sun size={18} /> : <Moon size={18} />}{" "}
-            {store.settings.dark ? "Světlý režim" : "Tmavý režim"}
-          </button>
         </div>
-      </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <span>
-            Bezpečnost v elektrotechnice{" "}
-            <span className="muted">
-              /{" "}
-              {nav.find((n) => n.id === page)?.label ??
-                (page === "quiz" ? "Procvičování" : "Výsledek testu")}
-            </span>
-          </span>
-          <span className="top-pill">
-            <span className="dot" /> Uč se vlastním tempem
-          </span>
-        </header>
-        <main>
-          {error && (
-            <div className="alert" role="alert">
-              {error}
+        {active && page !== "quiz" && (
+          <div className="resume-row">
+            <div>
+              <strong>Rozpracovaný test</strong>
+              <p>
+                {active.title} · {active.answers.length} z{" "}
+                {active.questions.length} zodpovězeno
+              </p>
             </div>
-          )}
-          {hasKtOverrides && (
-            <p className="alert">
-              Nové pokusy používají u všech otázek KT první možnost z původního
-              seznamu. Tvoje dřívější lokální úpravy KT zůstaly v záloze
-              postupu.
-            </p>
-          )}
-          {page === "home" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <h1 ref={heading} tabIndex={-1}>
-                    Bezpečně k zápočtu<span className="green">.</span>
-                  </h1>
-                  <p>
-                    Příprava na závěrečný test MPC-BEZ a odbornou způsobilost
-                    podle § 6.
-                  </p>
-                </div>
-                <span className="semester">
-                  MPC-BEZ <span>§ 6 · NV 194/2022 Sb.</span>
-                </span>
-              </div>
-              <section className="hero">
-                <div className="hero-copy">
-                  <span className="hero-tag">
-                    <GraduationCap size={15} /> ZÁVĚREČNÝ TEST NANEČISTO
-                  </span>
-                  <h2>
-                    {FINAL_COUNT} otázek za {FINAL_MINUTES} minut
-                  </h2>
-                  <p>
-                    Otázky se losují bez kvót podle sad nebo témat. Po odevzdání
-                    uvidíš skóre, vysvětlení odpovědí a odkazy na zdroje.
-                  </p>
-                  <button
-                    className="primary light"
-                    onClick={() =>
-                      active ? setPage("quiz") : openConfig("final")
-                    }
-                  >
-                    {active ? "Pokračovat v testu" : "Spustit simulaci ZT"}
-                  </button>
-                  <small>
-                    {active
-                      ? `${active.answers.length} z ${active.questions.length} otázek zodpovězeno`
-                      : `${questions.length} otázek ve třech sadách`}
-                  </small>
-                  {active && !isFinal && (
-                    <button
-                      className="hero-secondary"
-                      onClick={() => openConfig("final")}
+            <button onClick={() => setPage("quiz")}>Pokračovat v testu</button>
+          </div>
+        )}
+        {page === "home" && (
+          <>
+            <h1 className="sr-only" ref={heading} tabIndex={-1}>
+              {isZtSection ? "Zápočtový test" : "Kontrolní test"}
+            </h1>
+            {isZtSection ? (
+              <>
+                <div className="practice-heading">
+                  <div>
+                    <h2 id="block-title">Procvičování po 10 otázkách</h2>
+                    <p className="muted">
+                      {practiceSet.questions.length} otázek ve výběru
+                    </p>
+                  </div>
+                  <label>
+                    Sada pro procvičování
+                    <select
+                      value={practiceSetId}
+                      onChange={(e) => setPracticeSetId(e.target.value)}
                     >
-                      Spustit simulaci ZT
-                    </button>
-                  )}
+                      {allSets.map((set) => (
+                        <option value={set.id} key={set.id}>
+                          {set.label} ({set.questions.length})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <section className="simulation-row">
+                  <div>
+                    <strong>Simulace zápočtového testu</strong>
+                    <p>60 náhodných otázek ze všech sad · 60 minut</p>
+                  </div>
                   <button
-                    className="hero-secondary"
-                    onClick={() => openConfig("originalFinal")}
+                    className="primary"
+                    onClick={() => openConfig("final")}
                   >
-                    Simulace ZT ze {lastNewNumber} otázek
+                    Spustit simulaci ZT
                   </button>
-                </div>
-                <div className="hero-art" aria-hidden="true">
-                  <div className="orbit orbit-one" />
-                  <div className="orbit orbit-two" />
-                  <div className="shield-illustration">
-                    <ShieldCheck size={116} strokeWidth={1.15} />
-                  </div>
-                  <span className="spark s1">+</span>
-                  <span className="spark s2">+</span>
-                </div>
-              </section>
-              <section className="stats-grid" aria-label="Tvůj pokrok">
-                <Stat
-                  icon={<BookOpen />}
-                  value={`${summary.unique} / ${questions.length}`}
-                  label="Prozkoumaných otázek"
-                />
-                <Stat
-                  icon={<Target />}
-                  value={fmt(summary.rate)}
-                  label="Celková úspěšnost"
-                />
-                <Stat
-                  icon={<Flag />}
-                  value={String(problems.length)}
-                  label="K opakování"
-                  tone="orange"
-                />
-                <Stat
-                  icon={<ShieldCheck />}
-                  value={String(masteredCount)}
-                  label="Zvládnutých otázek"
-                />
-              </section>
-              <div className="section-title">
-                <div>
-                  <h2>Procvičování</h2>
-                </div>
-              </div>
-              <section className="mode-grid">
-                {(
-                  [
-                    {
-                      id: "full",
-                      icon: BookOpen,
-                      desc: "Projdi si celou původní sadu kontrolního testu.",
-                      tag: "62 otázek",
-                      tone: "green",
-                    },
-                    {
-                      id: "new",
-                      icon: GraduationCap,
-                      desc: "Procvič celou novou sadu nebo si vyber téma.",
-                      tag: `${finalQuestions.length} otázek`,
-                      tone: "green",
-                    },
-                    {
-                      id: "supplement",
-                      icon: BookOpen,
-                      desc: "Procvič doplnění k sítím TN a TT, zdravotnickým zařízením a bezpečné práci.",
-                      tag: `${supplementQuestions.length} otázek`,
-                      tone: "blue",
-                    },
-                    {
-                      id: "group",
-                      icon: SlidersHorizontal,
-                      desc: "Menší porce učení. Vyber si rozsah nebo téma.",
-                      tag: "Podle tebe",
-                      tone: "blue",
-                    },
-                    {
-                      id: "problems",
-                      icon: RotateCcw,
-                      desc: "Zaměř se na chyby a upevni si nejisté znalosti.",
-                      tag: `${problems.length} k opakování`,
-                      tone: "orange",
-                    },
-                    {
-                      id: "random",
-                      icon: Shuffle,
-                      desc: "Vyzkoušej si test nanečisto. Pokaždé trochu jinak.",
-                      tag: "Vlastní počet",
-                      tone: "purple",
-                    },
-                  ] as const
-                ).map((m) => (
-                  <button
-                    className={`mode-card ${m.tone}`}
-                    key={m.id}
-                    onClick={() => openConfig(m.id)}
-                  >
-                    <div className="mode-top">
-                      <span className="icon-box">
-                        <m.icon size={23} />
-                      </span>
-                      <span className="badge">{m.tag}</span>
-                    </div>
-                    <h3>{practiceTitles[m.id]}</h3>
-                    <p>{m.desc}</p>
-                    <span className="mode-link">
-                      {m.id === "group"
-                        ? "Vybrat otázky"
-                        : m.id === "problems"
-                          ? "Zopakovat si"
-                          : m.id === "random"
-                            ? "Nastavit test"
-                            : "Začít procvičovat"}{" "}
-                      <ArrowRight size={17} />
-                    </span>
-                  </button>
-                ))}
-              </section>
-              <section className="bottom-grid">
-                <div className="panel">
-                  <div className="panel-heading">
-                    <h3>Malé skupiny, velký pokrok</h3>
-                    <button
-                      className="text-button"
-                      onClick={() => openConfig("group")}
-                    >
-                      Všechny skupiny <ArrowRight size={15} />
-                    </button>
-                  </div>
-                  <div className="group-list">
-                    {groups.map(([a, b]) => {
-                      const s = stats(
-                        store.answers.filter((x) => {
-                          const n = questionNumber(x.questionId);
-                          return n >= a && n <= b;
-                        }),
-                      );
-                      return (
-                        <button
-                          className="group-row"
-                          key={a}
-                          onClick={() => openConfig("group", [a, b])}
-                        >
-                          <span className="group-number">
-                            {String(
-                              groups.findIndex((g) => g[0] === a) + 1,
-                            ).padStart(2, "0")}
-                          </span>
-                          <span>
-                            <strong>
-                              Otázky {a}–{b}
-                            </strong>
-                            <small>{b - a + 1} otázek</small>
-                          </span>
-                          <div className="mini-progress">
-                            <i style={{ width: `${s.rate ?? 0}%` }} />
-                          </div>
-                          <span>{fmt(s.rate)}</span>
-                          <ArrowRight size={16} />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="tip-panel">
-                  <span className="icon-box">
-                    <Zap size={22} />
-                  </span>
-                  <span className="eyebrow">UČ SE CHYTŘEJI</span>
-                  <h3>
-                    Chyba je začátek
-                    <br />
-                    dobré odpovědi.
-                  </h3>
-                  <p>
-                    Otázky, ve kterých chybuješ, se vracejí dřív. U těch
-                    zvládnutých se interval postupně prodlužuje.
-                  </p>
-                  <span className="tip-foot">
-                    <Clock size={16} /> Krátce a pravidelně funguje nejlépe.
-                  </span>
-                </div>
-              </section>
-              <div className="source-note">
-                <ShieldCheck size={18} />
-                <span>
-                  U všech 62 otázek KT se boduje první možnost z původního
-                  seznamu. U nejednoznačných otázek najdeš odborné výhrady v
-                  rozboru.
-                </span>
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setPage("study");
-                    setFilter("review");
-                  }}
+                </section>
+                <section
+                  className="practice-list"
+                  aria-labelledby="block-title"
                 >
-                  Prohlédnout <ArrowRight size={14} />
-                </button>
-              </div>
-            </>
-          )}
-          {page === "quiz" && active && q && (
-            <div className="quiz-wrap">
-              <button className="text-button" onClick={() => setPage("home")}>
-                <ChevronLeft size={16} /> Uložit a zpět na přehled
-              </button>
-              <div className="section-title">
-                <h1 ref={heading} tabIndex={-1}>
-                  {active.title}
-                </h1>
-                {active.deadline && (
-                  <div
-                    className="timer"
-                    role="timer"
-                    aria-label="Zbývající čas"
+                  {Array.from({ length: blockCount }, (_, index) => {
+                    const [latest, previous] = store.history
+                      .filter((h) => h.title === blockTitle(index))
+                      .slice(0, 2);
+                    return (
+                      <button
+                        key={index}
+                        onClick={() => start("block", { blockIndex: index })}
+                      >
+                        <strong>Otázky {blockRange(index)}</strong>
+                        {latest && (
+                          <span>
+                            Naposledy {fmt(historyRate(latest))}
+                            {previous &&
+                              ` · Dříve ${fmt(historyRate(previous))}`}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </section>
+              </>
+            ) : (
+              <>
+                <div className="practice-heading">
+                  <h2 id="kt-groups-title">Procvičování podle skupin</h2>
+                  <button
+                    className="primary"
+                    onClick={() => openConfig("full")}
                   >
-                    <Clock size={17} />
-                    {Math.floor(secondsLeft / 60)}:
-                    {String(secondsLeft % 60).padStart(2, "0")}
-                  </div>
+                    Kompletní test
+                  </button>
+                </div>
+                <section
+                  className="practice-list"
+                  aria-labelledby="kt-groups-title"
+                >
+                  {groups.map(([first, last]) => {
+                    const groupStats = stats(
+                      store.answers.filter(({ questionId }) => {
+                        const number = questionNumber(questionId);
+                        return number >= first && number <= last;
+                      }),
+                    );
+                    return (
+                      <button
+                        key={first}
+                        onClick={() =>
+                          start("group", { preset: [first, last] })
+                        }
+                      >
+                        <strong>
+                          Otázky {first}–{last}
+                        </strong>
+                        {groupStats.rate !== null && (
+                          <span>Úspěšnost {fmt(groupStats.rate)}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </section>
+                <button
+                  className="custom-practice"
+                  onClick={() => openConfig("group")}
+                >
+                  Vlastní rozsah nebo téma
+                </button>
+              </>
+            )}
+            <details className="more-practice">
+              <summary>Další možnosti</summary>
+              <div className="actions">
+                <button onClick={() => openConfig("problems")}>
+                  Problémové otázky ({problems.length})
+                </button>
+                <button onClick={() => openConfig("random")}>
+                  Náhodný test
+                </button>
+                {isZtSection && (
+                  <>
+                    <button onClick={() => openConfig("originalFinal")}>
+                      Simulace ZT ze {lastNewNumber} otázek
+                    </button>
+                    <button onClick={() => openConfig("new")}>
+                      {practiceTitles.new}
+                    </button>
+                    <button onClick={() => openConfig("supplement")}>
+                      {practiceTitles.supplement}
+                    </button>
+                    <button onClick={() => openConfig("group")}>
+                      {practiceTitles.group}
+                    </button>
+                  </>
                 )}
               </div>
-              <div className="quiz-progress">
-                <span>
-                  Otázka {active.index + 1} z {active.questions.length}
-                </span>
-                <span>
-                  {active.immediate
-                    ? `${activeStats.correct} správně · ${activeStats.incorrect} chybně · ${activeStats.ungraded} nehodnoceno`
-                    : `${active.answers.length} zodpovězeno · vyhodnocení na konci`}
-                </span>
-              </div>
-              {active.questions.some(
-                (question) =>
-                  question.keyRevision !== currentKeyRevision(question),
-              ) && (
-                <p className="alert">
-                  Tento test používá starší revizi klíče a zachovává tehdejší
-                  hodnocení. Pro aktuální klíč KT zahaj nový test.
-                </p>
+            </details>
+          </>
+        )}
+        {page === "quiz" && active && q && (
+          <div className="quiz-wrap">
+            <button className="text-button" onClick={() => setPage("home")}>
+              <ChevronLeft size={16} /> Uložit a zpět na přehled
+            </button>
+            <div className="section-title">
+              <h1 ref={heading} tabIndex={-1}>
+                {active.title}
+              </h1>
+              {active.deadline && (
+                <div className="timer" role="timer" aria-label="Zbývající čas">
+                  <Clock size={17} />
+                  {Math.floor(secondsLeft / 60)}:
+                  {String(secondsLeft % 60).padStart(2, "0")}
+                </div>
               )}
-              <progress
-                max={active.questions.length}
-                value={active.answers.length}
+            </div>
+            <div className="quiz-progress">
+              <span>
+                Otázka {active.index + 1} z {active.questions.length}
+              </span>
+              <span>
+                {active.immediate
+                  ? `${activeStats.correct} správně · ${activeStats.incorrect} chybně · ${activeStats.ungraded} nehodnoceno`
+                  : `${active.answers.length} zodpovězeno · vyhodnocení na konci`}
+              </span>
+            </div>
+            {active.questions.some(
+              (question) =>
+                question.keyRevision !== currentKeyRevision(question),
+            ) && (
+              <p className="alert">
+                Tento test používá starší revizi klíče a zachovává tehdejší
+                hodnocení. Pro aktuální klíč KT zahaj nový test.
+              </p>
+            )}
+            <progress
+              max={active.questions.length}
+              value={active.answers.length}
+            />
+            <article className="question-card">
+              <div className="question-meta">
+                <span>
+                  #{q.originalNumber} · {q.category}
+                </span>
+                {!isFinal && renderStatus(q)}
+                <button
+                  aria-label="Označit jako obtížnou"
+                  aria-pressed={!!store.progress[q.id]?.manuallyFlagged}
+                  className={
+                    store.progress[q.id]?.manuallyFlagged
+                      ? "flag marked"
+                      : "flag"
+                  }
+                  onClick={() => flag(q.id)}
+                >
+                  <Flag size={19} />
+                </button>
+              </div>
+              <h2>{q.question}</h2>
+              <div className="answers">
+                {q.options.map((o, i) => {
+                  const reveal = !!selected && active.immediate;
+                  return (
+                    <button
+                      key={o.id}
+                      disabled={!!selected && !isFinal}
+                      aria-pressed={selected?.answerId === o.id}
+                      className={`answer ${selected?.answerId === o.id ? "chosen" : ""} ${reveal && selected.correct !== null && q.correctAnswerId === o.id ? "correct" : ""} ${reveal && selected.correct === false && selected.answerId === o.id ? "incorrect" : ""}`}
+                      onClick={() => choose(o.id)}
+                    >
+                      <span className="answer-key">{i + 1}</span>
+                      {o.text}
+                      {reveal &&
+                        selected.correct !== null &&
+                        q.correctAnswerId === o.id && <Check size={20} />}
+                    </button>
+                  );
+                })}
+              </div>
+              <div aria-live="polite">
+                {selected && active.immediate && (
+                  <div
+                    className={`feedback ${selected.correct === false ? "bad" : selected.correct === null ? "neutral" : ""}`}
+                  >
+                    <strong>
+                      {selected.correct === null
+                        ? "Uloženo bez hodnocení"
+                        : selected.correct
+                          ? "Správná odpověď podle klíče"
+                          : "Nesprávná odpověď"}
+                    </strong>
+                    {questionDetails(q)}
+                  </div>
+                )}
+                {selected && !active.immediate && (
+                  <p className="muted">
+                    Odpověď uložena. Vyhodnocení se zobrazí po dokončení.
+                  </p>
+                )}
+              </div>
+              {isFinal ? (
+                <div className="exam-controls">
+                  <button
+                    disabled={active.index === 0}
+                    onClick={() => goToQuestion(active.index - 1)}
+                  >
+                    Předchozí
+                  </button>
+                  <button
+                    disabled={active.index === active.questions.length - 1}
+                    onClick={() => goToQuestion(active.index + 1)}
+                  >
+                    Další otázka
+                  </button>
+                  <button className="primary" onClick={complete}>
+                    Odevzdat test
+                  </button>
+                </div>
+              ) : (
+                <div className="question-footer">
+                  <small>Klávesy 1–3 · Enter pro pokračování</small>
+                  <button
+                    className="primary"
+                    disabled={!selected}
+                    onClick={next}
+                  >
+                    {active.index === active.questions.length - 1
+                      ? "Dokončit test"
+                      : "Další otázka"}
+                    <ArrowRight size={17} />
+                  </button>
+                </div>
+              )}
+            </article>
+            {isFinal ? (
+              <nav className="exam-map" aria-label="Přechod na otázku">
+                {active.questions.map((question, index) => {
+                  const answered = active.answers.some(
+                    (a) => a.questionId === question.id,
+                  );
+                  return (
+                    <button
+                      key={question.id}
+                      aria-label={`Otázka ${index + 1}, ${answered ? "zodpovězena" : "nezodpovězena"}`}
+                      aria-current={index === active.index ? "step" : undefined}
+                      className={answered ? "answered" : ""}
+                      onClick={() => goToQuestion(index)}
+                    >
+                      {index + 1}
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : (
+              <p className="muted quiz-note">
+                {isCurrentKtKey(q)
+                  ? "Klíč KT boduje první možnost z původního seznamu. Možnosti jsou v testu promíchané."
+                  : q.answerStatus.startsWith("provisional")
+                    ? "Hodnoceno podle předběžného pracovního klíče z JSONu. Nejde o oficiálně potvrzenou správnost."
+                    : q.answerStatus === "needs_review" ||
+                        q.correctAnswerId === null
+                      ? "Tato otázka má nejasný nebo sporný klíč a nezapočítá se do úspěšnosti."
+                      : q.keySource === "moodle"
+                        ? "Klíč pochází z vyhodnocení pokusu v Moodle."
+                        : "Klíč slouží pro studium."}
+              </p>
+            )}
+          </div>
+        )}
+        {page === "result" && result && (
+          <>
+            <div className="page-heading">
+              <div>
+                <h1 ref={heading} tabIndex={-1}>
+                  Výsledek testu
+                </h1>
+                <p>
+                  {result.title} ·{" "}
+                  {new Date(result.finishedAt).toLocaleString("cs-CZ")}
+                </p>
+              </div>
+            </div>
+            <ResultSummary result={result} />
+            <div className="actions">
+              <button className="primary" onClick={() => setPage("home")}>
+                Zpět na přehled <ArrowRight size={17} />
+              </button>
+              <button onClick={() => openConfig("problems")}>
+                Procvičit problémové otázky
+              </button>
+            </div>
+            <h2>Rozbor odpovědí</h2>
+            {result.questions.map((question) => {
+              const a = result.answers.find(
+                (a) => a.questionId === question.id,
+              );
+              return (
+                <article className="study-card" key={question.id}>
+                  <div className="question-meta">
+                    <span>#{question.originalNumber}</span>
+                    {renderStatus(question)}
+                    <span>
+                      {!a
+                        ? "Nezodpovězeno"
+                        : a.correct === null
+                          ? "Nehodnoceno"
+                          : a.correct
+                            ? "Správně"
+                            : "Chybně"}
+                    </span>
+                  </div>
+                  <h3>{question.question}</h3>
+                  {a && (
+                    <p>
+                      Tvoje odpověď:{" "}
+                      {question.options.find((o) => o.id === a.answerId)?.text}
+                    </p>
+                  )}
+                  {questionDetails(question)}
+                </article>
+              );
+            })}
+          </>
+        )}
+        {page === "study" && (
+          <>
+            <div className="page-heading">
+              <div>
+                <h1 ref={heading} tabIndex={-1}>
+                  Přehled otázek
+                </h1>
+              </div>
+              <button onClick={() => setShowKey(!showKey)}>
+                <BookOpen size={17} />
+                {showKey ? "Skrýt odpovědi" : "Ukázat odpovědi"}
+              </button>
+            </div>
+            <div className="filters">
+              <input
+                aria-label="Vyhledat otázku"
+                placeholder="Hledat v otázkách a odpovědích…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
               />
-              <article className="question-card">
+              <select
+                aria-label="Téma"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="">Všechna témata</option>
+                {categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Skupina"
+                value={range}
+                onChange={(e) => setRange(e.target.value)}
+              >
+                <option value="all">Všechny skupiny</option>
+                {isZtSection &&
+                  questionSets.map((set) => (
+                    <option key={set.id} value={set.id}>
+                      {set.label}
+                    </option>
+                  ))}
+                {groups.map(([a, b], i) => (
+                  <option key={a} value={i}>
+                    {a}–{b}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Stav zvládnutí"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="all">Všechny stavy</option>
+                <option value="problems">Problémové</option>
+                <option value="mastered">Zvládnuté</option>
+                <option value="unseen">Neprozkoumané</option>
+                <option value="review">K potvrzení / revizi</option>
+              </select>
+            </div>
+            <p className="muted">
+              Zobrazeno {visible.length} z {scoped.length} otázek
+            </p>
+            {!visible.length && (
+              <div className="empty">Žádné otázky neodpovídají filtrům.</div>
+            )}
+            {visible.map((question) => (
+              <article className="study-card" key={question.id}>
                 <div className="question-meta">
                   <span>
-                    #{q.originalNumber} · {q.category}
+                    #{question.originalNumber} · {question.category}
                   </span>
-                  {!isFinal && renderStatus(q)}
+                  {renderStatus(question)}
                   <button
-                    aria-label="Označit jako obtížnou"
-                    aria-pressed={!!store.progress[q.id]?.manuallyFlagged}
                     className={
-                      store.progress[q.id]?.manuallyFlagged
+                      store.progress[question.id]?.manuallyFlagged
                         ? "flag marked"
                         : "flag"
                     }
-                    onClick={() => flag(q.id)}
+                    aria-label={`Obtížná otázka ${question.originalNumber}`}
+                    aria-pressed={
+                      !!store.progress[question.id]?.manuallyFlagged
+                    }
+                    onClick={() => flag(question.id)}
                   >
-                    <Flag size={19} />
+                    <Flag size={17} />
                   </button>
                 </div>
-                <h2>{q.question}</h2>
-                <div className="answers">
-                  {q.options.map((o, i) => {
-                    const reveal = !!selected && active.immediate;
-                    return (
-                      <button
-                        key={o.id}
-                        disabled={!!selected && !isFinal}
-                        aria-pressed={selected?.answerId === o.id}
-                        className={`answer ${selected?.answerId === o.id ? "chosen" : ""} ${reveal && selected.correct !== null && q.correctAnswerId === o.id ? "correct" : ""} ${reveal && selected.correct === false && selected.answerId === o.id ? "incorrect" : ""}`}
-                        onClick={() => choose(o.id)}
-                      >
-                        <span className="answer-key">{i + 1}</span>
-                        {o.text}
-                        {reveal &&
-                          selected.correct !== null &&
-                          q.correctAnswerId === o.id && <Check size={20} />}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div aria-live="polite">
-                  {selected && active.immediate && (
-                    <div
-                      className={`feedback ${selected.correct === false ? "bad" : selected.correct === null ? "neutral" : ""}`}
+                <h3>{question.question}</h3>
+                <ul className="study-options">
+                  {question.options.map((o) => (
+                    <li
+                      key={o.id}
+                      className={
+                        showKey &&
+                        question.answerStatus !== "needs_review" &&
+                        question.correctAnswerId === o.id
+                          ? question.answerStatus === "verified" ||
+                            isCurrentKtKey(question)
+                            ? "key-correct"
+                            : "key-provisional"
+                          : ""
+                      }
                     >
-                      <strong>
-                        {selected.correct === null
-                          ? "Uloženo bez hodnocení"
-                          : selected.correct
-                            ? "Správná odpověď podle klíče"
-                            : "Tentokrát to nevyšlo"}
-                      </strong>
-                      {questionDetails(q)}
-                    </div>
+                      <span>{o.id.toUpperCase()}</span>
+                      {o.text}
+                      {showKey &&
+                        (question.answerStatus === "verified" ||
+                          isCurrentKtKey(question)) &&
+                        question.correctAnswerId === o.id && (
+                          <Check size={16} />
+                        )}
+                    </li>
+                  ))}
+                </ul>
+                {showKey && questionDetails(question)}
+                <div className="study-bottom">
+                  <small>
+                    {store.progress[question.id]?.attempts ?? 0} hodnocených
+                    pokusů ·{" "}
+                    {fmt(
+                      stats(
+                        store.answers.filter(
+                          (a) => a.questionId === question.id,
+                        ),
+                      ).rate,
+                    )}
+                  </small>
+                  {!isKt(question) && question.keySource !== "moodle" && (
+                    <button
+                      className="text-button"
+                      onClick={() => setEditing({ ...question })}
+                    >
+                      Upravit lokální klíč
+                    </button>
                   )}
-                  {selected && !active.immediate && (
-                    <p className="muted">
-                      Odpověď uložena. Vyhodnocení se zobrazí po dokončení.
-                    </p>
-                  )}
                 </div>
-                {isFinal ? (
-                  <div className="exam-controls">
-                    <button
-                      disabled={active.index === 0}
-                      onClick={() => goToQuestion(active.index - 1)}
-                    >
-                      Předchozí
-                    </button>
-                    <button
-                      disabled={active.index === active.questions.length - 1}
-                      onClick={() => goToQuestion(active.index + 1)}
-                    >
-                      Další otázka
-                    </button>
-                    <button className="primary" onClick={complete}>
-                      Odevzdat test
-                    </button>
-                  </div>
-                ) : (
-                  <div className="question-footer">
-                    <small>Klávesy 1–3 · Enter pro pokračování</small>
-                    <button
-                      className="primary"
-                      disabled={!selected}
-                      onClick={next}
-                    >
-                      {active.index === active.questions.length - 1
-                        ? "Dokončit test"
-                        : "Další otázka"}
-                      <ArrowRight size={17} />
-                    </button>
-                  </div>
-                )}
               </article>
-              {isFinal ? (
-                <nav className="exam-map" aria-label="Přechod na otázku">
-                  {active.questions.map((question, index) => {
-                    const answered = active.answers.some(
-                      (a) => a.questionId === question.id,
-                    );
-                    return (
-                      <button
-                        key={question.id}
-                        aria-label={`Otázka ${index + 1}, ${answered ? "zodpovězena" : "nezodpovězena"}`}
-                        aria-current={
-                          index === active.index ? "step" : undefined
-                        }
-                        className={answered ? "answered" : ""}
-                        onClick={() => goToQuestion(index)}
-                      >
-                        {index + 1}
-                      </button>
-                    );
-                  })}
-                </nav>
-              ) : (
-                <p className="muted quiz-note">
-                  {isCurrentKtKey(q)
-                    ? "Klíč KT boduje první možnost z původního seznamu. Možnosti jsou v testu promíchané."
-                    : q.answerStatus.startsWith("provisional")
-                      ? "Hodnoceno podle předběžného pracovního klíče z JSONu. Nejde o oficiálně potvrzenou správnost."
-                      : q.answerStatus === "needs_review" ||
-                          q.correctAnswerId === null
-                        ? "Tato otázka má nejasný nebo sporný klíč a nezapočítá se do úspěšnosti."
-                        : "Klíč slouží pro studium a není oficiálním klíčem vyučujícího."}
+            ))}
+          </>
+        )}
+        {page === "stats" && (
+          <>
+            <div className="page-heading">
+              <div>
+                <h1 ref={heading} tabIndex={-1}>
+                  Moje výsledky
+                </h1>
+                <p>
+                  Úspěšnost vychází z hodnocených odpovědí podle použitého
+                  pracovního klíče. Předběžné odpovědi nejsou oficiálně
+                  potvrzené. Starší výsledky si zachovávají tehdejší klíč.
                 </p>
+              </div>
+            </div>
+            <section className="stats-grid">
+              <Stat
+                icon={<BookOpen />}
+                value={String(summary.total)}
+                label={`${summary.unique} unikátních otázek`}
+              />
+              <Stat
+                icon={<Target />}
+                value={fmt(summary.rate)}
+                label={`${summary.graded} hodnocených odpovědí`}
+              />
+              <Stat
+                icon={<Flag />}
+                value={String(
+                  all.filter((q) => isProblem(store.progress[q.id])).length,
+                )}
+                label="Problémových otázek"
+                tone="orange"
+              />
+              <Stat
+                icon={<ShieldCheck />}
+                value={String(masteredCount)}
+                label="Zvládnuto ve 3 různých dnech"
+              />
+            </section>
+            <div className="panel">
+              <h2>Vývoj úspěšnosti</h2>
+              {store.history.some((h) => historyRate(h) !== null) ? (
+                <div
+                  className="chart"
+                  aria-label="Úspěšnost posledních 14 testů"
+                >
+                  {store.history
+                    .slice(0, 14)
+                    .reverse()
+                    .map((h, i) => {
+                      const rate = historyRate(h);
+                      return (
+                        <div className="chart-column" key={h.id}>
+                          <span>{fmt(rate)}</span>
+                          <div className="chart-track">
+                            <i style={{ height: `${rate ?? 0}%` }} />
+                          </div>
+                          <small>{i + 1}. test</small>
+                        </div>
+                      );
+                    })}
+                </div>
+              ) : (
+                <div className="empty">
+                  Dokonči první hodnocený test a sleduj svůj pokrok.
+                </div>
               )}
             </div>
-          )}
-          {page === "result" && result && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">DALŠÍ KROK ZA TEBOU</div>
-                  <h1 ref={heading} tabIndex={-1}>
-                    Hotovo. Každý pokus posouvá.
-                  </h1>
-                  <p>
-                    {result.title} ·{" "}
-                    {new Date(result.finishedAt).toLocaleString("cs-CZ")}
-                  </p>
-                </div>
-              </div>
-              <ResultSummary result={result} />
-              <div className="actions">
-                <button className="primary" onClick={() => setPage("home")}>
-                  Zpět na přehled <ArrowRight size={17} />
-                </button>
-                <button onClick={() => openConfig("problems")}>
-                  Procvičit problémové otázky
-                </button>
-              </div>
-              <h2>Rozbor odpovědí</h2>
-              {result.questions.map((question) => {
-                const a = result.answers.find(
-                  (a) => a.questionId === question.id,
-                );
-                return (
-                  <article className="study-card" key={question.id}>
-                    <div className="question-meta">
-                      <span>#{question.originalNumber}</span>
-                      {renderStatus(question)}
-                      <span>
-                        {!a
-                          ? "Nezodpovězeno"
-                          : a.correct === null
-                            ? "Nehodnoceno"
-                            : a.correct
-                              ? "Správně"
-                              : "Chybně"}
-                      </span>
-                    </div>
-                    <h3>{question.question}</h3>
-                    {a && (
-                      <p>
-                        Tvoje odpověď:{" "}
-                        {
-                          question.options.find((o) => o.id === a.answerId)
-                            ?.text
-                        }
-                      </p>
-                    )}
-                    {questionDetails(question)}
-                  </article>
-                );
-              })}
-            </>
-          )}
-          {page === "study" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">ZNALOSTI NA JEDNOM MÍSTĚ</div>
-                  <h1 ref={heading} tabIndex={-1}>
-                    Přehled otázek
-                  </h1>
-                  <p>
-                    62 otázek KT, {finalQuestions.length} autorských otázek ZT a{" "}
-                    {supplementQuestions.length} otázek v doplňkové sadě.
-                  </p>
-                </div>
-                <button onClick={() => setShowKey(!showKey)}>
-                  <BookOpen size={17} />
-                  {showKey ? "Skrýt odpovědi" : "Ukázat odpovědi"}
-                </button>
-              </div>
-              <div className="filters">
-                <input
-                  aria-label="Vyhledat otázku"
-                  placeholder="Hledat v otázkách a odpovědích…"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <select
-                  aria-label="Téma"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="">Všechna témata</option>
-                  {categories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Skupina"
-                  value={range}
-                  onChange={(e) => setRange(e.target.value)}
-                >
-                  <option value="all">Všechny skupiny</option>
-                  <option value="kt">Původní sada KT</option>
-                  <option value="zt">Nové otázky pro ZT</option>
-                  <option value="supplement">Doplňková sada</option>
-                  {groups.map(([a, b], i) => (
-                    <option key={a} value={i}>
-                      {a}–{b}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Stav zvládnutí"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                >
-                  <option value="all">Všechny stavy</option>
-                  <option value="problems">Problémové</option>
-                  <option value="mastered">Zvládnuté</option>
-                  <option value="unseen">Neprozkoumané</option>
-                  <option value="review">K potvrzení / revizi</option>
-                </select>
-              </div>
-              <p className="muted">
-                Zobrazeno {visible.length} z {questions.length} otázek
-              </p>
-              {!visible.length && (
-                <div className="empty">Žádné otázky neodpovídají filtrům.</div>
-              )}
-              {visible.map((question) => (
-                <article className="study-card" key={question.id}>
-                  <div className="question-meta">
+            <div className="bottom-grid">
+              <div className="panel">
+                <h3>Úspěšnost podle skupin</h3>
+                {groups.map(([a, b]) => (
+                  <div className="group-row" key={a}>
                     <span>
-                      #{question.originalNumber} · {question.category}
+                      Otázky {a}–{b}
                     </span>
-                    {renderStatus(question)}
-                    <button
-                      className={
-                        store.progress[question.id]?.manuallyFlagged
-                          ? "flag marked"
-                          : "flag"
-                      }
-                      aria-label={`Obtížná otázka ${question.originalNumber}`}
-                      aria-pressed={
-                        !!store.progress[question.id]?.manuallyFlagged
-                      }
-                      onClick={() => flag(question.id)}
-                    >
-                      <Flag size={17} />
-                    </button>
-                  </div>
-                  <h3>{question.question}</h3>
-                  <ul className="study-options">
-                    {question.options.map((o) => (
-                      <li
-                        key={o.id}
-                        className={
-                          showKey &&
-                          question.answerStatus !== "needs_review" &&
-                          question.correctAnswerId === o.id
-                            ? question.answerStatus === "verified" ||
-                              isCurrentKtKey(question)
-                              ? "key-correct"
-                              : "key-provisional"
-                            : ""
-                        }
-                      >
-                        <span>{o.id.toUpperCase()}</span>
-                        {o.text}
-                        {showKey &&
-                          (question.answerStatus === "verified" ||
-                            isCurrentKtKey(question)) &&
-                          question.correctAnswerId === o.id && (
-                            <Check size={16} />
-                          )}
-                      </li>
-                    ))}
-                  </ul>
-                  {showKey && questionDetails(question)}
-                  <div className="study-bottom">
-                    <small>
-                      {store.progress[question.id]?.attempts ?? 0} hodnocených
-                      pokusů ·{" "}
+                    <strong>
                       {fmt(
                         stats(
                           store.answers.filter(
-                            (a) => a.questionId === question.id,
+                            (x) =>
+                              questionNumber(x.questionId) >= a &&
+                              questionNumber(x.questionId) <= b,
                           ),
                         ).rate,
                       )}
-                    </small>
-                    {!isKt(question) && (
-                      <button
-                        className="text-button"
-                        onClick={() => setEditing({ ...question })}
-                      >
-                        Upravit lokální klíč
-                      </button>
-                    )}
+                    </strong>
                   </div>
-                </article>
-              ))}
-            </>
-          )}
-          {page === "stats" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">TVŮJ POKROK V ČÍSLECH</div>
-                  <h1 ref={heading} tabIndex={-1}>
-                    Moje výsledky
-                  </h1>
-                  <p>
-                    Každý pokus se počítá. Úspěšnost vychází pouze z hodnocených
-                    odpovědí podle použitého pracovního klíče. Předběžné
-                    odpovědi nejsou oficiálně potvrzené. Starší výsledky si
-                    zachovávají tehdejší klíč.
-                  </p>
-                </div>
-              </div>
-              <section className="stats-grid">
-                <Stat
-                  icon={<BookOpen />}
-                  value={String(summary.total)}
-                  label={`${summary.unique} unikátních otázek`}
-                />
-                <Stat
-                  icon={<Target />}
-                  value={fmt(summary.rate)}
-                  label={`${summary.graded} hodnocených odpovědí`}
-                />
-                <Stat
-                  icon={<Flag />}
-                  value={String(problems.length)}
-                  label="Problémových otázek"
-                  tone="orange"
-                />
-                <Stat
-                  icon={<ShieldCheck />}
-                  value={String(masteredCount)}
-                  label="Zvládnuto ve 3 různých dnech"
-                />
-              </section>
-              <div className="panel">
-                <h2>Vývoj úspěšnosti</h2>
-                {store.history.some((h) => historyRate(h) !== null) ? (
-                  <div
-                    className="chart"
-                    aria-label="Úspěšnost posledních 14 testů"
-                  >
-                    {store.history
-                      .slice(0, 14)
-                      .reverse()
-                      .map((h, i) => {
-                        const rate = historyRate(h);
-                        return (
-                          <div className="chart-column" key={h.id}>
-                            <span>{fmt(rate)}</span>
-                            <div className="chart-track">
-                              <i style={{ height: `${rate ?? 0}%` }} />
-                            </div>
-                            <small>{i + 1}. test</small>
-                          </div>
-                        );
-                      })}
-                  </div>
-                ) : (
-                  <div className="empty">
-                    Dokonči první hodnocený test a sleduj svůj pokrok.
-                  </div>
-                )}
-              </div>
-              <div className="bottom-grid">
-                <div className="panel">
-                  <h3>Úspěšnost podle skupin</h3>
-                  {groups.map(([a, b]) => (
-                    <div className="group-row" key={a}>
-                      <span>
-                        Otázky {a}–{b}
-                      </span>
-                      <strong>
-                        {fmt(
-                          stats(
-                            store.answers.filter(
-                              (x) =>
-                                questionNumber(x.questionId) >= a &&
-                                questionNumber(x.questionId) <= b,
-                            ),
-                          ).rate,
-                        )}
-                      </strong>
-                    </div>
-                  ))}
-                  <p className="muted">
-                    {summary.ungraded} odpovědí bez klíče je uloženo bez
-                    hodnocení.
-                  </p>
-                </div>
-                <div className="panel">
-                  <h3>Nejčastější chyby</h3>
-                  {Object.values(store.progress)
-                    .filter((p) => p.incorrect > 0)
-                    .sort((a, b) => b.incorrect - a.incorrect)
-                    .slice(0, 5)
-                    .map((p) => (
-                      <button
-                        className="mistake"
-                        key={p.questionId}
-                        onClick={() => {
-                          setQuery(
-                            all.find((q) => q.id === p.questionId)!.question,
-                          );
-                          setCategory("");
-                          setRange("all");
-                          setFilter("all");
-                          setPage("study");
-                        }}
-                      >
-                        <span>
-                          #{questionNumber(p.questionId)}{" "}
-                          {all.find((q) => q.id === p.questionId)?.question}
-                        </span>
-                        <b>{p.incorrect}×</b>
-                      </button>
-                    ))}
-                  {!Object.values(store.progress).some((p) => p.incorrect) && (
-                    <p className="muted">Zatím tu žádné chyby nejsou.</p>
-                  )}
-                </div>
-              </div>
-              <h2>Historie testů</h2>
-              {!store.history.length && (
-                <div className="empty">Tvé dokončené testy najdeš tady.</div>
-              )}
-              {store.history.map((h) => (
-                <button
-                  className="history-row"
-                  key={h.id}
-                  onClick={() => {
-                    setResult(h);
-                    setPage("result");
-                  }}
-                >
-                  <span>
-                    <strong>{h.title}</strong>
-                    <small>
-                      {new Date(h.finishedAt).toLocaleString("cs-CZ")} ·{" "}
-                      {h.answers.length}/{h.questions.length} odpovědí
-                    </small>
-                  </span>
-                  <b>{fmt(historyRate(h))}</b>
-                  <ArrowRight size={18} />
-                </button>
-              ))}
-            </>
-          )}
-          {page === "settings" && (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">VŠECHNO POD KONTROLOU</div>
-                  <h1 ref={heading} tabIndex={-1}>
-                    Nastavení
-                  </h1>
-                  <p>
-                    Tvá data zůstávají v tomto prohlížeči. Zálohou je přeneseš
-                    na jiné zařízení.
-                  </p>
-                </div>
-              </div>
-              <section className="panel settings-panel">
-                <h2>Procvičování</h2>
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={store.settings.dark}
-                    onChange={(e) =>
-                      setStore((s) => ({
-                        ...s,
-                        settings: { ...s.settings, dark: e.target.checked },
-                      }))
-                    }
-                  />
-                  Tmavý režim
-                </label>
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={store.settings.shuffle}
-                    onChange={(e) =>
-                      setStore((s) => ({
-                        ...s,
-                        settings: { ...s.settings, shuffle: e.target.checked },
-                      }))
-                    }
-                  />
-                  Náhodné pořadí otázek
-                </label>
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={store.settings.excludeNeedsReview}
-                    onChange={(e) =>
-                      setStore((s) => ({
-                        ...s,
-                        settings: {
-                          ...s.settings,
-                          excludeNeedsReview: e.target.checked,
-                        },
-                      }))
-                    }
-                  />
-                  Vynechat otázky k ověření (needs_review)
-                </label>
+                ))}
                 <p className="muted">
-                  Předběžné odpovědi se hodnotí podle pracovního klíče v JSONu.
-                  Otázky needs_review se nehodnotí. Možnosti se promíchávají
-                  vždy.
+                  {summary.ungraded} odpovědí bez klíče je uloženo bez
+                  hodnocení.
                 </p>
-              </section>
-              <section className="panel settings-panel">
-                <h2>Zálohy a databáze</h2>
-                <div className="actions">
-                  <button
-                    onClick={() => download("mpc-bez-postup.json", store)}
-                  >
-                    <Download size={17} />
-                    Exportovat postup
-                  </button>
-                  <button onClick={() => upload.current?.click()}>
-                    <Upload size={17} />
-                    Importovat postup
-                  </button>
-                  <button
-                    onClick={() =>
-                      download("mpc-bez-otazky.json", {
-                        version: 1,
-                        questions: all,
-                      })
-                    }
-                  >
-                    <Download size={17} />
-                    Exportovat otázky
-                  </button>
-                </div>
-                <input
-                  hidden
-                  ref={upload}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (!file) return;
-                    try {
-                      if (file.size > 20_000_000)
-                        throw Error("Záloha je příliš velká.");
-                      const imported = parseStore(await file.text());
-                      if (
-                        window.confirm(
-                          "Import nahradí současný postup i lokální úpravy klíče. Pokračovat?",
-                        )
-                      ) {
-                        setStore(imported);
-                        setBlocked(false);
-                        setNotice("Záloha byla úspěšně obnovena.");
-                      }
-                    } catch (err) {
-                      setNotice(
-                        err instanceof Error
-                          ? err.message
-                          : "Import se nepodařil.",
-                      );
-                    }
-                  }}
-                />
-                {blocked && (
-                  <button
-                    onClick={() =>
-                      download(
-                        "mpc-bez-puvodni-zaznam.json",
-                        localStorage.getItem("mpc-bez-v1"),
-                      )
-                    }
-                  >
-                    Stáhnout původní nečitelný záznam
-                  </button>
+              </div>
+              <div className="panel">
+                <h3>Nejčastější chyby</h3>
+                {Object.values(store.progress)
+                  .filter((p) => p.incorrect > 0)
+                  .sort((a, b) => b.incorrect - a.incorrect)
+                  .slice(0, 5)
+                  .map((p) => (
+                    <button
+                      className="mistake"
+                      key={p.questionId}
+                      onClick={() => {
+                        if (!p.questionId.startsWith("bez-"))
+                          switchSection("zt");
+                        setQuery(
+                          all.find((q) => q.id === p.questionId)!.question,
+                        );
+                        setCategory("");
+                        setRange("all");
+                        setFilter("all");
+                        setPage("study");
+                      }}
+                    >
+                      <span>
+                        #{questionNumber(p.questionId)}{" "}
+                        {all.find((q) => q.id === p.questionId)?.question}
+                      </span>
+                      <b>{p.incorrect}×</b>
+                    </button>
+                  ))}
+                {!Object.values(store.progress).some((p) => p.incorrect) && (
+                  <p className="muted">Zatím tu žádné chyby nejsou.</p>
                 )}
-                <p role="status">{notice}</p>
-              </section>
-              <section className="panel settings-panel">
-                <h2>Jak funguje klíč a opakování?</h2>
+              </div>
+            </div>
+            <h2>Historie testů</h2>
+            {!store.history.length && (
+              <div className="empty">Tvé dokončené testy najdeš tady.</div>
+            )}
+            {store.history.map((h) => (
+              <button
+                className="history-row"
+                key={h.id}
+                onClick={() => {
+                  setResult(h);
+                  setPage("result");
+                }}
+              >
+                <span>
+                  <strong>{h.title}</strong>
+                  <small>
+                    {new Date(h.finishedAt).toLocaleString("cs-CZ")} ·{" "}
+                    {h.answers.length}/{h.questions.length} odpovědí
+                  </small>
+                </span>
+                <b>{fmt(historyRate(h))}</b>
+                <ArrowRight size={18} />
+              </button>
+            ))}
+          </>
+        )}
+        {page === "settings" && (
+          <>
+            <div className="page-heading">
+              <div>
+                <h1 ref={heading} tabIndex={-1}>
+                  Nastavení
+                </h1>
                 <p>
-                  U všech 62 původních otázek KT aplikace boduje první možnost z
-                  dodaného PDF podle tréninkového klíče. Možnosti při testu
-                  promíchá a hodnotí podle ID volby. Nové autorské otázky mají
-                  vlastní klíč a zdroje v rozboru.
+                  Tvá data zůstávají v tomto prohlížeči. Zálohou je přeneseš na
+                  jiné zařízení.
                 </p>
-                <p>
-                  <a
-                    className="text-button"
-                    href="https://github.com/kafcoo/mpc-bez-quiz/blob/main/src/data/MPC-BEZ_otazky_klic.json"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Výchozí databáze a poznámky ke klíči ↗
-                  </a>
-                </p>
-                <p>
-                  <a
-                    className="text-button"
-                    href="https://github.com/kafcoo/mpc-bez-quiz/blob/main/docs/kontrola-2026-11-10.md"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Odborné posouzení původních otázek z 10. 11. 2026 ↗
-                  </a>
-                </p>
-                <p>
-                  U autorských otázek můžeš upravit klíč pro vlastní
-                  procvičování v tomto prohlížeči. Klíč KT je jednotný.
-                </p>
-                <p>
-                  Po chybě se otázka vrátí za 10 minut. Po správných odpovědích
-                  se interval prodlužuje na 1, 3, 7, 14 a 30 dní. Zvládnutí
-                  vyžaduje alespoň tři správné odpovědi za sebou ve třech
-                  různých dnech. Ruční označení obtížnosti má přednost.
-                </p>
-              </section>
-              <section className="panel settings-panel">
-                <h2>Začít znovu</h2>
-                <p>
-                  Reset vymaže statistiky, historii, obtížné otázky a
-                  rozpracovaný test. Lokální klíč a nastavení zachová.
-                </p>
+              </div>
+            </div>
+            <section className="panel settings-panel">
+              <h2>Procvičování</h2>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={store.settings.dark}
+                  onChange={(e) =>
+                    setStore((s) => ({
+                      ...s,
+                      settings: { ...s.settings, dark: e.target.checked },
+                    }))
+                  }
+                />
+                Tmavý režim
+              </label>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={store.settings.shuffle}
+                  onChange={(e) =>
+                    setStore((s) => ({
+                      ...s,
+                      settings: { ...s.settings, shuffle: e.target.checked },
+                    }))
+                  }
+                />
+                Náhodné pořadí otázek
+              </label>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={store.settings.excludeNeedsReview}
+                  onChange={(e) =>
+                    setStore((s) => ({
+                      ...s,
+                      settings: {
+                        ...s.settings,
+                        excludeNeedsReview: e.target.checked,
+                      },
+                    }))
+                  }
+                />
+                Vynechat otázky k ověření
+              </label>
+              <p className="muted">
+                Předběžné odpovědi se hodnotí podle pracovního klíče v JSONu.
+                Otázky needs_review se nehodnotí. Možnosti se promíchávají vždy.
+              </p>
+            </section>
+            <section className="panel settings-panel">
+              <h2>Zálohy a databáze</h2>
+              <div className="actions">
+                <button onClick={() => download("mpc-bez-postup.json", store)}>
+                  <Download size={17} />
+                  Exportovat postup
+                </button>
+                <button onClick={() => upload.current?.click()}>
+                  <Upload size={17} />
+                  Importovat postup
+                </button>
                 <button
-                  className="danger"
-                  onClick={() => {
+                  onClick={() =>
+                    download("mpc-bez-otazky.json", {
+                      version: 1,
+                      questions: all,
+                    })
+                  }
+                >
+                  <Download size={17} />
+                  Exportovat otázky
+                </button>
+              </div>
+              <input
+                hidden
+                ref={upload}
+                type="file"
+                accept=".json,application/json"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  try {
+                    if (file.size > 20_000_000)
+                      throw Error("Záloha je příliš velká.");
+                    const imported = parseStore(await file.text());
                     if (
                       window.confirm(
-                        "Opravdu vymazat veškerý postup? Tuto akci nelze vrátit.",
+                        "Import nahradí současný postup i lokální úpravy klíče. Pokračovat?",
                       )
                     ) {
-                      setStore((s) => ({
-                        ...fresh(),
-                        overrides: s.overrides,
-                        settings: s.settings,
-                      }));
+                      setStore(imported);
                       setBlocked(false);
-                      setNotice("Statistiky byly vymazány.");
+                      setNotice("Záloha byla úspěšně obnovena.");
                     }
-                  }}
+                  } catch (err) {
+                    setNotice(
+                      err instanceof Error
+                        ? err.message
+                        : "Import se nepodařil.",
+                    );
+                  }
+                }}
+              />
+              {blocked && (
+                <button
+                  onClick={() =>
+                    download(
+                      "mpc-bez-puvodni-zaznam.json",
+                      localStorage.getItem("mpc-bez-v1"),
+                    )
+                  }
                 >
-                  <RotateCcw size={17} />
-                  Resetovat statistiky
+                  Stáhnout původní nečitelný záznam
                 </button>
-              </section>
-            </>
-          )}
-          <footer>
-            <span>
-              MPC-BEZ <span className="muted">· Učení, které má smysl.</span>
-            </span>
-            <span>
-              {questions.length} otázek <span className="footer-dot">·</span>{" "}
-              Bez registrace <span className="footer-dot">·</span> Tvým tempem
-            </span>
-          </footer>
-        </main>
-      </div>
+              )}
+              <p role="status">{notice}</p>
+            </section>
+            <section className="panel settings-panel">
+              <h2>Jak funguje klíč a opakování?</h2>
+              <p>
+                U všech 62 původních otázek KT aplikace boduje první možnost z
+                dodaného PDF podle tréninkového klíče. Možnosti při testu
+                promíchá a hodnotí podle ID volby. Nové autorské otázky mají
+                vlastní klíč a zdroje v rozboru.
+              </p>
+              <p>
+                <a
+                  className="text-button"
+                  href="https://github.com/kafcoo/mpc-bez-quiz/blob/main/src/data/MPC-BEZ_otazky_klic.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Výchozí databáze a poznámky ke klíči ↗
+                </a>
+              </p>
+              <p>
+                <a
+                  className="text-button"
+                  href="https://github.com/kafcoo/mpc-bez-quiz/blob/main/docs/kontrola-2026-11-10.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Odborné posouzení původních otázek z 10. 11. 2026 ↗
+                </a>
+              </p>
+              <p>
+                U autorských otázek můžeš upravit klíč pro vlastní procvičování
+                v tomto prohlížeči. Klíč KT je jednotný.
+              </p>
+              <p>
+                Po chybě se otázka vrátí za 10 minut. Po správných odpovědích se
+                interval prodlužuje na 1, 3, 7, 14 a 30 dní. Zvládnutí vyžaduje
+                alespoň tři správné odpovědi za sebou ve třech různých dnech.
+                Ruční označení obtížnosti má přednost.
+              </p>
+            </section>
+            <section className="panel settings-panel">
+              <h2>Reset statistik</h2>
+              <p>
+                Reset vymaže statistiky, historii, obtížné otázky a rozpracovaný
+                test. Lokální klíč a nastavení zachová.
+              </p>
+              <button
+                className="danger"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "Opravdu vymazat veškerý postup? Tuto akci nelze vrátit.",
+                    )
+                  ) {
+                    setStore((s) => ({
+                      ...fresh(),
+                      overrides: s.overrides,
+                      settings: s.settings,
+                    }));
+                    setBlocked(false);
+                    setNotice("Statistiky byly vymazány.");
+                  }
+                }}
+              >
+                <RotateCcw size={17} />
+                Resetovat statistiky
+              </button>
+            </section>
+          </>
+        )}
+      </main>
       {config && (
         <div
           className="modal-overlay"
@@ -1604,26 +1493,28 @@ export default function App() {
             )}
             {config === "group" && (
               <>
-                <div
-                  className="group-banks"
-                  role="group"
-                  aria-label="Sada otázek"
-                >
-                  <button
-                    className={newGroupBank ? "" : "selected"}
-                    aria-pressed={!newGroupBank}
-                    onClick={() => selectGroupBank(false)}
+                {isZtSection && (
+                  <div
+                    className="group-banks"
+                    role="group"
+                    aria-label="Sada otázek"
                   >
-                    Původní otázky KT
-                  </button>
-                  <button
-                    className={newGroupBank ? "selected" : ""}
-                    aria-pressed={newGroupBank}
-                    onClick={() => selectGroupBank(true)}
-                  >
-                    Nové otázky ZT
-                  </button>
-                </div>
+                    <button
+                      className={newGroupBank ? "" : "selected"}
+                      aria-pressed={!newGroupBank}
+                      onClick={() => selectGroupBank(false)}
+                    >
+                      Původní otázky KT
+                    </button>
+                    <button
+                      className={newGroupBank ? "selected" : ""}
+                      aria-pressed={newGroupBank}
+                      onClick={() => selectGroupBank(true)}
+                    >
+                      Nové otázky ZT
+                    </button>
+                  </div>
+                )}
                 <div className="group-pills">
                   {(newGroupBank ? newGroups : groups).map(([a, b]) => (
                     <button
@@ -1707,12 +1598,7 @@ export default function App() {
                 nebo splatné podle rozvrhu opakování.
               </p>
             )}
-            {config === "full" && (
-              <p>
-                Všech 62 otázek, promíchané odpovědi a automatické ukládání po
-                každé odpovědi.
-              </p>
-            )}
+            {config === "full" && <p>Všech 62 otázek bez časového limitu.</p>}
             {config === "new" && (
               <label>
                 Téma nových otázek
@@ -1743,9 +1629,9 @@ export default function App() {
                     value={count}
                     onChange={(e) => setCount(+e.target.value)}
                   >
-                    {[10, 20, 30, 60, questions.length].map((n) => (
+                    {[10, 20, 30, 60, scoped.length].map((n) => (
                       <option key={n} value={n}>
-                        {n === questions.length ? "Všechny" : n}
+                        {n === scoped.length ? "Všechny" : n}
                       </option>
                     ))}
                   </select>
@@ -1825,12 +1711,8 @@ export default function App() {
                       }))
                     }
                   />
-                  Vynechat otázky k ověření (needs_review)
+                  Vynechat otázky k ověření
                 </label>
-                <p className="muted">
-                  Všech 62 původních otázek se hodnotí podle jednotného klíče
-                  KT. Vlastní otázky označené k ověření se nehodnotí.
-                </p>
               </>
             )}
             {notice && (
@@ -1849,7 +1731,7 @@ export default function App() {
                   !Number.isInteger(from) ||
                   !Number.isInteger(to))
               }
-              onClick={start}
+              onClick={() => start(config)}
             >
               <Play size={17} />
               {timedConfig

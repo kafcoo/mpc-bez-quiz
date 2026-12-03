@@ -11,3 +11,4 @@ playwright-report/
 /*.pdf
 /src/data/source.txt
 /src/data/extracted.json
+.DS_Store

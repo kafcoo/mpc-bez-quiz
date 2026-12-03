@@ -1,0 +1,538 @@
+[
+  {
+    "id": "moodle-2026-12-01-01",
+    "question": "Šok může u zdravého dospělého vyvolat popálení přibližně od",
+    "options": ["15 % povrchu těla", "50 % povrchu těla", "1 % povrchu těla"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-02",
+    "question": "Vidlice a zásuvky v sítích SELV musejí být s jinými obvody nezáměnné a",
+    "options": [
+      "nesmí mít kontakt pro ochranný vodič",
+      "musí mít kontakt pro ochranný vodič",
+      "musí mít kontakt pro ochranný vodič připojen na zvláštní zemnicí soustavu"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-03",
+    "question": "Mezi síťovou částí a příložnou částí ME přístroje musí být celkem",
+    "options": [
+      "1 prostředek ochrany pacienta",
+      "2 prostředky ochrany pacienta",
+      "2 prostředky ochrany obsluhy"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-04",
+    "question": "Pro automatické odpojení od zdroje, zajišťující ochranu při poruše (dříve ochrana před nepřímým dotykem), musí být v síti TT 230 V AC splněna podmínka:",
+    "options": ["Ra × Idn ≤ U0", "Zs × Idn ≤ U0", "Ra × Idn ≤ 50"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-05",
+    "question": "Jako zdroje pro ochranu malým napětím lze použít např.:",
+    "options": [
+      "oddělovací transformátor pro síť IT",
+      "autotransformátor, usměrňovač",
+      "bezpečnostní ochranný transformátor, akumulátor"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-06",
+    "question": "Ochranu zábranou v prostorech volně přístupných laikům",
+    "options": [
+      "nelze použít",
+      "lze realizovat odnímatelným ohrazením dostatečně vysokým a pevným",
+      "lze realizovat pouze uzamykatelným nebo neodnímatelným ohrazením"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-07",
+    "question": "Výstupní napětí transformátorů pro zdravotnickou IT síť nesmí být vyšší než",
+    "options": ["250 V", "50 V", "500 V"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-08",
+    "question": "Pokud se tím zajistí ochrana před úrazem el. proudem ve stejné míře, jako zajišťuje dvojitá izolace, lze místo dvojité izolace použít",
+    "options": ["pracovní izolace", "základní izolace", "zesílené izolace"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-09",
+    "question": "Silnoproudá zařízení jsou zařízení",
+    "options": [
+      "s provozním napětím vyšším než 230 VAC",
+      "používaná v průmyslu",
+      "u nichž mohou vzniknout proudy nebezpečné osobám, zvířatům a věcem"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-10",
+    "question": "Vyhrazená barva zásuvek velmi důležitých obvodů (VDO) je",
+    "options": ["zelená", "oranžová", "žlutá"],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-11",
+    "question": "K ochraně automatickým odpojením lze použít jako doplňkovou ochranu:",
+    "options": [
+      "Elektrické oddělení",
+      "Proudový chránič se jmenovitým rozdílovým proudem do 30 mA",
+      "Zesílenou izolaci"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-12",
+    "question": "AED (automatický externí defibrilátor)",
+    "options": [
+      "se používá jen u dospělých pacientů",
+      "smí použít jen lékař",
+      "sám analyzuje srdeční rytmus a výboj doporučí jen při defibrilovatelném rytmu"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-13",
+    "question": "Pro automatické odpojení od zdroje v síti TN 230 V AC, zajišťující ochranu při poruše (dříve ochrana před nepřímým dotykem) zásuvkového obvodu, musí ochranný prvek vypnout v čase do:",
+    "options": ["0,2 s", "0,4 s", "0,5 s"],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-14",
+    "question": "Zdravotnická zařízení, jejichž charakter vylučuje odpojení při první závadě izolace, se napájejí",
+    "options": [
+      "z důležitých obvodů (DO)",
+      "z vlastního generátoru",
+      "ze zdravotnické IT sítě (ZIS)"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-15",
+    "question": "Při použití ochrany kryty nebo přepážkami musí být živé části uvnitř krytů nebo za přepážkami, které zajišťují krytí",
+    "options": [
+      "alespoň IP XXD nebo IP 4X",
+      "alespoň IP XXB nebo IP 2X",
+      "alespoň IP XXC nebo IP 3X"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-16",
+    "question": "Rozdělení EZ podle napětí mezi vodiči v uzemněné střídavé soustavě je:",
+    "options": [
+      "mn do 50 V; nn do 500 V; vn do 35 kV",
+      "mn do 50 V; nn do 1000 V; vn do 52 kV",
+      "mn do 50 V; nn do 1000 V; vn do 30 kV"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-17",
+    "question": "Frekvence stlačování hrudníku při KPR (kardiopulmonální resuscitaci) dospělého je",
+    "options": [
+      "60 stlačení za minutu",
+      "100–120 stlačení za minutu",
+      "200 stlačení za minutu"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-18",
+    "question": "Ochrana před dotykem nebezpečných živých částí se nazývá",
+    "options": [
+      "základní ochrana",
+      "ochrana neživých částí",
+      "ochrana živých částí"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-19",
+    "question": "Jednofázový pohyblivý prodlužovací přívod pro obecné použití se provede jako",
+    "options": [
+      "dvoužilový, přičemž v pohyblivé zásuvce se provede propojení ochranného kolíku a pravé dutinky",
+      "třížilový, přičemž ochranný vodič je veden samostatně a nesmí být spojen s nulovým vodičem",
+      "třížilový, přičemž v pohyblivé zásuvce se provede propojení ochranného kolíku a pravé dutinky"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-20",
+    "question": "Detektor obloukové poruchy (AFDD) chrání především před",
+    "options": [
+      "požárem způsobeným elektrickým obloukem (např. uvolněná svorka, poškozený kabel)",
+      "úrazem elektrickým proudem při dotyku živé části",
+      "přepětím z atmosférických výbojů"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-21",
+    "question": "Stabilizovaná (zotavovací) poloha je vhodná pro postiženého",
+    "options": [
+      "při vědomí s dušností",
+      "s poruchou vědomí, který spolehlivě dýchá",
+      "který nedýchá"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-22",
+    "question": "Elektrické zařízení třídy ochrany I:",
+    "options": [
+      "Může mít pouze pracovní izolaci a svorku k připojení neživých částí k ochrannému vodiči",
+      "Má základní izolaci a svorku k připojení neživých částí k ochrannému vodiči",
+      "Musí mít zesílenou izolaci a svorku k připojení neživých částí k ochrannému vodiči"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-23",
+    "question": "Distribuční síť 230/400 V, 50 Hz, TN-C obsahuje vodiče",
+    "options": ["L1, L2, L3, PEN", "L1, L2, L3, PE", "L1, L2, L3, N"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-24",
+    "question": "Nejnebezpečnějším účinkem průchodu elektrického proudu srdcem je",
+    "options": ["svalová křeč", "komorová fibrilace", "zvýšení krevního tlaku"],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-25",
+    "question": "Pacientské prostředí podle ČSN EN 60601-1 sahá",
+    "options": [
+      "2,5 m vodorovně od pacienta",
+      "1,5 m vodorovně od pacienta a do výšky 2,5 m nad podlahu",
+      "přes celou místnost bez ohledu na polohu pacienta"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-26",
+    "question": "Zdravotnický přístroj kategorie AP je použitelný mj. v místě s hořlavou směsí:",
+    "options": [
+      "anestetika a kyslíku",
+      "anestetika a vzduchu",
+      "anestetika a oxidu dusného"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-27",
+    "question": "Proudový chránič z principu nelze použít v síti",
+    "options": ["TT", "TN-S", "TN-C"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-28",
+    "question": "Odpor doplňujícího pospojování v prostorech skupiny 2 nesmí překročit",
+    "options": ["0,2 Ω", "2 Ω", "0,7 Ω"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-29",
+    "question": "Hlídač izolačního stavu se používá pro obvody:",
+    "options": [
+      "důležité obvody (DO)",
+      "méně důležité obvody (MDO)",
+      "zdravotnické IT sítě"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-30",
+    "question": "Práce pod dozorem je prováděna",
+    "options": [
+      "za trvalé přítomnosti osoby pověřené dozorem, která je odpovědná za dodržování bezpečnostních předpisů",
+      "za občasné přítomnosti osoby pověřené dozorem; za dodržování bezpečnostních předpisů odpovídá pracující",
+      "za trvalé přítomnosti osoby pověřené dozorem; za dodržování bezpečnostních předpisů odpovídá pracující"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-31",
+    "question": "Práce s dohledem je vykonávána",
+    "options": [
+      "za občasné přítomnosti osoby pověřené dohledem, která je odpovědná za dodržování bezpečnostních předpisů",
+      "za občasné přítomnosti osoby pověřené dohledem; za dodržování bezpečnostních předpisů odpovídá pracující",
+      "za trvalé přítomnosti osoby pověřené dohledem, která je odpovědná za dodržování bezpečnostních předpisů"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-32",
+    "question": "Pro automatické odpojení od zdroje, zajišťující ochranu při poruše (dříve ochrana před nepřímým dotykem), musí být v síti TN splněna podmínka Zs × Ia ≤ U0, kde U0 je:",
+    "options": [
+      "Maximální hodnota jmenovitého střídavého napětí proti zemi",
+      "Maximální povolené dotykové napětí",
+      "Efektivní hodnota jmenovitého střídavého napětí proti zemi"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-33",
+    "question": "Práh odpoutání (neschopnost uvolnit sevření) při průchodu střídavého proudu 50 Hz rukou je přibližně",
+    "options": ["100 mA", "0,5 mA", "10 mA"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-34",
+    "question": "Ochrana před úrazem elektrickým proudem u zařízení třídy ochrany II je zajištěna:",
+    "options": [
+      "Izolací pracovní a izolačním krytem",
+      "Izolací dvojitou nebo zesílenou",
+      "Izolací základní spolu s izolací pracovní"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-35",
+    "question": "Druhá číslice krytí elektrických předmětů, tzv. IP kódu vyjadřuje:",
+    "options": [
+      "Stupeň ochrany před vniknutím cizích pevných předmětů",
+      "Stupeň ochrany před vniknutím vody",
+      "Stupeň ochrany před vniknutím vody a současně stupeň ochrany před nebezpečným dotykem"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-36",
+    "question": "Záchrannou lékařskou službu je možné přivolat tísňovým telefonním číslem:",
+    "options": ["155", "156", "150"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-37",
+    "question": "Dovolený unikající proud pacientem u příložné části typu CF za normálních podmínek je",
+    "options": ["500 µA", "100 µA", "10 µA"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-38",
+    "question": "Resuscitace se musí provádět:",
+    "options": [
+      "nejdéle 30 minut, jinak hrozí poškození zdraví postiženého",
+      "dokud se neobnoví životní funkce nebo do předání postiženého do péče záchranářů",
+      "pouze zdravotnicky kvalifikovanou osobou"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-39",
+    "question": "Neživá část je vodivá část EZ, které se lze dotknout a která",
+    "options": [
+      "se může stát živou v případě poruchy základní izolace",
+      "se může stát živou v případě poruchy pracovní izolace",
+      "se nemůže stát nebezpečně živou"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-40",
+    "question": "Prostředky zvýšené ochrany EZ zajišťují ochranu",
+    "options": [
+      "jen v případě poruchy",
+      "při normálním provozu ve ztížených podmínkách",
+      "základní i při poruše"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-41",
+    "question": "Bezpečnostně technická kontrola (BTK) zdravotnického prostředku se provádí, není-li výrobcem stanoveno jinak, nejméně",
+    "options": ["1× za 2 roky", "1× za měsíc", "1× za 5 let"],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-42",
+    "question": "Elektrické zařízení třídy ochrany II se připojuje pohyblivým přívodem:",
+    "options": [
+      "s ochranným vodičem opatřeným vidlicí s ochranným kontaktem",
+      "bez ochranného vodiče opatřeným vidlicí bez ochranného kontaktu",
+      "neoddělitelným od zařízení s vidlicí s ochranným kontaktem"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-43",
+    "question": "Zábrany jsou určeny k tomu, aby zabránily",
+    "options": [
+      "jakémukoliv dotyku živých částí",
+      "nahodilému dotyku živých částí",
+      "úmyslnému dotyku živých částí"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-44",
+    "question": "Při úrazu elektrickým proudem je prvním krokem zachránce",
+    "options": [
+      "okamžitě zahájit KPR, i když postižený stále drží vodič pod napětím",
+      "bezpečně přerušit působení proudu (vypnout zdroj) a sám se nevystavit nebezpečí",
+      "polít postiženého vodou"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-45",
+    "question": "Osoby vykonávající práci na EZ musejí",
+    "options": [
+      "nosit oděv vhodný pro místo a podmínky, kde pracují",
+      "nosit výhradně oděv oranžové barvy",
+      "používat izolační rukavice po celou dobu práce, a to i při práci bez napětí"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-46",
+    "question": "Za současně přístupné dotyku se považují části navzájem vzdálené",
+    "options": ["méně než 5 m", "méně než 1,5 m", "méně než 2,5 m"],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-47",
+    "question": "Jestliže není možno dosáhnout automatického odpojení s dodržením předepsané doby odpojení",
+    "options": [
+      "musí být provedeno doplňující pospojování",
+      "je nutno zařízení vybavit výstražnými tabulkami",
+      "není nutno provádět žádná další opatření"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-48",
+    "question": "Ochrana před úrazem elektrickým proudem u zařízení třídy ochrany III je zajištěna:",
+    "options": [
+      "Dvojitou izolací zařízení a zesílenou izolací přívodní šňůry",
+      "Napájením bezpečným malým napětím",
+      "Vyloučením kovových krytů"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-49",
+    "question": "Zdravotnické elektrické přístroje nemohou být konstruovány",
+    "options": [
+      "ve třídě ochrany I",
+      "ve třídě ochrany III",
+      "ve třídě ochrany II"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-50",
+    "question": "Třída rizika zdravotnického prostředku podle nařízení MDR",
+    "options": [
+      "se značí I, IIa, IIb, III",
+      "je totéž co třída ochrany I a II",
+      "se značí B, BF, CF"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-51",
+    "question": "Krokové napětí vzniká",
+    "options": [
+      "mezi neživou částí a zemí v síti IT",
+      "mezi chodidly člověka stojícího v blízkosti místa, kde do země vtéká proud",
+      "mezi rukama člověka dotýkajícího se dvou neživých částí"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-52",
+    "question": "Lapavé dechy u postiženého v bezvědomí",
+    "options": [
+      "znamenají, že postižený dýchá normálně",
+      "jsou důvodem k uložení do stabilizované polohy",
+      "nejsou normální dýchání – je nutné zahájit resuscitaci"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-53",
+    "question": "Dvojitá izolace se skládá",
+    "options": [
+      "ze základní izolace a přídavné izolace",
+      "z přídavné izolace a doplňkové izolace",
+      "ze základní izolace a doplňkové izolace"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-54",
+    "question": "Typickým projevem šoku je",
+    "options": [
+      "zarudnutí kůže a pomalý puls",
+      "bledost, studený pot a rychlý slabý puls",
+      "vysoká horečka"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-55",
+    "question": "Obsluha je taková činnost na EZ, kdy",
+    "options": [
+      "pracovník používá nástrojů, ale pouze na vypnutém zařízení",
+      "pracovník nepoužívá nástrojů, ale může přijít do styku s živými částmi",
+      "pracovník nepoužívá nástrojů a nemůže přijít do styku s živými částmi"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-56",
+    "question": "Mikrošok je",
+    "options": [
+      "průchod proudu přímo srdcem (katétr, elektroda), fibrilaci vyvolá již proud řádu desítek µA",
+      "úraz proudem procházejícím neporušenou kůží",
+      "účinek výboje statické elektřiny"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-57",
+    "question": "Při úrazu elektrickým proudem dochází k největšímu poškození",
+    "options": [
+      "nervů, protože mají největší odpor",
+      "svalů v okolí kostí, protože kosti kladou průchodu proudu největší odpor",
+      "pouze kůže v místě vstupu proudu"
+    ],
+    "correctAnswerId": "2"
+  },
+  {
+    "id": "moodle-2026-12-01-58",
+    "question": "Samozhášivý kabel je ten, jehož plášť sám uhasne",
+    "options": [
+      "do 2 minut po zapálení",
+      "jakmile je přerušen průchod proudu",
+      "jakmile přestane působit oheň"
+    ],
+    "correctAnswerId": "3"
+  },
+  {
+    "id": "moodle-2026-12-01-59",
+    "question": "Ochrana před nebezpečným dotykem neživých částí v případě poruchy se nazývá",
+    "options": [
+      "ochrana při poruše",
+      "ochrana neživých částí",
+      "ochrana živých částí"
+    ],
+    "correctAnswerId": "1"
+  },
+  {
+    "id": "moodle-2026-12-01-60",
+    "question": "Stupeň ochrany příložné části ME přístroje, použitelné i pro kardiochirurgii, se označuje",
+    "options": ["CF", "AP", "BF"],
+    "correctAnswerId": "1"
+  }
+]

@@ -2,6 +2,7 @@ import raw from "./data/MPC-BEZ_otazky_klic.json";
 import legacy from "./data/questions.json";
 import { finalBank } from "./data/final-bank";
 import { supplementBank } from "./data/supplement-bank";
+import moodleBank from "./data/moodle-2026-12-01.json";
 export type Status =
   "verified" | "provisional" | "provisional_ambiguous" | "needs_review";
 export interface Question {
@@ -17,7 +18,7 @@ export interface Question {
   keyRevision?: string;
   sourceSupportedAnswerId?: string | null;
   reviewVerdict?: "supported" | "conditional" | "disputed" | "unresolved";
-  keySource?: "json" | "legacy";
+  keySource?: "json" | "legacy" | "moodle";
   note?: string;
   expectedTestAnswerId?: string | null;
   reviewedAt?: string;
@@ -74,11 +75,38 @@ export const supplementQuestions = authoredQuestions(
   "2026-11-30",
   "2026-11-30",
 );
-export const questions = [
-  ...ktQuestions,
-  ...finalQuestions,
-  ...supplementQuestions,
+const moodleSets = [
+  {
+    id: "moodle-2026-12-01",
+    label: "Test VUT z 1. 12. 2026",
+    date: "2026-12-01",
+    bank: moodleBank,
+  },
 ];
+let nextNumber =
+  ktQuestions.length + finalQuestions.length + supplementQuestions.length + 1;
+const importedSets = moodleSets.map(({ id, label, date, bank }) => ({
+  id,
+  label,
+  questions: bank.map(({ options, ...q }): Question => ({
+    ...q,
+    originalNumber: nextNumber++,
+    options: options.map((text, index) => ({ id: String(index + 1), text })),
+    category: label,
+    answerStatus: "verified",
+    keyRevision: date,
+    keySource: "moodle",
+    explanation: "Klíč přebraný z vyhodnocení pokusu v Moodle.",
+    answerNote: "Klíč přebraný z vyhodnocení pokusu v Moodle.",
+  })),
+}));
+export const questionSets = [
+  { id: "kt", label: "Stará sada · otázky KT", questions: ktQuestions },
+  { id: "zt", label: "Nová sada ZT", questions: finalQuestions },
+  { id: "supplement", label: "Doplňková sada", questions: supplementQuestions },
+  ...importedSets,
+];
+export const questions = questionSets.flatMap((set) => set.questions);
 const questionsById = new Map(questions.map((q) => [q.id, q]));
 export const isKt = (q: Question) => q.id.startsWith("bez-");
 export const isSupplement = (q: Question) => q.id.startsWith("dop-");
@@ -89,7 +117,7 @@ export const currentKeyRevision = (q: Question) =>
 export const FINAL_COUNT = 60;
 export const FINAL_MINUTES = 60;
 export const FINAL_TARGET = 48;
-export const FINAL_TITLE = "Simulace závěrečného testu · § 6";
+export const FINAL_TITLE = "Simulace zápočtového testu · § 6";
 export const ORIGINAL_FINAL_TITLE = "Simulace ZT · sady KT a ZT";
 export const questionNumber = (id: string) =>
   questionsById.get(id)?.originalNumber ?? 0;
@@ -133,7 +161,12 @@ export interface Store {
   history: Result[];
   active: Session | null;
   overrides: Record<string, Question>;
-  settings: { dark: boolean; shuffle: boolean; excludeNeedsReview: boolean };
+  settings: {
+    dark: boolean;
+    shuffle: boolean;
+    excludeNeedsReview: boolean;
+    section?: "kt" | "zt";
+  };
 }
 export const KEY = "mpc-bez-v1";
 export function fresh(): Store {
@@ -564,7 +597,10 @@ export function parseStore(text: string): Store {
   if (
     !["dark", "shuffle", "excludeNeedsReview"].every(
       (k) => typeof settings[k] === "boolean",
-    )
+    ) ||
+    (settings.section !== undefined &&
+      settings.section !== "kt" &&
+      settings.section !== "zt")
   )
     throw Error("Neplatné nastavení zálohy.");
   for (const [id, p] of Object.entries(v.progress)) {
