@@ -110,8 +110,25 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
 }) => {
   await nav(page, "Přehled otázek").click();
   await expect(page.locator(".study-card")).toHaveCount(62);
-  await selectZt(page);
+  const studyHeading = page.getByRole("heading", {
+    name: "Přehled otázek",
+    exact: true,
+  });
   const testSwitch = page.getByRole("group", { name: "Typ testu" });
+  await selectZt(page);
+  await expect(studyHeading).toBeVisible();
+  await expect(page.locator(".study-card")).toHaveCount(255);
+  await page.getByLabel("Skupina").selectOption("moodle-2026-12-01");
+  await expect(page.locator(".study-card")).toHaveCount(60);
+  await testSwitch
+    .getByRole("button", { name: "Kontrolní test", exact: true })
+    .click();
+  await expect(studyHeading).toBeVisible();
+  await expect(page.locator(".study-card")).toHaveCount(62);
+  await selectZt(page);
+  await expect(studyHeading).toBeVisible();
+  await expect(page.getByLabel("Skupina")).toHaveValue("all");
+  await expect(page.locator(".study-card")).toHaveCount(255);
   for (const name of ["Moje výsledky", "Nastavení"]) {
     await nav(page, name).click();
     await expect(

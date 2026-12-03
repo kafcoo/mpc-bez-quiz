@@ -312,7 +312,7 @@ export default function App() {
     setStore((s) => ({ ...s, settings: { ...s.settings, section: next } }));
     setRange("all");
     setCategory("");
-    setPage("home");
+    if (page !== "study") setPage("home");
   }
   function openConfig(mode: Exclude<Mode, "block">) {
     if (mode === "group") {
