@@ -1523,19 +1523,122 @@ main {
   margin-bottom: 0.65rem;
 }
 
-.extra-questions {
+.practice-card[aria-expanded="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.practice-card[aria-expanded="true"] .practice-icon {
+  background: var(--action);
+  color: #fff;
+}
+
+.practice-panel {
   margin-bottom: 1.4rem;
 }
 
-.extra-questions .check-row {
-  color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 650;
-  margin-bottom: 0.15rem;
+.practice-panel > h2 {
+  margin-bottom: 0.65rem;
 }
 
-.extra-questions p {
-  margin: 0 0 0 1.65rem;
+.practice-panel > p {
+  max-width: 46rem;
+  margin-bottom: 0.65rem;
   color: var(--muted);
+}
+
+.config-start {
+  margin-top: 1rem;
+}
+
+.modal .config-start {
+  width: 100%;
+}
+
+.extra-questions {
+  margin-bottom: 1rem;
+}
+
+.switch-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 46rem;
+  min-height: 3.25rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.switch-option + .switch-option {
+  margin-top: 0.55rem;
+}
+
+.switch-option:has(input:checked) {
+  background: var(--soft);
+}
+
+.switch-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.switch-option input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch-copy {
+  display: grid;
+  gap: 0.2rem;
   font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.switch-copy span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.switch-track {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 2.45rem;
+  height: 1.4rem;
+  padding: 0.18rem;
+  border-radius: 1rem;
+  background: var(--muted);
+}
+
+.switch-track::after {
+  content: "";
+  width: 1.04rem;
+  height: 1.04rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms ease;
+}
+
+.switch-option input:checked ~ .switch-track {
+  background: var(--action);
+}
+
+.switch-option input:checked ~ .switch-track::after {
+  transform: translateX(1.05rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-track::after {
+    transition: none;
+  }
 }

@@ -74,6 +74,8 @@ const practiceTitles = {
   problems: "Zopakovat otázky",
 };
 type Mode = keyof typeof practiceTitles | "control" | "final" | "block";
+type ConfigMode = Exclude<Mode, "block">;
+type HomePanel = "groups" | "simulation" | "training";
 const blockSize = 10;
 function formatQuestionRanges(items: Question[]) {
   const ranges: [number, number][] = [];
@@ -123,8 +125,8 @@ export default function App() {
   const section = store.settings.section ?? "kt";
   const isZtSection = section === "zt";
   const [practiceSetId, setPracticeSetId] = useState("all");
-  const [config, setConfig] = useState<Exclude<Mode, "block"> | null>(null);
-  const examConfig = config === "final" || config === "control";
+  const [homePanel, setHomePanel] = useState<HomePanel | null>(null);
+  const [config, setConfig] = useState<ConfigMode | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -139,7 +141,6 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const upload = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const practiceHeading = useRef<HTMLHeadingElement>(null);
   const hasKtOverrides = Object.values(store.overrides).some(isKt);
   const all = questions.map((q) =>
     isKt(q) ? q : (store.overrides[q.id] ?? q),
@@ -345,6 +346,7 @@ export default function App() {
     setStore((s) => ({ ...s, settings: { ...s.settings, section: next } }));
     setRange("all");
     setCategory("");
+    if (next !== section) setHomePanel(null);
     if (page !== "study") setPage("home");
   }
   function setExtraQuestions(enabled: boolean) {
@@ -358,7 +360,12 @@ export default function App() {
       setCategory("");
     }
   }
-  function openConfig(mode: Exclude<Mode, "block">) {
+  function toggleHomePanel(panel: HomePanel) {
+    setHomePanel((current) => (current === panel ? null : panel));
+    setImmediate(true);
+    setNotice("");
+  }
+  function openConfig(mode: ConfigMode) {
     if (mode === "group") {
       setFrom(groupMin);
       setTo(
@@ -539,6 +546,165 @@ export default function App() {
           (100 * stats(entry.answers).correct) / entry.questions.length,
         )
       : stats(entry.answers).rate;
+  function renderExtraSwitch() {
+    return (
+      <div className="extra-questions">
+        <SwitchControl
+          label="Zahrnout otázky navíc"
+          description={`${extraQuestionSet.questions.length} autorských a doplňkových otázek. V simulaci pak bude ${FINAL_COUNT - FINAL_EXTRA_COUNT} otázek z KT a testů VUT a ${FINAL_EXTRA_COUNT} otázek navíc.`}
+          checked={includeExtraQuestions}
+          onChange={setExtraQuestions}
+        />
+      </div>
+    );
+  }
+  function renderTestConfig(mode: ConfigMode, titleId = "config-title") {
+    const examConfig = mode === "final" || mode === "control";
+    return (
+      <>
+        <h2 id={titleId}>
+          {mode === "control"
+            ? CONTROL_TITLE
+            : mode === "final"
+              ? FINAL_TITLE
+              : practiceTitles[mode]}
+        </h2>
+        {mode === "control" && (
+          <p>
+            Vylosuje se {CONTROL_COUNT} různých otázek z {ktQuestions.length}.
+            Odpovědi můžeš měnit až do odevzdání. Výsledek se zobrazí na konci.
+            Simulace je bez časového limitu.
+          </p>
+        )}
+        {mode === "final" && (
+          <p>
+            {FINAL_COUNT} otázek, {FINAL_MINUTES} minut a jedna správná odpověď
+            na otázku. Odpovědi můžeš měnit až do odevzdání. Čas běží i po
+            zavření stránky. Výsledek se zobrazí po odevzdání nebo vypršení
+            času.
+          </p>
+        )}
+        {mode === "final" && (
+          <p>
+            {includeExtraQuestions
+              ? `Losuje se ${FINAL_COUNT - FINAL_EXTRA_COUNT} otázek ze ${mainZtQuestions.length} otázek KT a testů VUT a ${FINAL_EXTRA_COUNT} ze ${extraQuestionSet.questions.length} otázek navíc.`
+              : `Losuje se ze ${mainZtQuestions.length} otázek KT a testů VUT. Každá má stejnou šanci.`}{" "}
+            Každá otázka se v pokusu objeví nejvýš jednou.
+          </p>
+        )}
+        {mode === "group" && (
+          <>
+            {isZtSection && (
+              <p>
+                {practiceSet.label} · otázky{" "}
+                {formatQuestionRanges(groupQuestions)}
+              </p>
+            )}
+            <div className="range-input">
+              <label>
+                Od otázky
+                <input
+                  type="number"
+                  min={groupMin}
+                  max={groupMax}
+                  value={from}
+                  onChange={(e) => {
+                    setFrom(Number(e.target.value));
+                    setCategory("");
+                  }}
+                />
+              </label>
+              <label>
+                Do otázky
+                <input
+                  type="number"
+                  min={from}
+                  max={groupMax}
+                  value={to}
+                  onChange={(e) => {
+                    setTo(Number(e.target.value));
+                    setCategory("");
+                  }}
+                />
+              </label>
+            </div>
+            <label>
+              nebo podle tématu
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="">Vlastní interval</option>
+                {groupCategories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        {mode === "problems" && (
+          <p>
+            Připraveno k opakování: {reviewQuestions.length}. V nabídce jsou
+            ručně označené otázky a otázky, kterým uběhl interval.
+          </p>
+        )}
+        {mode === "full" && <p>Všech 62 otázek bez časového limitu.</p>}
+        {mode === "fullZt" && (
+          <p>
+            Všech {ztQuestions.length} otázek ze {trainingSets.length} sad bez
+            časového limitu.
+          </p>
+        )}
+        {mode === "fullSet" && (
+          <p>
+            {practiceSet.label} · otázek v sadě: {practiceSet.questions.length}.
+            Bez časového limitu.
+          </p>
+        )}
+        {!examConfig && (
+          <>
+            <SwitchControl
+              label="Okamžité vyhodnocení po odpovědi"
+              checked={immediate}
+              onChange={setImmediate}
+            />
+            <SwitchControl
+              label="Náhodné pořadí"
+              checked={store.settings.shuffle}
+              onChange={(shuffle) =>
+                setStore((s) => ({
+                  ...s,
+                  settings: { ...s.settings, shuffle },
+                }))
+              }
+            />
+          </>
+        )}
+        {notice && (
+          <p role="alert" className="alert">
+            {notice}
+          </p>
+        )}
+        <button
+          className="primary config-start"
+          disabled={
+            (mode === "problems" && !reviewQuestions.length) ||
+            (mode === "group" &&
+              (!groupSelection.length ||
+                (!category &&
+                  (from < groupMin ||
+                    to > groupMax ||
+                    !Number.isInteger(from) ||
+                    !Number.isInteger(to)))))
+          }
+          onClick={() => start(mode)}
+        >
+          <Play size={17} />
+          {examConfig ? "Zahájit test" : "Spustit procvičování"}
+        </button>
+      </>
+    );
+  }
   return (
     <div className="app">
       <header className="site-header">
@@ -630,24 +796,6 @@ export default function App() {
             ))}
           </div>
         )}
-        {isZtSection && (page === "home" || page === "study") && (
-          <div className="extra-questions">
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={includeExtraQuestions}
-                aria-describedby="extra-questions-description"
-                onChange={(event) => setExtraQuestions(event.target.checked)}
-              />
-              Zahrnout otázky navíc
-            </label>
-            <p id="extra-questions-description">
-              {extraQuestionSet.questions.length} autorských a doplňkových
-              otázek. Po zapnutí přidá simulace {FINAL_EXTRA_COUNT} otázek navíc
-              k {FINAL_COUNT - FINAL_EXTRA_COUNT} otázkám z KT a testů VUT.
-            </p>
-          </div>
-        )}
         {active && page !== "quiz" && (
           <div className="resume-row">
             <div>
@@ -674,17 +822,21 @@ export default function App() {
                     ? "Bloky po deseti, vlastní rozsah nebo téma"
                     : "Pět původních skupin, vlastní rozsah nebo téma"
                 }
-                onClick={() => practiceHeading.current?.focus()}
+                expanded={homePanel === "groups"}
+                onClick={() => toggleHomePanel("groups")}
               />
               <PracticeCard
                 icon={<Target size={22} />}
                 title={isZtSection ? FINAL_TITLE : CONTROL_TITLE}
                 description={
                   isZtSection
-                    ? `${FINAL_COUNT} z ${ztQuestions.length} otázek · ${FINAL_MINUTES} minut`
+                    ? includeExtraQuestions
+                      ? `${FINAL_COUNT - FINAL_EXTRA_COUNT} z KT a VUT + ${FINAL_EXTRA_COUNT} navíc · ${FINAL_MINUTES} minut`
+                      : `${FINAL_COUNT} z ${ztQuestions.length} otázek · ${FINAL_MINUTES} minut`
                     : `${CONTROL_COUNT} náhodných otázek z ${ktQuestions.length}`
                 }
-                onClick={() => openConfig(isZtSection ? "final" : "control")}
+                expanded={homePanel === "simulation"}
+                onClick={() => toggleHomePanel("simulation")}
               />
               <PracticeCard
                 icon={<Layers3 size={22} />}
@@ -696,131 +848,153 @@ export default function App() {
                     ? `Všech ${ztQuestions.length} otázek v jednom tréninku`
                     : `Všech ${ktQuestions.length} otázek v jednom testu`
                 }
-                onClick={() => openConfig(isZtSection ? "fullZt" : "full")}
+                expanded={homePanel === "training"}
+                onClick={() => toggleHomePanel("training")}
               />
             </div>
-            <div className="review-practice">
-              <button
-                onClick={() => openConfig("problems")}
-                disabled={!reviewQuestions.length}
-                aria-describedby="review-practice-summary"
-              >
-                <RotateCcw size={17} /> {practiceTitles.problems}
-              </button>
-              <p id="review-practice-summary">
-                {reviewQuestions.length
-                  ? `Připraveno k opakování: ${reviewQuestions.length}`
-                  : `Po chybě za ${REVIEW_INCORRECT_MINUTES} minut, po správné odpovědi za ${REVIEW_CORRECT_MINUTES} minut. Označené otázky můžeš opakovat hned.`}
-              </p>
-            </div>
-            {isZtSection ? (
-              <>
-                <div className="practice-heading">
-                  <div>
-                    <h2 id="block-title" tabIndex={-1} ref={practiceHeading}>
-                      Procvičování po 10 otázkách
-                    </h2>
-                    <p className="muted">
-                      {practiceSet.questions.length} otázek ve výběru
+            <div id="practice-panel" hidden={!homePanel}>
+              {homePanel === "groups" && (
+                <div className="panel practice-panel">
+                  {isZtSection && renderExtraSwitch()}
+                  <div className="review-practice">
+                    <button
+                      onClick={() => openConfig("problems")}
+                      disabled={!reviewQuestions.length}
+                      aria-describedby="review-practice-summary"
+                    >
+                      <RotateCcw size={17} /> {practiceTitles.problems}
+                    </button>
+                    <p id="review-practice-summary">
+                      {reviewQuestions.length
+                        ? `Připraveno k opakování: ${reviewQuestions.length}`
+                        : `Po chybě za ${REVIEW_INCORRECT_MINUTES} minut, po správné odpovědi za ${REVIEW_CORRECT_MINUTES} minut. Označené otázky můžeš opakovat hned.`}
                     </p>
                   </div>
-                  <label>
-                    Sada pro procvičování
-                    <select
-                      value={practiceSetId}
-                      onChange={(e) => setPracticeSetId(e.target.value)}
-                    >
-                      {allSets.map((set) => (
-                        <option value={set.id} key={set.id}>
-                          {set.label} ({set.questions.length})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <div className="block-actions">
-                  <button onClick={() => openConfig("group")}>
-                    Vlastní rozsah nebo téma
-                  </button>
-                  {practiceSet.id !== "all" && (
-                    <button onClick={() => openConfig("fullSet")}>
-                      {practiceTitles.fullSet}
-                    </button>
+                  {isZtSection ? (
+                    <>
+                      <div className="practice-heading">
+                        <div>
+                          <h2 id="block-title">Procvičování po 10 otázkách</h2>
+                          <p className="muted">
+                            {practiceSet.questions.length} otázek ve výběru
+                          </p>
+                        </div>
+                        <label>
+                          Sada pro procvičování
+                          <select
+                            value={practiceSetId}
+                            onChange={(e) => setPracticeSetId(e.target.value)}
+                          >
+                            {allSets.map((set) => (
+                              <option value={set.id} key={set.id}>
+                                {set.label} ({set.questions.length})
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      <div className="block-actions">
+                        <button onClick={() => openConfig("group")}>
+                          Vlastní rozsah nebo téma
+                        </button>
+                        {practiceSet.id !== "all" && (
+                          <button onClick={() => openConfig("fullSet")}>
+                            {practiceTitles.fullSet}
+                          </button>
+                        )}
+                      </div>
+                      <section
+                        className="practice-list"
+                        aria-labelledby="block-title"
+                      >
+                        {Array.from({ length: blockCount }, (_, index) => {
+                          const titles = [
+                            practiceSet.label,
+                            ...(practiceSet.legacyLabels ?? []),
+                          ].map((label) => blockTitle(index, label));
+                          const [latest, previous] = store.history
+                            .filter((h) => titles.includes(h.title))
+                            .slice(0, 2);
+                          return (
+                            <button
+                              key={index}
+                              onClick={() =>
+                                start("block", { blockIndex: index })
+                              }
+                            >
+                              <strong>Otázky {blockRange(index)}</strong>
+                              {latest && (
+                                <span>
+                                  Naposledy {fmt(historyRate(latest))}
+                                  {previous &&
+                                    ` · Dříve ${fmt(historyRate(previous))}`}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </section>
+                    </>
+                  ) : (
+                    <>
+                      <div className="practice-heading">
+                        <h2 id="kt-groups-title">Procvičování podle skupin</h2>
+                      </div>
+                      <section
+                        className="practice-list"
+                        aria-labelledby="kt-groups-title"
+                      >
+                        {groups.map(([first, last]) => {
+                          const groupStats = stats(
+                            store.answers.filter(({ questionId }) => {
+                              const number = questionNumber(questionId);
+                              return number >= first && number <= last;
+                            }),
+                          );
+                          return (
+                            <button
+                              key={first}
+                              onClick={() =>
+                                start("group", { preset: [first, last] })
+                              }
+                            >
+                              <strong>
+                                Otázky {first}–{last}
+                              </strong>
+                              {groupStats.rate !== null && (
+                                <span>Úspěšnost {fmt(groupStats.rate)}</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </section>
+                      <button
+                        className="custom-practice"
+                        onClick={() => openConfig("group")}
+                      >
+                        Vlastní rozsah nebo téma
+                      </button>
+                    </>
                   )}
                 </div>
+              )}
+              {homePanel === "simulation" && (
                 <section
-                  className="practice-list"
-                  aria-labelledby="block-title"
+                  className="panel practice-panel"
+                  aria-labelledby="config-title"
                 >
-                  {Array.from({ length: blockCount }, (_, index) => {
-                    const titles = [
-                      practiceSet.label,
-                      ...(practiceSet.legacyLabels ?? []),
-                    ].map((label) => blockTitle(index, label));
-                    const [latest, previous] = store.history
-                      .filter((h) => titles.includes(h.title))
-                      .slice(0, 2);
-                    return (
-                      <button
-                        key={index}
-                        onClick={() => start("block", { blockIndex: index })}
-                      >
-                        <strong>Otázky {blockRange(index)}</strong>
-                        {latest && (
-                          <span>
-                            Naposledy {fmt(historyRate(latest))}
-                            {previous &&
-                              ` · Dříve ${fmt(historyRate(previous))}`}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                  {renderTestConfig(isZtSection ? "final" : "control")}
                 </section>
-              </>
-            ) : (
-              <>
-                <div className="practice-heading">
-                  <h2 id="kt-groups-title" tabIndex={-1} ref={practiceHeading}>
-                    Procvičování podle skupin
-                  </h2>
-                </div>
+              )}
+              {homePanel === "training" && (
                 <section
-                  className="practice-list"
-                  aria-labelledby="kt-groups-title"
+                  className="panel practice-panel"
+                  aria-labelledby="config-title"
                 >
-                  {groups.map(([first, last]) => {
-                    const groupStats = stats(
-                      store.answers.filter(({ questionId }) => {
-                        const number = questionNumber(questionId);
-                        return number >= first && number <= last;
-                      }),
-                    );
-                    return (
-                      <button
-                        key={first}
-                        onClick={() =>
-                          start("group", { preset: [first, last] })
-                        }
-                      >
-                        <strong>
-                          Otázky {first}–{last}
-                        </strong>
-                        {groupStats.rate !== null && (
-                          <span>Úspěšnost {fmt(groupStats.rate)}</span>
-                        )}
-                      </button>
-                    );
-                  })}
+                  {renderTestConfig(isZtSection ? "fullZt" : "full")}
                 </section>
-                <button
-                  className="custom-practice"
-                  onClick={() => openConfig("group")}
-                >
-                  Vlastní rozsah nebo téma
-                </button>
-              </>
-            )}
+              )}
+            </div>
           </>
         )}
         {page === "quiz" && active && q && (
@@ -1070,6 +1244,7 @@ export default function App() {
                 {showKey ? "Skrýt odpovědi" : "Ukázat odpovědi"}
               </button>
             </div>
+            {isZtSection && renderExtraSwitch()}
             <div className="filters">
               <input
                 aria-label="Vyhledat otázku"
@@ -1596,7 +1771,7 @@ export default function App() {
             className="modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="config-title"
+            aria-labelledby="modal-config-title"
           >
             <button
               autoFocus
@@ -1606,152 +1781,7 @@ export default function App() {
             >
               <X size={20} />
             </button>
-            <h2 id="config-title">
-              {config === "control"
-                ? CONTROL_TITLE
-                : config === "final"
-                  ? FINAL_TITLE
-                  : practiceTitles[config]}
-            </h2>
-            {config === "control" && (
-              <p>
-                Vylosuje se {CONTROL_COUNT} různých otázek z{" "}
-                {ktQuestions.length}. Odpovědi můžeš měnit až do odevzdání.
-                Výsledek se zobrazí na konci. Simulace je bez časového limitu.
-              </p>
-            )}
-            {config === "final" && (
-              <p>
-                {FINAL_COUNT} otázek, {FINAL_MINUTES} minut a jedna správná
-                odpověď na otázku. Odpovědi můžeš měnit až do odevzdání. Čas
-                běží i po zavření stránky. Výsledek se zobrazí po odevzdání nebo
-                vypršení času.
-              </p>
-            )}
-            {config === "final" && (
-              <p>
-                {includeExtraQuestions
-                  ? `Losuje se ${FINAL_COUNT - FINAL_EXTRA_COUNT} otázek ze ${mainZtQuestions.length} otázek KT a testů VUT a ${FINAL_EXTRA_COUNT} ze ${extraQuestionSet.questions.length} otázek navíc.`
-                  : `Losuje se ze ${mainZtQuestions.length} otázek KT a testů VUT. Každá má stejnou šanci.`}{" "}
-                Každá otázka se v pokusu objeví nejvýš jednou.
-              </p>
-            )}
-            {config === "group" && (
-              <>
-                {isZtSection && (
-                  <p>
-                    {practiceSet.label} · otázky{" "}
-                    {formatQuestionRanges(groupQuestions)}
-                  </p>
-                )}
-                <div className="range-input">
-                  <label>
-                    Od otázky
-                    <input
-                      type="number"
-                      min={groupMin}
-                      max={groupMax}
-                      value={from}
-                      onChange={(e) => {
-                        setFrom(Number(e.target.value));
-                        setCategory("");
-                      }}
-                    />
-                  </label>
-                  <label>
-                    Do otázky
-                    <input
-                      type="number"
-                      min={from}
-                      max={groupMax}
-                      value={to}
-                      onChange={(e) => {
-                        setTo(Number(e.target.value));
-                        setCategory("");
-                      }}
-                    />
-                  </label>
-                </div>
-                <label>
-                  nebo podle tématu
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                  >
-                    <option value="">Vlastní interval</option>
-                    {groupCategories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-              </>
-            )}
-            {config === "problems" && (
-              <p>
-                Připraveno k opakování: {reviewQuestions.length}. V nabídce jsou
-                ručně označené otázky a otázky, kterým uběhl interval.
-              </p>
-            )}
-            {config === "full" && <p>Všech 62 otázek bez časového limitu.</p>}
-            {config === "fullZt" && (
-              <p>
-                Všech {ztQuestions.length} otázek ze {trainingSets.length} sad
-                bez časového limitu.
-              </p>
-            )}
-            {config === "fullSet" && (
-              <p>
-                {practiceSet.label} · otázek v sadě:{" "}
-                {practiceSet.questions.length}. Bez časového limitu.
-              </p>
-            )}
-            {!examConfig && (
-              <>
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={immediate}
-                    onChange={(e) => setImmediate(e.target.checked)}
-                  />
-                  Okamžité vyhodnocení po odpovědi
-                </label>
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={store.settings.shuffle}
-                    onChange={(e) =>
-                      setStore((s) => ({
-                        ...s,
-                        settings: { ...s.settings, shuffle: e.target.checked },
-                      }))
-                    }
-                  />
-                  Náhodné pořadí
-                </label>
-              </>
-            )}
-            {notice && (
-              <p role="alert" className="alert">
-                {notice}
-              </p>
-            )}
-            <button
-              className="primary wide"
-              disabled={
-                (config === "problems" && !reviewQuestions.length) ||
-                (config === "group" &&
-                  (!groupSelection.length ||
-                    (!category &&
-                      (from < groupMin ||
-                        to > groupMax ||
-                        !Number.isInteger(from) ||
-                        !Number.isInteger(to)))))
-              }
-              onClick={() => start(config)}
-            >
-              <Play size={17} />
-              {examConfig ? "Zahájit test" : "Spustit procvičování"}
-            </button>
+            {renderTestConfig(config, "modal-config-title")}
           </section>
         </div>
       )}
@@ -1886,16 +1916,49 @@ export default function App() {
     </div>
   );
 }
+function SwitchControl({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <label className="switch-option">
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        aria-labelledby={id}
+        aria-describedby={description ? `${id}-description` : undefined}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span className="switch-copy">
+        <strong id={id}>{label}</strong>
+        {description && <span id={`${id}-description`}>{description}</span>}
+      </span>
+      <span className="switch-track" aria-hidden="true" />
+    </label>
+  );
+}
+
 function PracticeCard({
   icon,
   title,
   description,
   onClick,
+  expanded,
 }: {
   icon: React.ReactNode;
   title: string;
   description: string;
   onClick: () => void;
+  expanded: boolean;
 }) {
   const descriptionId = useId();
   return (
@@ -1904,6 +1967,8 @@ function PracticeCard({
       className="practice-card"
       aria-label={title}
       aria-describedby={descriptionId}
+      aria-expanded={expanded}
+      aria-controls="practice-panel"
       onClick={onClick}
     >
       <span className="practice-icon" aria-hidden="true">

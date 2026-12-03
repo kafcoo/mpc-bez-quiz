@@ -6,13 +6,21 @@ const nav = (page: Page, label: string) =>
         .getByRole("navigation", { name: "Hlavní navigace" })
         .getByRole("button", { name: label, exact: true });
 const extraQuestions = (page: Page) =>
-  page.getByRole("checkbox", { name: "Zahrnout otázky navíc" });
+  page.getByRole("switch", { name: "Zahrnout otázky navíc" });
 const selectZt = (page: Page) =>
   page
     .getByRole("group", { name: "Typ testu" })
     .getByRole("button", { name: "Zápočtový test" })
     .click();
+const groupsCard = (page: Page) =>
+  page.getByRole("button", { name: "Procvičování podle skupin", exact: true });
+async function openGroups(page: Page) {
+  const button = groupsCard(page);
+  if ((await button.getAttribute("aria-expanded")) === "false")
+    await button.click();
+}
 async function group(page: Page, from = 1, to = 2) {
+  await openGroups(page);
   await page.getByRole("button", { name: "Vlastní rozsah nebo téma" }).click();
   await page.getByLabel("Od otázky").fill(String(from));
   await page.getByLabel("Do otázky").fill(String(to));
@@ -32,6 +40,10 @@ test("skupina, chyba, obnova, problémové otázky, dokončení a historie", asy
   const presets = page.getByRole("region", {
     name: "Procvičování podle skupin",
   });
+  await expect(presets).toHaveCount(0);
+  await expect(groupsCard(page)).toHaveAttribute("aria-expanded", "false");
+  await openGroups(page);
+  await expect(groupsCard(page)).toHaveAttribute("aria-expanded", "true");
   await expect(presets.getByRole("button")).toHaveCount(5);
   await presets.getByRole("button", { name: "Otázky 49–62" }).click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 14");
@@ -65,6 +77,7 @@ test("skupina, chyba, obnova, problémové otázky, dokončení a historie", asy
     page.getByRole("heading", { name: "Nejčastější chyby" }),
   ).toBeVisible();
   await nav(page, "Přehled").click();
+  await openGroups(page);
   const review = page.getByRole("button", {
     name: "Zopakovat otázky",
     exact: true,
@@ -144,6 +157,7 @@ test("přehled, lokální klíč, filtr, export a bezpečný import", async ({
   await expect(
     testSwitch.getByRole("button", { name: "Zápočtový test", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
+  await openGroups(page);
   await expect(
     page.getByRole("heading", { name: "Procvičování po 10 otázkách" }),
   ).toBeVisible();
@@ -212,6 +226,7 @@ test("přepínač odemkne sloučenou sadu a rozehraný trénink přežije jeho v
   page,
 }) => {
   await selectZt(page);
+  await openGroups(page);
   const set = page.getByLabel("Sada pro procvičování");
   const repeat = page.getByRole("button", {
     name: "Zopakovat otázky",
@@ -252,6 +267,7 @@ test("přepínač odemkne sloučenou sadu a rozehraný trénink přežije jeho v
   await page.locator(".answer").first().click();
   await expect(page.locator(".feedback")).toBeVisible();
   await page.reload();
+  await openGroups(page);
   await expect(extraQuestions(page)).toBeChecked();
   await extraQuestions(page).uncheck();
   await expect(set.locator("option[value=extra]")).toHaveCount(0);
@@ -261,6 +277,7 @@ test("přepínač odemkne sloučenou sadu a rozehraný trénink přežije jeho v
 
 test("vlastní skupina ZT respektuje sadu, rozsah i téma", async ({ page }) => {
   await selectZt(page);
+  await openGroups(page);
   const set = page.getByLabel("Sada pro procvičování");
   const open = page.getByRole("button", { name: "Vlastní rozsah nebo téma" });
   const dialog = page.getByRole("dialog", { name: "Výběr skupiny" });
@@ -322,14 +339,25 @@ test("kompletní test zachovává dostupnost a rozložení", async ({ page }) =>
 test("všech 62 otázek, tmavý režim, potvrzený reset a fokus dialogu", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Kompletní test" }).click();
+  await openGroups(page);
+  await page.getByRole("button", { name: "Vlastní rozsah nebo téma" }).click();
   await page.keyboard.press("Shift+Tab");
   await expect(
     page.getByRole("button", { name: "Spustit procvičování" }),
   ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Kompletní test" }).click();
+  const training = page.getByRole("button", {
+    name: "Kompletní test",
+    exact: true,
+  });
+  await training.click();
+  await expect(training).toHaveAttribute("aria-expanded", "true");
+  await expect(groupsCard(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page.getByRole("region", { name: "Kompletní test", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Spustit procvičování" }).click();
   await expect(page.locator(".quiz-progress")).toContainText("z 62");
   await page.locator(".answer").first().click();
@@ -505,9 +533,14 @@ test("simulace ZT prioritizuje KT a VUT i po zapnutí otázek navíc", async ({
   });
   const start = page.getByRole("button", { name: "Zahájit test", exact: true });
   await simulate.click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "Losuje se ze 146 otázek KT a testů VUT",
-  );
+  await expect(simulate).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("region", {
+      name: "Simulace zápočtového testu",
+      exact: true,
+    }),
+  ).toContainText("Losuje se ze 146 otázek KT a testů VUT");
   await start.click();
   await expect(page.locator(".quiz-progress")).toContainText("Otázka 1 z 60");
   const drawn = () =>
@@ -518,9 +551,15 @@ test("simulace ZT prioritizuje KT a VUT i po zapnutí otázek navíc", async ({
     ) as Promise<string[]>;
   expect((await drawn()).every((id) => /^(bez|moodle)-/.test(id))).toBe(true);
   await page.getByRole("button", { name: "Uložit a zpět na přehled" }).click();
+  await openGroups(page);
   await extraQuestions(page).check();
   await simulate.click();
-  await expect(page.getByRole("dialog")).toContainText(
+  await expect(
+    page.getByRole("region", {
+      name: "Simulace zápočtového testu",
+      exact: true,
+    }),
+  ).toContainText(
     "48 otázek ze 146 otázek KT a testů VUT a 12 ze 133 otázek navíc",
   );
   page.once("dialog", (dialog) => dialog.accept());
@@ -548,6 +587,7 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   await page.getByRole("button", { name: "Dokončit test" }).click();
   await nav(page, "Přehled").click();
   await selectZt(page);
+  await openGroups(page);
 
   const set = page.getByLabel("Sada pro procvičování");
   const blocks = page
@@ -578,6 +618,7 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
     localStorage.setItem("mpc-bez-v1", JSON.stringify(s));
   });
   await page.reload();
+  await openGroups(page);
   await set.selectOption("kt");
   await expect(blocks.last()).toContainText("Naposledy");
   await expect(set.locator("option[value=extra]")).toHaveCount(0);
@@ -628,6 +669,7 @@ test("bloky ZT zahrnují všechny sady a zachovají předchozí výsledky", asyn
   }
   await expect(blocks.first()).toContainText("Naposledy 100 % · Dříve 0 %");
   await page.reload();
+  await openGroups(page);
   await expect(set).toBeVisible();
   await nav(page, "Moje výsledky").click();
   await expect(page.locator(".history-row")).toHaveCount(4);
@@ -685,6 +727,7 @@ test("trénink všech sad má 146 výchozích otázek i po výběru jedné sady"
   page,
 }) => {
   await selectZt(page);
+  await openGroups(page);
   await page
     .getByLabel("Sada pro procvičování")
     .selectOption("moodle-2026-12-01");

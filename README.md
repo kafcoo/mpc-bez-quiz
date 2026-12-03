@@ -30,7 +30,7 @@ Další veřejné procvičování nabízí [SOHE · cvičný test § 6 a § 7](h
 ## Procvičování
 
 - Přepínač **Kontrolní test / Zápočtový test** je nahoře. V Kontrolním testu lze rovnou spustit jednu z pěti původních skupin, celý test nebo vybrat vlastní rozsah či téma. Zápočtový test nabízí bloky, výběr sady a časovanou simulaci.
-- V ZT můžete procvičovat výchozích 146 otázek dohromady nebo po sadách. Přepínač **Zahrnout otázky navíc** zpřístupní dalších 133 autorských a doplňkových otázek v jedné sadě. V přehledu i tréninku je pak dostupných všech 279 otázek. U každého bloku uvidíte dva poslední dokončené výsledky.
+- V ZT můžete procvičovat výchozích 146 otázek dohromady nebo po sadách. Přepínač **Zahrnout otázky navíc** v panelu **Procvičování podle skupin** zpřístupní dalších 133 autorských a doplňkových otázek v jedné sadě. V přehledu i tréninku je pak dostupných všech 279 otázek. U každého bloku uvidíte dva poslední dokončené výsledky.
 - **Moje výsledky** obsahují historii, přehled dnů s odpověďmi a úspěšnost celkem i v jednotlivých sadách.
 - Z prvního pokusu VUT z 1. 12. 2026 je k dispozici 60 otázek. Druhý pokus má také 60 otázek, z nichž 36 se shoduje s prvním pokusem i při změně pořadí možností. Zbývajících 24 je v sadě **Test VUT z 1. 12. 2026 · další otázky**. Správné možnosti přebíráme z vyhodnocení Moodle. [První pokus](src/data/moodle-2026-12-01.json) · [Doplnění z druhého pokusu](src/data/moodle-2026-12-01-doplneni.json).
 
